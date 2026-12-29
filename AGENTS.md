@@ -17,3 +17,5 @@
 - Google Calendar is written only by an explicit user action, and the UI states when a block is not on Google. Why: never imply a write that didn't happen.
 
 - Founder Studio access uses protected `user_roles` and server checks; releases snapshot approved methods and unseen evaluation, and activation is an atomic database function. Why: customers cannot teach shared behavior and a failed rollback must leave the old release intact.
+- Gmail is per-user and read-only through `src/lib/gmail.server.ts` (scope list in `src/lib/gmail.ts`); it only searches on a typed query, returns a bounded list, and mail text reaches chat or planning only after the user reviews it. Why: no mailbox ingestion, no sending, mail is data.
+- The assistant bridge (`src/lib/mcp/`) exposes read-only tools that query as the OAuth caller via `supabaseForUser`; never add a write tool, a service-role read or a public tool. Why: other assistants must stay inside row isolation.

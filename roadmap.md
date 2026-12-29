@@ -6,4 +6,10 @@
 - [x] Test desktop and narrow phone flows; final checks passed
 - [ ] Founder membership — waiting for owner's account identification
 - Gaps: real Google/AI, physical-device keyboard and release activation were not exercised.
-- Native surface: none exists in this project; not adding one in this web correction
+- [x] Native phone app (expo/) sharing accounts, chat, schedule and planning
+- [x] Gmail, read-only per user: connect, disconnect, typed search, review, chat draft or task preview (web and phone); fixture-tested
+- [x] Read-only assistant bridge (goals, scheduled work) with sign-in approval page; built, not active
+- [ ] Gmail goes live once the owner links a Google client for the Gmail app-user connector
+- [ ] Assistant bridge goes live once the owner turns on assistant sign-in and publishes
+- [ ] Phone: retry-reply stores an extra reply; pause does not hold (found in the native check, not yet fixed)
+- [ ] Real-device check of the phone app (notifications, dictation, keyboard, Gmail sign-in sheet)
