@@ -1,0 +1,2095 @@
+{
+  "apiVersion": 1,
+  "unknownEnumValue": "__unknown__",
+  "operations": [
+    {
+      "name": "confirmChatProposal",
+      "method": "POST",
+      "path": "/api/public/proposals/confirm",
+      "file": "src/routes/api/public/proposals.confirm.ts",
+      "summary": "The only way chat saves a goal or task: the person reviewed the card and confirmed it.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "proposalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "tz": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "minutes": {
+            "type": "number"
+          },
+          "startLocal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "date": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "deadline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 10
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "messageId",
+          "proposalId",
+          "tz",
+          "title"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "proposal": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "why": {
+                    "type": "string"
+                  },
+                  "minutes": {
+                    "type": "number"
+                  },
+                  "start": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "date": {
+                    "type": "string"
+                  },
+                  "deadline": {
+                    "type": "string"
+                  },
+                  "successMetric": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "savedId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "title",
+                  "status"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "calendarUnchecked": {
+            "type": "boolean"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suggestionLocal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "proposal",
+          "calendarUnchecked",
+          "message",
+          "suggestionLocal"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "confirmPlan",
+      "method": "POST",
+      "path": "/api/public/plan/confirm",
+      "file": "src/routes/api/public/plan.confirm.ts",
+      "summary": "Saves a reviewed day plan in one batch after checking availability again. The batch id makes a retry safe.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "batchId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "tz": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "goalId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^\\d{1,3}$"
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "minutes": {
+                  "type": "integer",
+                  "minimum": 5,
+                  "maximum": 480
+                },
+                "startIso": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "kind": {
+                  "type": "string",
+                  "maxLength": 10
+                }
+              },
+              "required": [
+                "key",
+                "title",
+                "minutes",
+                "startIso",
+                "kind"
+              ]
+            }
+          }
+        },
+        "required": [
+          "batchId",
+          "tz",
+          "goalId",
+          "items"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "saved": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "taskId": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "startIso": {
+                  "type": "string"
+                },
+                "endIso": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "taskId",
+                "title",
+                "startIso",
+                "endIso"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rejected": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "title",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "repeated": {
+            "type": "boolean"
+          },
+          "calendarUnchecked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "saved",
+          "rejected",
+          "repeated",
+          "calendarUnchecked"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "deleteChat",
+      "method": "DELETE",
+      "path": "/api/public/chats/$id",
+      "file": "src/routes/api/public/chats.$id.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dismissChatProposal",
+      "method": "POST",
+      "path": "/api/public/proposals/dismiss",
+      "file": "src/routes/api/public/proposals.dismiss.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "proposalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "messageId",
+          "proposalId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getChat",
+      "method": "GET",
+      "path": "/api/public/chats/$id",
+      "file": "src/routes/api/public/chats.$id.ts",
+      "summary": "One conversation with its newest messages, oldest first; `before` pages further back.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "before": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "chat": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "lastMessageAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "pinned",
+              "lastMessageAt"
+            ],
+            "additionalProperties": false
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "content": {
+                  "type": "string"
+                },
+                "proposals": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "why": {
+                        "type": "string"
+                      },
+                      "minutes": {
+                        "type": "number"
+                      },
+                      "start": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "deadline": {
+                        "type": "string"
+                      },
+                      "successMetric": {
+                        "type": "string"
+                      },
+                      "note": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "savedId": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "type",
+                      "title",
+                      "status"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "citations": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "excerpt": {
+                        "type": "string"
+                      },
+                      "starter": {
+                        "type": "boolean"
+                      },
+                      "founder": {
+                        "type": "boolean"
+                      },
+                      "release": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "excerpt",
+                      "starter",
+                      "founder",
+                      "release"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "mode": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "createdAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "role",
+                "content",
+                "proposals",
+                "citations",
+                "mode",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "chat",
+          "messages",
+          "hasMore"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getHome",
+      "method": "GET",
+      "path": "/api/public/home",
+      "file": "src/routes/api/public/home.ts",
+      "summary": "What the chat needs to know before the first message: the next commitment and whether the model is in use.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "tz": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "tz"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "aiAvailable": {
+            "type": "boolean"
+          },
+          "aiReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "calendarConnected": {
+            "type": "boolean"
+          },
+          "missedCount": {
+            "type": "number"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "time": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "minutes": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "title",
+                  "time",
+                  "minutes"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "aiAvailable",
+          "aiReason",
+          "calendarConnected",
+          "missedCount",
+          "next"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getReminders",
+      "method": "GET",
+      "path": "/api/public/reminders",
+      "file": "src/routes/api/public/reminders.ts",
+      "summary": "Reminder preferences and the next timed blocks, each with one short technique. The phone schedules them locally.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "tz": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "tz"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "settings": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "quietStart": {
+                "type": "string"
+              },
+              "quietEnd": {
+                "type": "string"
+              },
+              "snoozedUntil": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "enabled",
+              "quietStart",
+              "quietEnd",
+              "snoozedUntil"
+            ],
+            "additionalProperties": false
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "taskId": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "start": {
+                  "type": "string"
+                },
+                "technique": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "line": {
+                          "type": "string"
+                        },
+                        "source": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "line",
+                        "source"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "taskId",
+                "title",
+                "start",
+                "technique"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "settings",
+          "items"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getTask",
+      "method": "GET",
+      "path": "/api/public/tasks/$id",
+      "file": "src/routes/api/public/tasks.$id.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "day": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "goalId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "goalTitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "startedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spentMinutes": {
+            "type": "number"
+          },
+          "onGoogle": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "kind",
+          "minutes",
+          "start",
+          "end",
+          "day",
+          "goalId",
+          "goalTitle",
+          "startedAt",
+          "spentMinutes",
+          "onGoogle"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listChats",
+      "method": "GET",
+      "path": "/api/public/chats",
+      "file": "src/routes/api/public/chats.ts",
+      "summary": "The caller's conversations, newest first; q searches titles and the exact message text.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 120
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "chats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "pinned": {
+                  "type": "boolean"
+                },
+                "lastMessageAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "pinned",
+                "lastMessageAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "chats"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listGoals",
+      "method": "GET",
+      "path": "/api/public/goals",
+      "file": "src/routes/api/public/goals.ts",
+      "summary": "The caller's goals with how much of their work is done.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "goals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "deadline": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "successMetric": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "openTasks": {
+                  "type": "number"
+                },
+                "doneTasks": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "status",
+                "deadline",
+                "successMetric",
+                "openTasks",
+                "doneTasks"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "goals"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listTasks",
+      "method": "GET",
+      "path": "/api/public/tasks",
+      "file": "src/routes/api/public/tasks.ts",
+      "summary": "The caller's work for one local day, timed blocks first.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "day"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "kind": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "minutes": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "start": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "end": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "day": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "goalId": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "goalTitle": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "startedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "spentMinutes": {
+                  "type": "number"
+                },
+                "onGoogle": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "status",
+                "kind",
+                "minutes",
+                "start",
+                "end",
+                "day",
+                "goalId",
+                "goalTitle",
+                "startedAt",
+                "spentMinutes",
+                "onGoogle"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "tasks"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "previewMissed",
+      "method": "GET",
+      "path": "/api/public/missed",
+      "file": "src/routes/api/public/missed.ts",
+      "summary": "Missed work with the next free slot for each. Moves nothing.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "tz": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "tz"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "calendarConnected": {
+            "type": "boolean"
+          },
+          "calendarUnchecked": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "taskId": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "minutes": {
+                  "type": "number"
+                },
+                "oldLabel": {
+                  "type": "string"
+                },
+                "newStartIso": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "newLabel": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "taskId",
+                "title",
+                "minutes",
+                "oldLabel",
+                "newStartIso",
+                "newLabel"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "calendarConnected",
+          "calendarUnchecked",
+          "items"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "previewPlan",
+      "method": "POST",
+      "path": "/api/public/plan/preview",
+      "file": "src/routes/api/public/plan.preview.ts",
+      "summary": "Read-only: places several tasks against real busy time. Saves nothing.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 6000
+          },
+          "date": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "tz": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "text",
+          "date",
+          "tz"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "tz": {
+            "type": "string"
+          },
+          "workStart": {
+            "type": "string"
+          },
+          "workEnd": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "minutes": {
+                  "type": "number"
+                },
+                "priority": {
+                  "type": "number"
+                },
+                "fixed": {
+                  "type": "boolean"
+                },
+                "deadline": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "startIso": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "endIso": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "label": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "type": "string"
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "title",
+                "kind",
+                "minutes",
+                "priority",
+                "fixed",
+                "deadline",
+                "startIso",
+                "endIso",
+                "label",
+                "status",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "calendarConnected": {
+            "type": "boolean"
+          },
+          "calendarUnchecked": {
+            "type": "boolean"
+          },
+          "calendarEvents": {
+            "type": "number"
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "date",
+          "tz",
+          "workStart",
+          "workEnd",
+          "items",
+          "calendarConnected",
+          "calendarUnchecked",
+          "calendarEvents",
+          "goals"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "rescheduleMissed",
+      "method": "POST",
+      "path": "/api/public/missed",
+      "file": "src/routes/api/public/missed.ts",
+      "summary": "Moves the missed tasks the person approved, checking each slot again.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "tz": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "taskId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "startIso": {
+                  "type": "string",
+                  "maxLength": 40
+                }
+              },
+              "required": [
+                "taskId",
+                "startIso"
+              ]
+            }
+          }
+        },
+        "required": [
+          "tz",
+          "items"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "moved": {
+            "type": "number"
+          },
+          "skipped": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "moved",
+          "skipped"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sendChatMessage",
+      "method": "POST",
+      "path": "/api/public/chat-messages",
+      "file": "src/routes/api/public/chat-messages.ts",
+      "summary": "Stores the message exactly as written and returns the reply. Ids come from the phone, so a retry never duplicates.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "clientMessageId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8000
+          },
+          "tz": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "replaceMessageId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "conversationId",
+          "clientMessageId",
+          "message",
+          "tz"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "message": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              },
+              "proposals": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "why": {
+                      "type": "string"
+                    },
+                    "minutes": {
+                      "type": "number"
+                    },
+                    "start": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "date": {
+                      "type": "string"
+                    },
+                    "deadline": {
+                      "type": "string"
+                    },
+                    "successMetric": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "savedId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "citations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "excerpt": {
+                      "type": "string"
+                    },
+                    "starter": {
+                      "type": "boolean"
+                    },
+                    "founder": {
+                      "type": "boolean"
+                    },
+                    "release": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "excerpt",
+                    "starter",
+                    "founder",
+                    "release"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "mode": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "createdAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "role",
+              "content",
+              "proposals",
+              "citations",
+              "mode",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "conversationId",
+          "title",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "trackTask",
+      "method": "PATCH",
+      "path": "/api/public/tasks/$id",
+      "file": "src/routes/api/public/tasks.$id.ts",
+      "summary": "Start, pause, finish or reopen a task. Time is counted only while it runs.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "action": {
+            "type": "string",
+            "maxLength": 12
+          }
+        },
+        "required": [
+          "id",
+          "action"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "day": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "goalId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "goalTitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "startedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spentMinutes": {
+            "type": "number"
+          },
+          "onGoogle": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "kind",
+          "minutes",
+          "start",
+          "end",
+          "day",
+          "goalId",
+          "goalTitle",
+          "startedAt",
+          "spentMinutes",
+          "onGoogle"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "updateChat",
+      "method": "PATCH",
+      "path": "/api/public/chats/$id",
+      "file": "src/routes/api/public/chats.$id.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "pinned": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "lastMessageAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "pinned",
+          "lastMessageAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "updateReminderSettings",
+      "method": "PATCH",
+      "path": "/api/public/reminders",
+      "file": "src/routes/api/public/reminders.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "quietStart": {
+            "type": "string",
+            "pattern": "^\\d{2}:\\d{2}$"
+          },
+          "quietEnd": {
+            "type": "string",
+            "pattern": "^\\d{2}:\\d{2}$"
+          },
+          "snoozedUntil": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "quietStart": {
+            "type": "string"
+          },
+          "quietEnd": {
+            "type": "string"
+          },
+          "snoozedUntil": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "enabled",
+          "quietStart",
+          "quietEnd",
+          "snoozedUntil"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "sources": {
+    "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "src/integrations/lovable/appUserConnector.ts": "sha256:88bfbc200f0a7b8990ed43ab1469ccd3687f5df17c64645494c147e8fe7c04c5",
+    "src/integrations/supabase/client.server.ts": "sha256:4635c8f5d35453f47127ecc41164ff04bc2f854b44b3013e91343f8b15df3444",
+    "src/lib/ai.server.ts": "sha256:a29abd879205faef591224d596d0109316c578e4601ae242e2f21db2ed20c40f",
+    "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
+    "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
+    "src/lib/api-schemas/silicon.ts": "sha256:4534b68b5ff2410786569562a7cc237c4dfbc7761083482a01bd3828740d065f",
+    "src/lib/appUserConnections.server.ts": "sha256:ef37f8a981f3a3184b30cad3adda8f6c069bad45602013a748fca34910a82577",
+    "src/lib/calendar.server.ts": "sha256:5ab92c26822b7d099a3d32068d7028d1ec35c22f998c98e95575d0193ffdda6a",
+    "src/lib/coach.server.ts": "sha256:db023e3b53cd4ada340b18385c9d9c499d098c698cc83ecb83819fe820779cd7",
+    "src/lib/coachContext.server.ts": "sha256:33e6e2de12f9f2b0e288f0efda0814c6adce4c8ad1430a48606e8ea9bb1cf56d",
+    "src/lib/environment.server.ts": "sha256:2845a9171a96724836a90a69839844f0367412f06929c90ca7dd8238e42e9505",
+    "src/lib/environment.ts": "sha256:1de17e35b240d93b010ed057817671871de8ee916d06295c5dd81dafe6843cf8",
+    "src/lib/offlineCoach.ts": "sha256:6cfbc4f2b4907113f68a10a6791184dabed1cafa8c3d22874787a49d32f6359a",
+    "src/lib/phoneTasks.server.ts": "sha256:74db30f4d20280fdc25e0dccc1f7086eae0a8b5d9bd6ea310f541a22d5ed59c6",
+    "src/lib/planDay.server.ts": "sha256:2f8e85277a520138ae896075f3849af3c00cb4b5d4887bf22320f52cf855c8dd",
+    "src/lib/planDay.ts": "sha256:07844f0166c4c06484d7d0fbc7245704b73b400b937c37d756833c10372a7914",
+    "src/lib/playbook.ts": "sha256:8788a3c94887ea2dece54ea11e4961aac672e168e9c49656ef69e2f7f28ea206",
+    "src/lib/proposals.ts": "sha256:f872d742e38ccec0e160f4263c37225932bf7b5f28c78ab8c6fa74d7d3f27d7e",
+    "src/lib/schedule.ts": "sha256:1dc9a48f4ba00cbe5b32857e0b4f8dbd55eb21d89b6ad1fc73796d6ec888f581",
+    "src/lib/selector.ts": "sha256:7c3128c6f0b8dcea09173474c4ba3f1b4b4f89f8b567d1795404f80945060188",
+    "src/lib/studio.server.ts": "sha256:43a72315c353f0644ae6bd986bac310e4ff8259d526f6a4afbcecfdf22947e17",
+    "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/lib/taskTracking.ts": "sha256:4a26613ec74bbb9f3a486ae911ae95a6c9f27cbd151db50ea76a55b87c2a94a4",
+    "src/router.tsx": "sha256:72b68964d3f55ba4f7dcf2a04aad9d97d7c61fabad13aec1d298f1e39ee59fcc",
+    "src/routes/api/public/chat-messages.ts": "sha256:eb836f61e4e108d1dc8ab39c102a95f08edccda3132af183da9c6e2b9f6e25d3",
+    "src/routes/api/public/chats.$id.ts": "sha256:b269fe7b706b5813eac603a902619fac01a2c3b3230b157ad6f388dac443f0eb",
+    "src/routes/api/public/chats.ts": "sha256:51e769298b377ec05a61fbb9a0533e79ae4157c012c310b2bd7acf0f6b7c2be0",
+    "src/routes/api/public/goals.ts": "sha256:47c0858a5a230d8652786ceea1fbed1bf96212db987aeae4618251384cd9b24a",
+    "src/routes/api/public/home.ts": "sha256:45df15dd8c3cb1f413d0cd917d76402a3c2c2d396cbcaf9c66775cb28cd5dd22",
+    "src/routes/api/public/missed.ts": "sha256:1b0cc2caf0d03bd3f74cce582fb77510f96909e4a9927f3d94b967518deb685a",
+    "src/routes/api/public/plan.confirm.ts": "sha256:e1f0859068eb69e16cb125188dcaca735cab9418e1070c485917480971ed3b31",
+    "src/routes/api/public/plan.preview.ts": "sha256:4e9ca6a2d4ef80316d4653865e590a4b58a2923ac52abdb916a50f4706b13bfa",
+    "src/routes/api/public/proposals.confirm.ts": "sha256:7165e9122c881bec27a4f95755483421ea50255ff8d24db8a5ac78e1d9911e3f",
+    "src/routes/api/public/proposals.dismiss.ts": "sha256:d851d3740efcf41fe797aa6a1c457b26cd1fb88f4e937c356dad36709caa77c1",
+    "src/routes/api/public/reminders.ts": "sha256:0f93e1b4ffc5786063f4fed1536e4f5029897d5215f434d26dcbf43d4af45ae4",
+    "src/routes/api/public/tasks.$id.ts": "sha256:e59c55a3b7c59ee377f009b62ecdcd70e5bc56219ed0f470285b7cc96ff113c0",
+    "src/routes/api/public/tasks.ts": "sha256:62ded97ed7e25a68102a39b176618bc5a7d07a714777c40fa0dcb5d85537ba13",
+    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
+    "src/start.ts": "sha256:14a377e6b881f57c252819c5c5d254f89d8c916f0090837224df4a8d5a0f608e"
+  }
+}

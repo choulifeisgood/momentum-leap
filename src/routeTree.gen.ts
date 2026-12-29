@@ -31,7 +31,21 @@ import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedStudioRouteImport } from './routes/_authenticated/studio'
 import { Route as AuthenticatedTasksRouteImport } from './routes/_authenticated/tasks'
 import { Route as AuthenticatedTrashRouteImport } from './routes/_authenticated/trash'
+import { Route as ApiPublicChatMessagesRouteImport } from './routes/api/public/chat-messages'
+import { Route as ApiPublicChatsRouteImport } from './routes/api/public/chats'
+import { Route as ApiPublicGoalsRouteImport } from './routes/api/public/goals'
+import { Route as ApiPublicHomeRouteImport } from './routes/api/public/home'
+import { Route as ApiPublicMissedRouteImport } from './routes/api/public/missed'
+import { Route as ApiPublicRemindersRouteImport } from './routes/api/public/reminders'
+import { Route as ApiPublicTasksRouteImport } from './routes/api/public/tasks'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as OauthGoogleCalendarReturnRouteImport } from './routes/oauth/google-calendar.return'
+import { Route as ApiPublicChatsIdRouteImport } from './routes/api/public/chats.$id'
+import { Route as ApiPublicPlanConfirmRouteImport } from './routes/api/public/plan.confirm'
+import { Route as ApiPublicPlanPreviewRouteImport } from './routes/api/public/plan.preview'
+import { Route as ApiPublicProposalsConfirmRouteImport } from './routes/api/public/proposals.confirm'
+import { Route as ApiPublicProposalsDismissRouteImport } from './routes/api/public/proposals.dismiss'
+import { Route as ApiPublicTasksIdRouteImport } from './routes/api/public/tasks.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -144,12 +158,84 @@ const AuthenticatedTrashRoute = AuthenticatedTrashRouteImport.update({
   path: '/trash',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicChatMessagesRoute = ApiPublicChatMessagesRouteImport.update({
+  id: '/api/public/chat-messages',
+  path: '/api/public/chat-messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicChatsRoute = ApiPublicChatsRouteImport.update({
+  id: '/api/public/chats',
+  path: '/api/public/chats',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicGoalsRoute = ApiPublicGoalsRouteImport.update({
+  id: '/api/public/goals',
+  path: '/api/public/goals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHomeRoute = ApiPublicHomeRouteImport.update({
+  id: '/api/public/home',
+  path: '/api/public/home',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMissedRoute = ApiPublicMissedRouteImport.update({
+  id: '/api/public/missed',
+  path: '/api/public/missed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicRemindersRoute = ApiPublicRemindersRouteImport.update({
+  id: '/api/public/reminders',
+  path: '/api/public/reminders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTasksRoute = ApiPublicTasksRouteImport.update({
+  id: '/api/public/tasks',
+  path: '/api/public/tasks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OauthGoogleCalendarReturnRoute =
   OauthGoogleCalendarReturnRouteImport.update({
     id: '/oauth/google-calendar/return',
     path: '/oauth/google-calendar/return',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicChatsIdRoute = ApiPublicChatsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicChatsRoute,
+} as any)
+const ApiPublicPlanConfirmRoute = ApiPublicPlanConfirmRouteImport.update({
+  id: '/api/public/plan/confirm',
+  path: '/api/public/plan/confirm',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPlanPreviewRoute = ApiPublicPlanPreviewRouteImport.update({
+  id: '/api/public/plan/preview',
+  path: '/api/public/plan/preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicProposalsConfirmRoute =
+  ApiPublicProposalsConfirmRouteImport.update({
+    id: '/api/public/proposals/confirm',
+    path: '/api/public/proposals/confirm',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicProposalsDismissRoute =
+  ApiPublicProposalsDismissRouteImport.update({
+    id: '/api/public/proposals/dismiss',
+    path: '/api/public/proposals/dismiss',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicTasksIdRoute = ApiPublicTasksIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicTasksRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -173,7 +259,21 @@ export interface FileRoutesByFullPath {
   '/studio': typeof AuthenticatedStudioRoute
   '/tasks': typeof AuthenticatedTasksRoute
   '/trash': typeof AuthenticatedTrashRoute
+  '/api/public/chat-messages': typeof ApiPublicChatMessagesRoute
+  '/api/public/chats': typeof ApiPublicChatsRouteWithChildren
+  '/api/public/goals': typeof ApiPublicGoalsRoute
+  '/api/public/home': typeof ApiPublicHomeRoute
+  '/api/public/missed': typeof ApiPublicMissedRoute
+  '/api/public/reminders': typeof ApiPublicRemindersRoute
+  '/api/public/tasks': typeof ApiPublicTasksRouteWithChildren
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/oauth/google-calendar/return': typeof OauthGoogleCalendarReturnRoute
+  '/api/public/chats/$id': typeof ApiPublicChatsIdRoute
+  '/api/public/plan/confirm': typeof ApiPublicPlanConfirmRoute
+  '/api/public/plan/preview': typeof ApiPublicPlanPreviewRoute
+  '/api/public/proposals/confirm': typeof ApiPublicProposalsConfirmRoute
+  '/api/public/proposals/dismiss': typeof ApiPublicProposalsDismissRoute
+  '/api/public/tasks/$id': typeof ApiPublicTasksIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -197,7 +297,21 @@ export interface FileRoutesByTo {
   '/studio': typeof AuthenticatedStudioRoute
   '/tasks': typeof AuthenticatedTasksRoute
   '/trash': typeof AuthenticatedTrashRoute
+  '/api/public/chat-messages': typeof ApiPublicChatMessagesRoute
+  '/api/public/chats': typeof ApiPublicChatsRouteWithChildren
+  '/api/public/goals': typeof ApiPublicGoalsRoute
+  '/api/public/home': typeof ApiPublicHomeRoute
+  '/api/public/missed': typeof ApiPublicMissedRoute
+  '/api/public/reminders': typeof ApiPublicRemindersRoute
+  '/api/public/tasks': typeof ApiPublicTasksRouteWithChildren
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/oauth/google-calendar/return': typeof OauthGoogleCalendarReturnRoute
+  '/api/public/chats/$id': typeof ApiPublicChatsIdRoute
+  '/api/public/plan/confirm': typeof ApiPublicPlanConfirmRoute
+  '/api/public/plan/preview': typeof ApiPublicPlanPreviewRoute
+  '/api/public/proposals/confirm': typeof ApiPublicProposalsConfirmRoute
+  '/api/public/proposals/dismiss': typeof ApiPublicProposalsDismissRoute
+  '/api/public/tasks/$id': typeof ApiPublicTasksIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -223,7 +337,21 @@ export interface FileRoutesById {
   '/_authenticated/studio': typeof AuthenticatedStudioRoute
   '/_authenticated/tasks': typeof AuthenticatedTasksRoute
   '/_authenticated/trash': typeof AuthenticatedTrashRoute
+  '/api/public/chat-messages': typeof ApiPublicChatMessagesRoute
+  '/api/public/chats': typeof ApiPublicChatsRouteWithChildren
+  '/api/public/goals': typeof ApiPublicGoalsRoute
+  '/api/public/home': typeof ApiPublicHomeRoute
+  '/api/public/missed': typeof ApiPublicMissedRoute
+  '/api/public/reminders': typeof ApiPublicRemindersRoute
+  '/api/public/tasks': typeof ApiPublicTasksRouteWithChildren
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/oauth/google-calendar/return': typeof OauthGoogleCalendarReturnRoute
+  '/api/public/chats/$id': typeof ApiPublicChatsIdRoute
+  '/api/public/plan/confirm': typeof ApiPublicPlanConfirmRoute
+  '/api/public/plan/preview': typeof ApiPublicPlanPreviewRoute
+  '/api/public/proposals/confirm': typeof ApiPublicProposalsConfirmRoute
+  '/api/public/proposals/dismiss': typeof ApiPublicProposalsDismissRoute
+  '/api/public/tasks/$id': typeof ApiPublicTasksIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -249,7 +377,21 @@ export interface FileRouteTypes {
     | '/studio'
     | '/tasks'
     | '/trash'
+    | '/api/public/chat-messages'
+    | '/api/public/chats'
+    | '/api/public/goals'
+    | '/api/public/home'
+    | '/api/public/missed'
+    | '/api/public/reminders'
+    | '/api/public/tasks'
+    | '/api/public/version'
     | '/oauth/google-calendar/return'
+    | '/api/public/chats/$id'
+    | '/api/public/plan/confirm'
+    | '/api/public/plan/preview'
+    | '/api/public/proposals/confirm'
+    | '/api/public/proposals/dismiss'
+    | '/api/public/tasks/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -273,7 +415,21 @@ export interface FileRouteTypes {
     | '/studio'
     | '/tasks'
     | '/trash'
+    | '/api/public/chat-messages'
+    | '/api/public/chats'
+    | '/api/public/goals'
+    | '/api/public/home'
+    | '/api/public/missed'
+    | '/api/public/reminders'
+    | '/api/public/tasks'
+    | '/api/public/version'
     | '/oauth/google-calendar/return'
+    | '/api/public/chats/$id'
+    | '/api/public/plan/confirm'
+    | '/api/public/plan/preview'
+    | '/api/public/proposals/confirm'
+    | '/api/public/proposals/dismiss'
+    | '/api/public/tasks/$id'
   id:
     | '__root__'
     | '/'
@@ -298,7 +454,21 @@ export interface FileRouteTypes {
     | '/_authenticated/studio'
     | '/_authenticated/tasks'
     | '/_authenticated/trash'
+    | '/api/public/chat-messages'
+    | '/api/public/chats'
+    | '/api/public/goals'
+    | '/api/public/home'
+    | '/api/public/missed'
+    | '/api/public/reminders'
+    | '/api/public/tasks'
+    | '/api/public/version'
     | '/oauth/google-calendar/return'
+    | '/api/public/chats/$id'
+    | '/api/public/plan/confirm'
+    | '/api/public/plan/preview'
+    | '/api/public/proposals/confirm'
+    | '/api/public/proposals/dismiss'
+    | '/api/public/tasks/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -306,7 +476,19 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   OnboardingRoute: typeof OnboardingRoute
+  ApiPublicChatMessagesRoute: typeof ApiPublicChatMessagesRoute
+  ApiPublicChatsRoute: typeof ApiPublicChatsRouteWithChildren
+  ApiPublicGoalsRoute: typeof ApiPublicGoalsRoute
+  ApiPublicHomeRoute: typeof ApiPublicHomeRoute
+  ApiPublicMissedRoute: typeof ApiPublicMissedRoute
+  ApiPublicRemindersRoute: typeof ApiPublicRemindersRoute
+  ApiPublicTasksRoute: typeof ApiPublicTasksRouteWithChildren
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   OauthGoogleCalendarReturnRoute: typeof OauthGoogleCalendarReturnRoute
+  ApiPublicPlanConfirmRoute: typeof ApiPublicPlanConfirmRoute
+  ApiPublicPlanPreviewRoute: typeof ApiPublicPlanPreviewRoute
+  ApiPublicProposalsConfirmRoute: typeof ApiPublicProposalsConfirmRoute
+  ApiPublicProposalsDismissRoute: typeof ApiPublicProposalsDismissRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -465,12 +647,110 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTrashRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/chat-messages': {
+      id: '/api/public/chat-messages'
+      path: '/api/public/chat-messages'
+      fullPath: '/api/public/chat-messages'
+      preLoaderRoute: typeof ApiPublicChatMessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/chats': {
+      id: '/api/public/chats'
+      path: '/api/public/chats'
+      fullPath: '/api/public/chats'
+      preLoaderRoute: typeof ApiPublicChatsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/goals': {
+      id: '/api/public/goals'
+      path: '/api/public/goals'
+      fullPath: '/api/public/goals'
+      preLoaderRoute: typeof ApiPublicGoalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/home': {
+      id: '/api/public/home'
+      path: '/api/public/home'
+      fullPath: '/api/public/home'
+      preLoaderRoute: typeof ApiPublicHomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/missed': {
+      id: '/api/public/missed'
+      path: '/api/public/missed'
+      fullPath: '/api/public/missed'
+      preLoaderRoute: typeof ApiPublicMissedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/reminders': {
+      id: '/api/public/reminders'
+      path: '/api/public/reminders'
+      fullPath: '/api/public/reminders'
+      preLoaderRoute: typeof ApiPublicRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/tasks': {
+      id: '/api/public/tasks'
+      path: '/api/public/tasks'
+      fullPath: '/api/public/tasks'
+      preLoaderRoute: typeof ApiPublicTasksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/oauth/google-calendar/return': {
       id: '/oauth/google-calendar/return'
       path: '/oauth/google-calendar/return'
       fullPath: '/oauth/google-calendar/return'
       preLoaderRoute: typeof OauthGoogleCalendarReturnRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/public/chats/$id': {
+      id: '/api/public/chats/$id'
+      path: '/$id'
+      fullPath: '/api/public/chats/$id'
+      preLoaderRoute: typeof ApiPublicChatsIdRouteImport
+      parentRoute: typeof ApiPublicChatsRoute
+    }
+    '/api/public/plan/confirm': {
+      id: '/api/public/plan/confirm'
+      path: '/api/public/plan/confirm'
+      fullPath: '/api/public/plan/confirm'
+      preLoaderRoute: typeof ApiPublicPlanConfirmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/plan/preview': {
+      id: '/api/public/plan/preview'
+      path: '/api/public/plan/preview'
+      fullPath: '/api/public/plan/preview'
+      preLoaderRoute: typeof ApiPublicPlanPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/proposals/confirm': {
+      id: '/api/public/proposals/confirm'
+      path: '/api/public/proposals/confirm'
+      fullPath: '/api/public/proposals/confirm'
+      preLoaderRoute: typeof ApiPublicProposalsConfirmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/proposals/dismiss': {
+      id: '/api/public/proposals/dismiss'
+      path: '/api/public/proposals/dismiss'
+      fullPath: '/api/public/proposals/dismiss'
+      preLoaderRoute: typeof ApiPublicProposalsDismissRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/tasks/$id': {
+      id: '/api/public/tasks/$id'
+      path: '/$id'
+      fullPath: '/api/public/tasks/$id'
+      preLoaderRoute: typeof ApiPublicTasksIdRouteImport
+      parentRoute: typeof ApiPublicTasksRoute
     }
   }
 }
@@ -520,12 +800,48 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface ApiPublicChatsRouteChildren {
+  ApiPublicChatsIdRoute: typeof ApiPublicChatsIdRoute
+}
+
+const ApiPublicChatsRouteChildren: ApiPublicChatsRouteChildren = {
+  ApiPublicChatsIdRoute: ApiPublicChatsIdRoute,
+}
+
+const ApiPublicChatsRouteWithChildren = ApiPublicChatsRoute._addFileChildren(
+  ApiPublicChatsRouteChildren,
+)
+
+interface ApiPublicTasksRouteChildren {
+  ApiPublicTasksIdRoute: typeof ApiPublicTasksIdRoute
+}
+
+const ApiPublicTasksRouteChildren: ApiPublicTasksRouteChildren = {
+  ApiPublicTasksIdRoute: ApiPublicTasksIdRoute,
+}
+
+const ApiPublicTasksRouteWithChildren = ApiPublicTasksRoute._addFileChildren(
+  ApiPublicTasksRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   OnboardingRoute: OnboardingRoute,
+  ApiPublicChatMessagesRoute: ApiPublicChatMessagesRoute,
+  ApiPublicChatsRoute: ApiPublicChatsRouteWithChildren,
+  ApiPublicGoalsRoute: ApiPublicGoalsRoute,
+  ApiPublicHomeRoute: ApiPublicHomeRoute,
+  ApiPublicMissedRoute: ApiPublicMissedRoute,
+  ApiPublicRemindersRoute: ApiPublicRemindersRoute,
+  ApiPublicTasksRoute: ApiPublicTasksRouteWithChildren,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
   OauthGoogleCalendarReturnRoute: OauthGoogleCalendarReturnRoute,
+  ApiPublicPlanConfirmRoute: ApiPublicPlanConfirmRoute,
+  ApiPublicPlanPreviewRoute: ApiPublicPlanPreviewRoute,
+  ApiPublicProposalsConfirmRoute: ApiPublicProposalsConfirmRoute,
+  ApiPublicProposalsDismissRoute: ApiPublicProposalsDismissRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
