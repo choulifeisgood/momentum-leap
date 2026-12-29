@@ -65,9 +65,11 @@ export function offlineCoach(message: string, ctx: CoachContext, snippets: Playb
   const m = message.toLowerCase();
   const pending = ctx.todayTasks.filter((t) => open(t.status));
   const unscheduled = pending.filter((t) => !t.scheduled_start);
+  // The user's own matching entry comes first; a built-in starter backs it up.
   const cite = (id?: string) => {
-    const s = (id ? snippets.find((x) => x.id === id) : undefined) ?? snippets[0];
-    return s ? [s] : [];
+    const own = snippets.find((x) => !x.starter);
+    const starter = (id ? snippets.find((x) => x.id === id) : undefined) ?? snippets.find((x) => x.starter);
+    return [own, starter].filter((x): x is PlaybookSnippet => !!x);
   };
   const calNote = !ctx.calendar.connected
     ? "Google Calendar isn't connected, so I only avoided blocks already planned here."
@@ -119,7 +121,7 @@ export function offlineCoach(message: string, ctx: CoachContext, snippets: Playb
     };
   }
 
-  if (/\b(plan|schedule|replan|re-plan|reschedul|organi[sz]e|calls?|calendar|meetings?|my day)\b/.test(m)) {
+  if (/\b(plan|replan|re-plan|reschedul\w*|organi[sz]e)\b|\bschedule (my|the|what|everything)\b|\bmy day\b|\bwhat i missed\b/.test(m)) {
     const items = [...ctx.missed, ...unscheduled.filter((t) => !ctx.missed.some((x) => x.id === t.id))].slice(0, 6);
     if (items.length === 0) {
       const next = pending.find((t) => t.scheduled_start);

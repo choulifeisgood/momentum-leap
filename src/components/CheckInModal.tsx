@@ -1,3 +1,4 @@
+import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -20,6 +21,7 @@ export function CheckInModal() {
   const today = format(new Date(), "yyyy-MM-dd");
   const yest = format(subDays(new Date(), 1), "yyyy-MM-dd");
   const [open, setOpen] = useState(false);
+  const path = useRouterState({ select: (st) => st.location.pathname });
   const dismissKey = `am_checkin_dismissed_${today}`;
 
   const adaptiveFn = useServerFn(getAdaptiveCheckin);
@@ -41,8 +43,10 @@ export function CheckInModal() {
     if (!q.data) return;
     if (q.data.today) return;
     if (typeof window !== "undefined" && localStorage.getItem(dismissKey)) return;
+    // The chat home stays clear; the check-in prompts on the other pages.
+    if (path.startsWith("/coach")) return;
     setOpen(true);
-  }, [q.data, dismissKey]);
+  }, [q.data, dismissKey, path]);
 
   const [f, setF] = useState({ energy: 7, stress: 4, available_capacity: 70, main_commitment: "" });
   const [extra, setExtra] = useState<Record<string, string>>({});

@@ -8,3 +8,10 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Project rules
+- All model calls go through `src/lib/ai.server.ts`, which uses one fixed model; never add a second model or provider. Why: the owner allows only that model.
+- Every AI feature has a deterministic fallback and labels its output as offline when the model is unavailable. Why: the app must work, and be honest, without the key.
+- The model never writes goals or tasks: chat produces proposal cards and only `confirmProposal` saves them, keyed by `source_key` so retries can't duplicate. Why: no silent writes.
+- Scheduling rules live in `src/lib/schedule.ts` (pure, tested in `src/test`); server and UI both use them. Why: one source of truth for conflicts.
+- Google Calendar is written only by an explicit user action, and the UI states when a block is not on Google. Why: never imply a write that didn't happen.
