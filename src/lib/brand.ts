@@ -1,8 +1,8 @@
-// Alpha Momentum — high-performer execution OS.
+// Alpha Momentum — a coach that turns a spoken goal into a day that fits.
 export const BRAND = {
   name: "Alpha Momentum",
   short: "Alpha Momentum",
-  tagline: "The execution OS for high performers.",
+  tagline: "Speak a goal. Get a day that fits.",
   description:
-    "Alpha Momentum is a decision-first execution system that helps ambitious operators turn strategic outcomes into daily action, protect capacity, and recover fast when things break.",
+    "Alpha Momentum turns a goal you say out loud into a day that fits your calendar, and replans with you when the day changes.",
 };

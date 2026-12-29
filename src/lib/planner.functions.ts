@@ -1,33 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { aiJSON } from "@/lib/ai.server";
+import { loadCoachContext } from "@/lib/coachContext.server";
+import { localDate, localTime, placeBlocks, safeTz } from "@/lib/schedule";
 
-async function chatJSON(system: string, user: string) {
-  const apiKey = process.env['OPENAI_API_KEY'];
-  if (!apiKey) throw new Error("OPENAI_API_KEY is not configured");
-
-  const res = await fetch("https://api.openai.com/v1/chat/completions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({
-      model: "gpt-4o-mini",
-      temperature: 0.4,
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-    }),
-  });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`AI error ${res.status}: ${text.slice(0, 300)}`);
-  }
-  const json = await res.json();
-  const content = json?.choices?.[0]?.message?.content;
-  if (!content) throw new Error("No content returned from model");
-  return JSON.parse(content) as Record<string, unknown>;
-}
+// Returns null when the AI model is unavailable; every caller then uses a
+// deterministic fallback and marks the result as offline.
+const chatJSON = (system: string, user: string) => aiJSON({ system, user });
 
 function isoDaysAgo(n: number) {
   const d = new Date();
@@ -52,13 +32,16 @@ export type DayPlan = {
   blocks: PlanBlock[];
   cut_list: string[];
   risk: string;
+  offline: boolean;
 };
 
 export const generateDayPlan = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }): Promise<DayPlan> => {
+  .inputValidator((i: unknown) => z.object({ tz: z.string().max(64) }).parse(i))
+  .handler(async ({ data, context }): Promise<DayPlan> => {
     const { supabase, userId } = context;
-    const today = new Date().toISOString().slice(0, 10);
+    const tz = safeTz(data.tz);
+    const today = localDate(Date.now(), tz);
 
     const [tasksRes, outcomesRes, checkinRes, profileRes] = await Promise.all([
       supabase.from("tasks").select("title,estimated_minutes,energy_required,task_type,status,planned_time,outcome_id")
@@ -117,7 +100,41 @@ Return STRICT JSON: {"headline": string, "capacity_read": string, "blocks": [{"t
       JSON.stringify(payload),
     );
 
+    if (!parsed) {
+      // Offline: place open tasks into real free time, in order, and cut what doesn't fit today.
+      const ctx = await loadCoachContext(supabase, userId, tz);
+      const open = ctx.todayTasks.filter((t) => t.status === "pending" || t.status === "in_progress");
+      const placed = placeBlocks({
+        items: open.map((t) => ({ id: t.id, minutes: t.estimated_minutes ?? 30, preferredStart: t.scheduled_start ? Date.parse(t.scheduled_start) : null })),
+        busy: ctx.busy.filter((b) => !open.some((t) => t.scheduled_start && Date.parse(t.scheduled_start) === b.start)),
+        now: ctx.now,
+        tz,
+        work: ctx.work,
+        days: 1,
+      });
+      const by = new Map(placed.map((p) => [p.id, p]));
+      const blocks: PlanBlock[] = [];
+      const cut: string[] = [];
+      for (const t of open) {
+        const p = by.get(t.id);
+        if (p?.start != null && p.end != null) {
+          blocks.push({ time: `${localTime(p.start, tz)}–${localTime(p.end, tz)}`, task: t.title, minutes: t.estimated_minutes ?? 30, why: "Next free slot inside your working hours." });
+        } else cut.push(t.title);
+      }
+      blocks.sort((a, b) => a.time.localeCompare(b.time));
+      const cap = ctx.checkin?.date === today && ctx.checkin.available_capacity != null ? `Today's check-in: ${ctx.checkin.available_capacity}% capacity, energy ${ctx.checkin.energy ?? "?"}/10.` : "No check-in today, so capacity wasn't factored in.";
+      return {
+        headline: open.length ? `${blocks.length} of ${open.length} open task(s) fit in today's free time` : "No open tasks for today",
+        capacity_read: `${cap} ${ctx.calendar.connected ? (ctx.calendar.ok ? "Google Calendar events were avoided." : "Google Calendar couldn't be read, so events were not avoided.") : "Google Calendar isn't connected."}`,
+        blocks,
+        cut_list: cut,
+        risk: cut.length ? "More work than free time today — move the cut items instead of squeezing them in." : "",
+        offline: true,
+      };
+    }
+
     return {
+      offline: false,
       headline: String(parsed['headline'] ?? "Plan for today"),
       capacity_read: String(parsed['capacity_read'] ?? ""),
       blocks: Array.isArray(parsed['blocks']) ? (parsed['blocks'] as PlanBlock[]) : [],
@@ -136,6 +153,7 @@ export type WeeklySummary = {
   drift: string[];
   patterns: string[];
   next_week_focus: string[];
+  offline: boolean;
   stats: { tasks_completed: number; tasks_planned: number; checkins: number; avg_energy: number | null };
 };
 
@@ -170,8 +188,22 @@ Return STRICT JSON: {"headline": string, "wins": [string], "drift": [string], "p
       JSON.stringify({ since, stats, tasks, checkins, outcomes: outcomesRes.data ?? [] }),
     );
 
+    if (!parsed) {
+      const rate = stats.tasks_planned ? Math.round((stats.tasks_completed / stats.tasks_planned) * 100) : 0;
+      const openOld = tasks.filter((t) => t.status !== "done" && t.status !== "completed").length;
+      return {
+        headline: stats.tasks_planned ? `${stats.tasks_completed} of ${stats.tasks_planned} planned tasks done (${rate}%)` : "No tasks were planned in the last 7 days",
+        wins: stats.tasks_completed ? [`${stats.tasks_completed} task(s) completed.`] : [],
+        drift: openOld ? [`${openOld} planned task(s) still open.`] : [],
+        patterns: stats.avg_energy != null ? [`Average energy ${stats.avg_energy}/10 across ${stats.checkins} check-in(s).`] : [],
+        next_week_focus: rate < 60 && stats.tasks_planned ? ["Plan fewer tasks per day than this week."] : [],
+        offline: true,
+        stats,
+      };
+    }
     const arr = (k: string) => (Array.isArray(parsed[k]) ? (parsed[k] as string[]) : []);
     return {
+      offline: false,
       headline: String(parsed['headline'] ?? "Your week"),
       wins: arr("wins"),
       drift: arr("drift"),
@@ -209,6 +241,14 @@ Return STRICT JSON: {"greeting": string (one short sentence), "questions": [{"ke
       JSON.stringify({ recent_checkins: recent.slice(0, 7), recent_tasks: tasksRes.data ?? [] }),
     );
 
+    if (!parsed) {
+      const last = recent[0];
+      return {
+        greeting: "Quick calibration.",
+        questions: [{ key: "main_risk", label: "What is most likely to derail today?", placeholder: "e.g., back-to-back calls until 2pm" }],
+        suggested: last ? { energy: Number(last.energy ?? 7), stress: Number(last.stress ?? 4), available_capacity: Number(last.available_capacity ?? 70) } : null,
+      };
+    }
     const s = parsed['suggested'] as { energy?: number; stress?: number; available_capacity?: number } | undefined;
     return {
       greeting: String(parsed['greeting'] ?? "Quick calibration."),
@@ -247,6 +287,13 @@ export const getCheckinInsight = createServerFn({ method: "POST" })
       JSON.stringify({ today: data, recent: recent ?? [] }),
     );
 
+    if (!parsed) {
+      const low = data.energy <= 4 || data.available_capacity <= 40 || data.stress >= 8;
+      return {
+        insight: low ? "Low capacity today based on what you logged." : "Capacity looks workable today based on what you logged.",
+        adjustment: low ? "Keep one must-do task and move the rest." : "Put your hardest task in your first free block.",
+      };
+    }
     return {
       insight: String(parsed['insight'] ?? ""),
       adjustment: String(parsed['adjustment'] ?? ""),

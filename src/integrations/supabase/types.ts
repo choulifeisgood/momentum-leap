@@ -128,6 +128,82 @@ export type Database = {
         }
         Relationships: []
       }
+      conversation_messages: {
+        Row: {
+          citations: NonNullable<Json>
+          content: string
+          conversation_id: string
+          created_at: string
+          id: string
+          mode: string | null
+          proposals: NonNullable<Json>
+          role: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          citations?: NonNullable<Json>
+          content?: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          mode?: string | null
+          proposals?: NonNullable<Json>
+          role: string
+          user_id?: string
+        }
+        Update: {
+          citations?: NonNullable<Json>
+          content?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          mode?: string | null
+          proposals?: NonNullable<Json>
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversation_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conversations: {
+        Row: {
+          created_at: string
+          id: string
+          last_message_at: string
+          pinned: boolean
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          last_message_at?: string
+          pinned?: boolean
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          last_message_at?: string
+          pinned?: boolean
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       feedback: {
         Row: {
           bug_report: string | null
@@ -248,6 +324,7 @@ export type Database = {
           id: string
           non_goals: string | null
           priority: string
+          source_key: string | null
           status: string
           strategic_area_id: string | null
           success_metric: string | null
@@ -266,6 +343,7 @@ export type Database = {
           id?: string
           non_goals?: string | null
           priority?: string
+          source_key?: string | null
           status?: string
           strategic_area_id?: string | null
           success_metric?: string | null
@@ -283,6 +361,7 @@ export type Database = {
           id?: string
           non_goals?: string | null
           priority?: string
+          source_key?: string | null
           status?: string
           strategic_area_id?: string | null
           success_metric?: string | null
@@ -301,15 +380,57 @@ export type Database = {
           },
         ]
       }
+      playbook_entries: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          search: unknown
+          source: string | null
+          tags: string[]
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content?: string
+          created_at?: string
+          id?: string
+          search?: unknown
+          source?: string | null
+          tags?: string[]
+          title: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          search?: unknown
+          source?: string | null
+          tags?: string[]
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
           display_name: string | null
           health_priorities: string[] | null
           id: string
+          nudge_dismissed_on: string | null
+          nudge_snoozed_until: string | null
+          nudges_enabled: boolean
           onboarded_at: string | null
           preferred_focus_windows: Json | null
           profession: string | null
+          quiet_hours_end: string
+          quiet_hours_start: string
           role: string | null
           timezone: string | null
           tone: string | null
@@ -325,9 +446,14 @@ export type Database = {
           display_name?: string | null
           health_priorities?: string[] | null
           id?: string
+          nudge_dismissed_on?: string | null
+          nudge_snoozed_until?: string | null
+          nudges_enabled?: boolean
           onboarded_at?: string | null
           preferred_focus_windows?: Json | null
           profession?: string | null
+          quiet_hours_end?: string
+          quiet_hours_start?: string
           role?: string | null
           timezone?: string | null
           tone?: string | null
@@ -342,9 +468,14 @@ export type Database = {
           display_name?: string | null
           health_priorities?: string[] | null
           id?: string
+          nudge_dismissed_on?: string | null
+          nudge_snoozed_until?: string | null
+          nudges_enabled?: boolean
           onboarded_at?: string | null
           preferred_focus_windows?: Json | null
           profession?: string | null
+          quiet_hours_end?: string
+          quiet_hours_start?: string
           role?: string | null
           timezone?: string | null
           tone?: string | null
@@ -441,9 +572,14 @@ export type Database = {
           deleted_at: string | null
           energy_required: string | null
           estimated_minutes: number | null
+          google_event_id: string | null
           id: string
           outcome_id: string | null
           planned_time: string | null
+          reschedule_count: number
+          scheduled_end: string | null
+          scheduled_start: string | null
+          source_key: string | null
           status: string
           task_date: string | null
           task_type: string | null
@@ -459,9 +595,14 @@ export type Database = {
           deleted_at?: string | null
           energy_required?: string | null
           estimated_minutes?: number | null
+          google_event_id?: string | null
           id?: string
           outcome_id?: string | null
           planned_time?: string | null
+          reschedule_count?: number
+          scheduled_end?: string | null
+          scheduled_start?: string | null
+          source_key?: string | null
           status?: string
           task_date?: string | null
           task_type?: string | null
@@ -476,9 +617,14 @@ export type Database = {
           deleted_at?: string | null
           energy_required?: string | null
           estimated_minutes?: number | null
+          google_event_id?: string | null
           id?: string
           outcome_id?: string | null
           planned_time?: string | null
+          reschedule_count?: number
+          scheduled_end?: string | null
+          scheduled_start?: string | null
+          source_key?: string | null
           status?: string
           task_date?: string | null
           task_type?: string | null
@@ -501,7 +647,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      match_playbook: {
+        Args: { max_results?: number; q: string }
+        Returns: {
+          content: string
+          id: string
+          rank: number
+          source: string
+          tags: string[]
+          title: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

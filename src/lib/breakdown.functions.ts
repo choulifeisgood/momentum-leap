@@ -12,48 +12,35 @@ export type Breakdown = {
   obstacle: string;
   backup: string;
   unfinished: string;
+  offline?: boolean;
 };
 
 export const generateBreakdown = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => InputSchema.parse(input))
   .handler(async ({ data }): Promise<Breakdown> => {
-    const apiKey = process.env.OPENAI_API_KEY;
-    if (!apiKey) throw new Error("OPENAI_API_KEY is not configured");
-
-    const system = `You are a productivity coach for students grounded in behavioral psychology (implementation intentions, tiny habits, if-then planning).
+    const system = `You are a productivity coach grounded in behavioral psychology (implementation intentions, tiny steps, if-then planning).
 Break down the user's goal into a concrete, non-overwhelming plan.
 Return STRICT JSON only with exactly these keys: first_step, focus_block, subtask, checkpoint, obstacle, backup, unfinished.
 Each value is one short, specific sentence (max ~200 chars). No markdown, no preamble.`;
 
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: "gpt-4o-mini",
-        temperature: 0.6,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: system },
-          { role: "user", content: `Goal: ${data.goal}` },
-        ],
-      }),
-    });
-
-    if (!res.ok) {
-      const text = await res.text();
-      throw new Error(`OpenAI error ${res.status}: ${text.slice(0, 300)}`);
+    const { aiJSON } = await import("@/lib/ai.server");
+    const parsed = ((await aiJSON({ system, user: `Goal: ${data.goal}`, temperature: 0.6 })) ?? null) as Partial<Breakdown> | null;
+    if (!parsed) {
+      // Offline template: a generic structure the user edits, not an AI answer.
+      const g = data.goal.replace(/\s+/g, " ").trim().slice(0, 120);
+      return {
+        first_step: `Spend 10 minutes listing the first three visible actions for: ${g}.`,
+        focus_block: "Book one 45-minute block today for the first action.",
+        subtask: "Finish only the first action in that block.",
+        checkpoint: "At the end of the block, write one line: what is done and what is next.",
+        obstacle: "Name the most likely interruption before you start.",
+        backup: "If the block gets taken, do a 10-minute version right after.",
+        unfinished: "Anything left over gets a new time tomorrow, not tonight.",
+        offline: true,
+      };
     }
-
-    const json = await res.json();
-    const content = json?.choices?.[0]?.message?.content;
-    if (!content) throw new Error("No content returned from model");
-
-    const parsed = JSON.parse(content) as Partial<Breakdown>;
-    const keys: (keyof Breakdown)[] = [
+    const keys: Array<Exclude<keyof Breakdown, "offline">> = [
       "first_step", "focus_block", "subtask", "checkpoint", "obstacle", "backup", "unfinished",
     ];
     const out = {} as Breakdown;

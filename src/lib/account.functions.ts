@@ -12,6 +12,9 @@ const TABLES = [
   "milestones",
   "feedback",
   "agent_actions",
+  "conversation_messages",
+  "conversations",
+  "playbook_entries",
 ] as const;
 
 export const exportUserData = createServerFn({ method: "POST" })
