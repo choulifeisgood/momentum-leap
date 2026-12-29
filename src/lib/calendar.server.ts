@@ -83,7 +83,7 @@ export async function createCalendarEvent(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         summary: event.title,
-        description: "Planned in Alpha Momentum",
+        description: "Planned in Silicon AI",
         start: { dateTime: new Date(event.start).toISOString() },
         end: { dateTime: new Date(event.end).toISOString() },
       }),

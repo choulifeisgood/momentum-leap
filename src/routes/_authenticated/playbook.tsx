@@ -29,10 +29,10 @@ export const Route = createFileRoute("/_authenticated/playbook")({
   validateSearch: (s: Record<string, unknown>): { open?: string } => (typeof s["open"] === "string" && s["open"] ? { open: s["open"] } : {}),
   head: () => ({
     meta: [
-      { title: "Playbook — Alpha Momentum" },
-      { name: "description", content: "Your private library of methods the coach draws on and cites." },
-      { property: "og:title", content: "Playbook — Alpha Momentum" },
-      { property: "og:description", content: "Your private library of methods the coach draws on and cites." },
+      { title: "Playbook — Silicon AI" },
+      { name: "description", content: "Your private library of methods Silicon draws on and cites." },
+      { property: "og:title", content: "Playbook — Silicon AI" },
+      { property: "og:description", content: "Your private library of methods Silicon draws on and cites." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -190,7 +190,7 @@ function PlaybookPage() {
     <PageContainer>
       <PageHeader
         title="Playbook"
-        description="Your private library of methods. The coach looks up the most relevant notes and cites the exact entry it used."
+        description="Your private library of methods. Silicon looks up the most relevant notes and cites the exact entry it used."
         action={
           <div className="flex gap-2">
             <input ref={fileRef} type="file" accept=".txt,.md,.markdown,text/plain,text/markdown" multiple className="hidden" onChange={(e) => void onFiles(e.target.files)} />
@@ -308,7 +308,7 @@ function PlaybookPage() {
         <DialogContent className="max-h-[90dvh] max-w-xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{draft?.id ? "Edit entry" : "New entry"}</DialogTitle>
-            <DialogDescription>Private to your account. The coach reads it as reference material only.</DialogDescription>
+            <DialogDescription>Private to your account. Silicon reads it as reference material only.</DialogDescription>
           </DialogHeader>
           {draft && (
             <form

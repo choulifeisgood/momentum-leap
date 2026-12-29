@@ -11,9 +11,9 @@ import { format, subDays, differenceInDays } from "date-fns";
 
 export const Route = createFileRoute("/_authenticated/trash")({
   head: () => ({ meta: [
-    { title: "Trash — Alpha Momentum" },
+    { title: "Trash — Silicon AI" },
     { name: "description", content: "Restore or permanently delete items removed in the last 30 days." },
-    { property: "og:title", content: "Trash — Alpha Momentum" },
+    { property: "og:title", content: "Trash — Silicon AI" },
     { property: "og:description", content: "30-day recycling bin for outcomes, tasks, intentions, and recovery plans." },
   ] }),
   component: TrashPage,

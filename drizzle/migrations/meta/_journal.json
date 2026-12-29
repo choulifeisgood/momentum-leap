@@ -8,6 +8,13 @@
       "when": 1798531370063,
       "tag": "0000_chat_playbook_scheduling",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798544349444,
+      "tag": "0001_founder_studio_and_plan_day",
+      "breakpoints": true
     }
   ]
 }

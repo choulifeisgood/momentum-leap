@@ -20,9 +20,9 @@ import { format } from "date-fns";
 
 export const Route = createFileRoute("/_authenticated/tasks")({
   head: () => ({ meta: [
-    { title: "Today — Alpha Momentum" },
+    { title: "Today — Silicon AI" },
     { name: "description", content: "Your day's execution plan: focused blocks tied to strategic outcomes." },
-    { property: "og:title", content: "Today — Alpha Momentum" },
+    { property: "og:title", content: "Today — Silicon AI" },
     { property: "og:description", content: "Plan today around your highest-leverage outcomes." },
   ] }),
   component: TasksPage,
@@ -103,6 +103,28 @@ function TasksPage() {
     onError: (e: any) => toast.error(e.message),
   });
 
+  // Start, pause and finish: time spent is added up only while a task is running.
+  const track = useMutation({
+    mutationFn: async ({ task, action }: { task: any; action: "start" | "pause" | "finish" }) => {
+      const now = new Date();
+      const ran = task.started_at ? Math.max(0, Math.round((now.getTime() - new Date(task.started_at).getTime()) / 60_000)) : 0;
+      const spent = (task.actual_minutes ?? 0) + ran;
+      const patch =
+        action === "start"
+          ? { status: "in_progress", started_at: now.toISOString(), completed_at: null }
+          : action === "pause"
+            ? { status: "in_progress", started_at: null, actual_minutes: spent }
+            : { status: "done", started_at: null, actual_minutes: spent, completed_at: now.toISOString() };
+      const { error } = await supabase.from("tasks").update(patch).eq("id", task.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["tasks"] });
+      qc.invalidateQueries({ queryKey: ["coach-home"] });
+    },
+    onError: () => toast.error("Could not update the task. Nothing changed."),
+  });
+
   const doDelete = (id: string) => {
     softDeleteWithUndo({
       table: "tasks",
@@ -116,7 +138,7 @@ function TasksPage() {
   return (
     <PageContainer>
       <PageHeader
-        title="Today"
+        title="Schedule"
         description={format(new Date(), "EEEE, MMM d")}
         action={
           <Dialog open={open} onOpenChange={setOpen}>
@@ -151,8 +173,26 @@ function TasksPage() {
                       ? ` · ${format(new Date(t.scheduled_start), "HH:mm")}${t.scheduled_end ? `–${format(new Date(t.scheduled_end), "HH:mm")}` : ""}`
                       : t.planned_time && ` · ${t.planned_time}`}
                     {t.reschedule_count > 0 && ` · rescheduled ${t.reschedule_count}×`}
+                    {t.started_at ? " · running" : t.status === "in_progress" ? " · paused" : ""}
+                    {t.actual_minutes ? ` · ${t.actual_minutes} min spent` : ""}
                   </div>
                 </div>
+                {t.status !== "done" && (
+                  <div className="flex items-center gap-1.5">
+                    {t.started_at ? (
+                      <Button variant="outline" size="sm" className="h-11 md:h-8" disabled={track.isPending} onClick={() => track.mutate({ task: t, action: "pause" })}>
+                        Pause
+                      </Button>
+                    ) : (
+                      <Button variant="outline" size="sm" className="h-11 md:h-8" disabled={track.isPending} onClick={() => track.mutate({ task: t, action: "start" })}>
+                        {t.status === "in_progress" ? "Resume" : "Start"}
+                      </Button>
+                    )}
+                    <Button size="sm" className="h-11 md:h-8" disabled={track.isPending} onClick={() => track.mutate({ task: t, action: "finish" })}>
+                      Finish
+                    </Button>
+                  </div>
+                )}
                 <Select value={t.status} onValueChange={(v) => setStatus.mutate({ id: t.id, status: v })}>
                   <SelectTrigger className="h-8 w-[140px] text-xs"><SelectValue /></SelectTrigger>
                   <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>

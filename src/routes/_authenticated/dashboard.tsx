@@ -11,9 +11,9 @@ import { format, subDays } from "date-fns";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [
-    { title: "Command Center — Alpha Momentum" },
+    { title: "Command Center — Silicon AI" },
     { name: "description", content: "Decision-first execution dashboard: top outcomes, next best action, capacity, and shocks." },
-    { property: "og:title", content: "Command Center — Alpha Momentum" },
+    { property: "og:title", content: "Command Center — Silicon AI" },
     { property: "og:description", content: "The one screen that tells you what to do next." },
   ] }),
   component: CommandCenter,

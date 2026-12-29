@@ -1,9 +1,19 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
-import { ArrowUp, Loader2, Mic, Square, X } from "lucide-react";
+import { ArrowUp, CalendarClock, GitCompareArrows, ListPlus, Loader2, Mic, Plus, RotateCcw, Square, Target, X } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useDictation } from "@/lib/useDictation";
 import { cn } from "@/lib/utils";
 
 export type ComposerHandle = { focus: () => void };
+export type ComposerAction = "plan" | "replan" | "capture" | "goal" | "decide";
+
+const ACTIONS: Array<{ id: ComposerAction; label: string; icon: typeof Plus }> = [
+  { id: "plan", label: "Plan day", icon: CalendarClock },
+  { id: "replan", label: "Replan missed work", icon: RotateCcw },
+  { id: "capture", label: "Capture tasks", icon: ListPlus },
+  { id: "goal", label: "Set a goal", icon: Target },
+  { id: "decide", label: "Weigh a decision", icon: GitCompareArrows },
+];
 
 function clock(s: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -16,10 +26,11 @@ export const Composer = forwardRef<
     onChange: (v: string) => void;
     onSend: () => void;
     onStop: () => void;
+    onAction: (a: ComposerAction) => void;
     busy: boolean;
     aiAvailable: boolean;
   }
->(function Composer({ value, onChange, onSend, onStop, busy, aiAvailable }, ref) {
+>(function Composer({ value, onChange, onSend, onStop, onAction, busy, aiAvailable }, ref) {
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const valueRef = useRef(value);
   valueRef.current = value;
@@ -48,7 +59,7 @@ export const Composer = forwardRef<
   const canSend = value.trim().length > 0 && !busy && !listening && !transcribing;
 
   return (
-    <div className="mx-auto w-full max-w-[760px] px-3 pb-3 md:px-4 md:pb-4">
+    <div className="mx-auto w-full max-w-[768px] px-3 pb-2 md:px-4 md:pb-3">
       {dictation.error && (
         <div role="alert" className="mb-2 flex items-start gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs text-muted-foreground">
           <span className="flex-1">{dictation.error}</span>
@@ -58,7 +69,7 @@ export const Composer = forwardRef<
         </div>
       )}
 
-      <div className={cn("rounded-3xl border bg-card shadow-[var(--shadow-soft)] transition-colors focus-within:border-ring", listening ? "border-primary" : "border-input")}>
+      <div className={cn("rounded-[28px] border bg-card shadow-[var(--shadow-soft)] transition-colors", listening ? "border-primary" : "border-input")}>
         {listening || transcribing ? (
           <div className="flex min-h-[56px] items-center gap-3 px-4 py-2.5" aria-live="polite">
             {listening ? (
@@ -91,7 +102,21 @@ export const Composer = forwardRef<
             )}
           </div>
         ) : (
-          <div className="flex items-end gap-1.5 p-2">
+          <div className="flex items-end gap-1 p-1.5">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button type="button" aria-label="Tools" title="Planning and actions" className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground hover:bg-accent">
+                  <Plus className="h-5 w-5" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="top" align="start" className="w-56">
+                {ACTIONS.map((a) => (
+                  <DropdownMenuItem key={a.id} className="min-h-11 md:min-h-9" onSelect={() => onAction(a.id)}>
+                    <a.icon className="mr-2 h-4 w-4" /> {a.label}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
             <textarea
               ref={areaRef}
               rows={1}
@@ -103,9 +128,9 @@ export const Composer = forwardRef<
                   if (canSend) onSend();
                 }
               }}
-              placeholder="Say or type a goal, a task, or what changed…"
-              aria-label="Message the coach"
-              className="max-h-[220px] min-h-[40px] flex-1 resize-none bg-transparent px-3 py-2 text-base leading-6 outline-hidden placeholder:text-muted-foreground md:text-[15px]"
+              placeholder="Ask anything"
+              aria-label="Message Silicon"
+              className="max-h-[220px] min-h-[44px] min-w-0 flex-1 resize-none bg-transparent px-1 py-2.5 text-base leading-6 outline-hidden placeholder:text-muted-foreground"
             />
             <button
               type="button"
@@ -113,12 +138,12 @@ export const Composer = forwardRef<
               disabled={busy}
               aria-label="Dictate"
               title="Dictate"
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-50"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground hover:bg-accent disabled:opacity-50"
             >
               <Mic className="h-5 w-5" />
             </button>
             {busy ? (
-              <button type="button" onClick={onStop} aria-label="Stop" title="Stop (Esc)" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-foreground text-background">
+              <button type="button" onClick={onStop} aria-label="Stop" title="Stop (Esc)" className="m-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-foreground text-background">
                 <Square className="h-3.5 w-3.5 fill-current" />
               </button>
             ) : (
@@ -127,7 +152,7 @@ export const Composer = forwardRef<
                 onClick={onSend}
                 disabled={!canSend}
                 aria-label="Send"
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-opacity disabled:opacity-30"
+                className="m-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-foreground text-background transition-opacity disabled:opacity-25"
               >
                 <ArrowUp className="h-5 w-5" />
               </button>
@@ -135,9 +160,7 @@ export const Composer = forwardRef<
           </div>
         )}
       </div>
-      <p className="mt-1.5 hidden text-center text-[11px] text-muted-foreground md:block">
-        Enter to send · Shift+Enter for a new line · Esc to stop · ⌘K to jump anywhere
-      </p>
+      <p className="mt-1.5 text-center text-[11px] text-muted-foreground">Nothing is saved, booked or sent until you approve it.</p>
     </div>
   );
 });

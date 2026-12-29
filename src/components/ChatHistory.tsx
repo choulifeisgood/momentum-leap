@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { MoreHorizontal, Pencil, Pin, PinOff, Search, Trash2, X } from "lucide-react";
+import { Download, MoreHorizontal, Pencil, Pin, PinOff, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
@@ -45,7 +45,7 @@ function groupOf(c: Conv, now: Date): string {
 
 const ORDER = ["Pinned", "Today", "Yesterday", "Previous 7 days", "Previous 30 days", "Older"];
 
-export function ChatHistory({ onNavigate }: { onNavigate?: () => void }) {
+export function ChatHistory({ onNavigate, search }: { onNavigate?: () => void; search: string }) {
   const { user } = useAuth();
   const userId = user?.id;
   const qc = useQueryClient();
@@ -53,7 +53,7 @@ export function ChatHistory({ onNavigate }: { onNavigate?: () => void }) {
   const activeId = useRouterState({
     select: (s) => (s.location.pathname.startsWith("/coach") ? ((s.location.search as { c?: string }).c ?? null) : null),
   });
-  const [search, setSearch] = useState("");
+  const [exporting, setExporting] = useState<Conv | null>(null);
   const [renaming, setRenaming] = useState<Conv | null>(null);
   const [renameValue, setRenameValue] = useState("");
   const [deleting, setDeleting] = useState<Conv | null>(null);
@@ -138,23 +138,7 @@ export function ChatHistory({ onNavigate }: { onNavigate?: () => void }) {
   }, [list.data, term]);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="relative px-3 pb-2">
-        <Search className="pointer-events-none absolute left-5.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search chats"
-          aria-label="Search chats"
-          className="h-8.5 w-full rounded-lg border border-transparent bg-sidebar-accent/70 pl-8 pr-8 text-sm outline-hidden placeholder:text-muted-foreground focus:border-ring"
-        />
-        {search && (
-          <button type="button" aria-label="Clear search" onClick={() => setSearch("")} className="absolute right-5 top-2 rounded p-0.5 text-muted-foreground hover:text-foreground">
-            <X className="h-3.5 w-3.5" />
-          </button>
-        )}
-      </div>
-
+    <div className="mt-3 flex min-h-0 flex-1 flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
         {list.isPending ? (
           <p className="px-2 py-3 text-xs text-muted-foreground">Loading chats…</p>
@@ -170,7 +154,7 @@ export function ChatHistory({ onNavigate }: { onNavigate?: () => void }) {
         ) : (
           groups.map((g) => (
             <div key={g.label} className="mb-3">
-              <div className="px-2 pb-1 pt-2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{g.label}</div>
+              <div className="px-2.5 pb-1 pt-2 text-xs font-medium text-muted-foreground">{g.label === "Today" || g.label === "Results" || g.label === "Pinned" ? g.label : g.label}</div>
               <ul>
                 {g.items.map((c) => (
                   <li key={c.id} className="group relative">
@@ -179,18 +163,18 @@ export function ChatHistory({ onNavigate }: { onNavigate?: () => void }) {
                       search={{ c: c.id }}
                       onClick={onNavigate}
                       className={cn(
-                        "block truncate rounded-lg py-1.5 pl-2.5 pr-8 text-sm transition-colors",
+                        "flex min-h-11 items-center rounded-lg pl-2.5 pr-11 text-sm transition-colors md:min-h-9 md:pr-9",
                         c.id === activeId ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground" : "text-sidebar-foreground/85 hover:bg-sidebar-accent/60",
                       )}
                     >
-                      {c.title}
+                      <span className="truncate">{c.title}</span>
                     </Link>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <button
                           type="button"
                           aria-label={`Options for ${c.title}`}
-                          className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-md text-muted-foreground hover:bg-background hover:text-foreground"
+                          className="absolute right-0 top-0 grid h-11 w-11 place-items-center rounded-md text-muted-foreground hover:text-foreground md:right-1 md:top-1 md:h-7 md:w-7 md:hover:bg-background"
                         >
                           <MoreHorizontal className="h-4 w-4" />
                         </button>
@@ -207,6 +191,9 @@ export function ChatHistory({ onNavigate }: { onNavigate?: () => void }) {
                         <DropdownMenuItem onSelect={() => pin.mutate(c)}>
                           {c.pinned ? <PinOff className="mr-2 h-4 w-4" /> : <Pin className="mr-2 h-4 w-4" />}
                           {c.pinned ? "Unpin" : "Pin"}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => setExporting(c)}>
+                          <Download className="mr-2 h-4 w-4" /> Export
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setDeleting(c)}>
@@ -246,6 +233,49 @@ export function ChatHistory({ onNavigate }: { onNavigate?: () => void }) {
           </form>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={!!exporting} onOpenChange={(v) => !v && setExporting(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Export this chat?</AlertDialogTitle>
+            <AlertDialogDescription>
+              “{exporting?.title}” will be downloaded to this device as a file containing every message exactly as written. It is not sent anywhere else.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={async (e) => {
+                e.preventDefault();
+                const conv = exporting;
+                if (!conv) return;
+                const { data, error } = await supabase
+                  .from("conversation_messages")
+                  .select("id,role,content,proposals,citations,mode,meta,created_at")
+                  .eq("conversation_id", conv.id)
+                  .order("created_at")
+                  .order("id")
+                  .limit(1000);
+                if (error) {
+                  toast.error("Could not export the chat. Nothing was downloaded.");
+                  return;
+                }
+                const file = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), conversation: conv, messages: data ?? [] }, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(file);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `silicon-chat-${conv.id.slice(0, 8)}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                setExporting(null);
+                toast.success("Chat downloaded.");
+              }}
+            >
+              Download
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog open={!!deleting} onOpenChange={(v) => !v && setDeleting(null)}>
         <AlertDialogContent>

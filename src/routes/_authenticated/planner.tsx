@@ -15,9 +15,9 @@ import { generateDayPlan, generateWeeklySummary, type DayPlan, type WeeklySummar
 export const Route = createFileRoute("/_authenticated/planner")({
   head: () => ({
     meta: [
-      { title: "AI Strategist — Alpha Momentum" },
+      { title: "AI Strategist — Silicon AI" },
       { name: "description", content: "AI day planning and weekly execution review built on your real capacity data." },
-      { property: "og:title", content: "AI Strategist — Alpha Momentum" },
+      { property: "og:title", content: "AI Strategist — Silicon AI" },
       { property: "og:description", content: "Sequence today's work and review the week that actually happened." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

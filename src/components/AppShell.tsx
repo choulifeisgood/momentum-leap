@@ -1,6 +1,8 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { ChevronsUpDown, LogOut, Menu, MessageSquare, MoreHorizontal, PanelLeft, SquarePen } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { ChevronsUpDown, GraduationCap, LogOut, Menu, MoreHorizontal, PanelLeft, Search, Settings, SquarePen, X } from "lucide-react";
 import { CommandPalette } from "@/components/CommandPalette";
 import { CheckInModal } from "@/components/CheckInModal";
 import { ChatHistory } from "@/components/ChatHistory";
@@ -8,6 +10,8 @@ import { NudgeBanner } from "@/components/NudgeBanner";
 import { LogoMark } from "@/components/Logo";
 import { MORE_NAV, PRIMARY_NAV } from "@/components/nav";
 import { useAuth } from "@/lib/auth";
+import { hasCapture, launch } from "@/lib/capture";
+import { getStudioAccess } from "@/lib/studio.functions";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import {
@@ -19,11 +23,19 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-const COLLAPSE_KEY = "am.sidebar.collapsed";
+const COLLAPSE_KEY = "silicon.sidebar.collapsed";
 
 function isActive(path: string, to: string) {
   return path === to || path.startsWith(`${to}/`);
 }
+
+// One row style for every sidebar entry: 44px tall on touch screens, 36px with a mouse.
+const row = (compact: boolean, active = false) =>
+  cn(
+    "flex items-center gap-2.5 rounded-lg text-sm transition-colors",
+    compact ? "h-10 w-10 justify-center" : "min-h-11 w-full px-2.5 md:min-h-9",
+    active ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground" : "text-sidebar-foreground hover:bg-sidebar-accent/70",
+  );
 
 function MoreMenu({ compact, path, onNavigate }: { compact: boolean; path: string; onNavigate?: () => void }) {
   const navigate = useNavigate();
@@ -31,15 +43,7 @@ function MoreMenu({ compact, path, onNavigate }: { compact: boolean; path: strin
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          title="More"
-          className={cn(
-            "flex items-center gap-3 rounded-lg text-sm text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent/60",
-            compact ? "h-9 w-9 justify-center" : "w-full px-2.5 py-1.5",
-            inMore && "bg-sidebar-accent font-medium text-sidebar-accent-foreground",
-          )}
-        >
+        <button type="button" title="More" aria-label="More tools" className={row(compact, inMore)}>
           <MoreHorizontal className="h-4 w-4 shrink-0" />
           {!compact && <span className="flex-1 text-left">More</span>}
         </button>
@@ -65,95 +69,92 @@ function MoreMenu({ compact, path, onNavigate }: { compact: boolean; path: strin
   );
 }
 
-function SidebarBody({ compact, onNavigate, onToggle }: { compact: boolean; onNavigate?: () => void; onToggle?: () => void }) {
+function SidebarBody({ compact, onNavigate, onToggle, editor }: { compact: boolean; onNavigate?: () => void; onToggle?: () => void; editor: boolean }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const { signOut, user } = useAuth();
   const email = user?.email ?? "";
+  const [search, setSearch] = useState("");
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className={cn("flex h-14 shrink-0 items-center", compact ? "justify-center" : "justify-between px-3")}>
+      <div className={cn("flex h-13 shrink-0 items-center pt-1", compact ? "justify-center" : "justify-between px-2")}>
         {!compact && (
-          <Link to="/coach" onClick={onNavigate} className="flex items-center gap-2.5 rounded-lg px-1.5 py-1">
+          <Link to="/coach" onClick={onNavigate} aria-label="Silicon AI" className="grid h-10 w-10 place-items-center rounded-lg hover:bg-sidebar-accent/70">
             <LogoMark className="h-6 w-6" />
-            <span className="text-[15px] font-semibold tracking-tight">Alpha Momentum</span>
           </Link>
         )}
         {onToggle && (
           <button
             type="button"
             onClick={onToggle}
-            aria-label={compact ? "Expand sidebar" : "Collapse sidebar"}
-            title={compact ? "Expand sidebar (⌘B)" : "Collapse sidebar (⌘B)"}
-            className="grid h-9 w-9 place-items-center rounded-lg text-sidebar-foreground/70 hover:bg-sidebar-accent"
+            aria-label={compact ? "Open sidebar" : "Close sidebar"}
+            title={compact ? "Open sidebar (⌘B)" : "Close sidebar (⌘B)"}
+            className="grid h-10 w-10 place-items-center rounded-lg text-muted-foreground hover:bg-sidebar-accent/70"
           >
-            {compact ? <LogoMark className="h-6 w-6" /> : <PanelLeft className="h-4 w-4" />}
+            {compact ? <LogoMark className="h-6 w-6" /> : <PanelLeft className="h-[18px] w-[18px]" />}
           </button>
         )}
       </div>
 
-      <div className={cn("shrink-0 space-y-1.5", compact ? "flex flex-col items-center px-0" : "px-3")}>
-        <Link
-          to="/coach"
-          onClick={onNavigate}
-          title="New chat (⌘⇧O)"
-          className={cn(
-            "flex items-center gap-2.5 rounded-lg text-sm font-medium transition-colors",
-            compact ? "h-9 w-9 justify-center hover:bg-sidebar-accent" : "h-9 border border-sidebar-border bg-background px-2.5 hover:bg-sidebar-accent/60",
-          )}
-        >
+      <div className={cn("shrink-0 space-y-0.5", compact ? "flex flex-col items-center" : "px-2")}>
+        <Link to="/coach" onClick={onNavigate} title="New chat (⌘⇧O)" className={row(compact)}>
           <SquarePen className="h-4 w-4 shrink-0" />
           {!compact && "New chat"}
         </Link>
-        <CommandPalette compact={compact} />
+        {compact ? (
+          <button type="button" onClick={onToggle} title="Search chats" aria-label="Search chats" className={row(true)}>
+            <Search className="h-4 w-4" />
+          </button>
+        ) : (
+          <label className={cn(row(false), "cursor-text focus-within:bg-sidebar-accent/70")}>
+            <Search className="h-4 w-4 shrink-0" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search chats"
+              aria-label="Search chats"
+              className="min-w-0 flex-1 bg-transparent text-base outline-hidden placeholder:text-sidebar-foreground md:text-sm"
+            />
+            {search && (
+              <button type="button" aria-label="Clear search" onClick={() => setSearch("")} className="grid h-6 w-6 place-items-center rounded text-muted-foreground hover:text-foreground">
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </label>
+        )}
       </div>
 
-      <nav aria-label="Main" className={cn("mt-3 shrink-0 space-y-0.5", compact ? "flex flex-col items-center" : "px-3")}>
+      <nav aria-label="Main" className={cn("mt-3 shrink-0 space-y-0.5", compact ? "flex flex-col items-center" : "px-2")}>
         {PRIMARY_NAV.map((item) => {
           const Icon = item.icon;
-          const active = isActive(path, item.to);
           return (
-            <Link
-              key={item.to}
-              to={item.to}
-              onClick={onNavigate}
-              title={item.label}
-              className={cn(
-                "flex items-center gap-3 rounded-lg text-sm transition-colors",
-                compact ? "h-9 w-9 justify-center" : "px-2.5 py-1.5",
-                active ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground" : "text-sidebar-foreground/85 hover:bg-sidebar-accent/60",
-              )}
-            >
+            <Link key={item.to} to={item.to} onClick={onNavigate} title={item.label} className={row(compact, isActive(path, item.to))}>
               <Icon className="h-4 w-4 shrink-0" />
               {!compact && item.label}
             </Link>
           );
         })}
+        {editor && (
+          <Link to="/studio" onClick={onNavigate} title="Studio" className={row(compact, isActive(path, "/studio"))}>
+            <GraduationCap className="h-4 w-4 shrink-0" />
+            {!compact && "Studio"}
+          </Link>
+        )}
         <MoreMenu compact={compact} path={path} {...(onNavigate ? { onNavigate } : {})} />
       </nav>
 
-      {compact ? (
-        <div className="flex-1" />
-      ) : (
-        <div className="mt-4 flex min-h-0 flex-1 flex-col border-t border-sidebar-border pt-3">
-          <ChatHistory {...(onNavigate ? { onNavigate } : {})} />
-        </div>
-      )}
+      {compact ? <div className="flex-1" /> : <ChatHistory search={search} {...(onNavigate ? { onNavigate } : {})} />}
 
-      <div className={cn("shrink-0 border-t border-sidebar-border p-2", compact && "flex justify-center")}>
+      <div className={cn("shrink-0 p-2", compact && "flex justify-center")}>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              aria-label="Account"
-              className={cn("flex items-center gap-2.5 rounded-lg text-sm hover:bg-sidebar-accent/60", compact ? "h-9 w-9 justify-center" : "w-full px-2 py-1.5")}
-            >
+            <button type="button" aria-label="Account" className={cn(row(compact), "min-h-11")}>
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-foreground text-xs font-semibold uppercase text-background">
-                {email.charAt(0) || "A"}
+                {email.charAt(0) || "S"}
               </span>
               {!compact && (
                 <>
-                  <span className="min-w-0 flex-1 truncate text-left text-sidebar-foreground/85">{email}</span>
+                  <span className="min-w-0 flex-1 truncate text-left">{email}</span>
                   <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                 </>
               )}
@@ -163,7 +164,7 @@ function SidebarBody({ compact, onNavigate, onToggle }: { compact: boolean; onNa
             <DropdownMenuLabel className="truncate text-xs font-normal text-muted-foreground">{email}</DropdownMenuLabel>
             <DropdownMenuItem asChild>
               <Link to="/settings" onClick={onNavigate}>
-                Settings
+                <Settings className="mr-2 h-4 w-4" /> Settings
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
@@ -177,18 +178,29 @@ function SidebarBody({ compact, onNavigate, onToggle }: { compact: boolean; onNa
   );
 }
 
-const TABS = [
-  { to: "/coach", label: "Coach", icon: MessageSquare },
-  PRIMARY_NAV[0],
-  PRIMARY_NAV[1],
-  PRIMARY_NAV[5],
-] as const;
-
 export function AppShell({ children }: { children: ReactNode }) {
-  const path = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [drawer, setDrawer] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const accessFn = useServerFn(getStudioAccess);
+
+  // Decided once, as the signed-in app opens: land on the latest conversation
+  // unless the visit names a chat, another page, or carries text for a draft.
+  useState(() => {
+    const loc = window.location;
+    launch.reopenLatest = loc.pathname === "/coach" && !new URLSearchParams(loc.search).has("c") && !hasCapture();
+    return null;
+  });
+
+  const access = useQuery({
+    queryKey: ["studio-access", user?.id],
+    enabled: !!user?.id,
+    queryFn: () => accessFn(),
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+  const editor = access.data?.editor === true;
 
   useEffect(() => {
     setCollapsed(window.localStorage.getItem(COLLAPSE_KEY) === "1");
@@ -217,62 +229,36 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-background">
-      <aside
-        className={cn(
-          "hidden shrink-0 border-r border-sidebar-border bg-sidebar transition-[width] duration-200 md:block",
-          collapsed ? "w-14" : "w-[272px]",
-        )}
-      >
-        <SidebarBody compact={collapsed} onToggle={toggle} />
+      <aside className={cn("hidden shrink-0 bg-sidebar transition-[width] duration-200 motion-reduce:transition-none md:block", collapsed ? "w-14" : "w-[260px]")}>
+        <SidebarBody compact={collapsed} onToggle={toggle} editor={editor} />
       </aside>
 
       <Sheet open={drawer} onOpenChange={setDrawer}>
-        <SheetContent side="left" className="w-[88vw] max-w-[320px] border-sidebar-border bg-sidebar p-0 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">
-          <SheetTitle className="sr-only">Menu</SheetTitle>
-          <SidebarBody compact={false} onNavigate={() => setDrawer(false)} />
+        <SheetContent side="left" className="w-[86vw] max-w-[300px] border-sidebar-border bg-sidebar p-0 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">
+          <SheetTitle className="sr-only">Chats and navigation</SheetTitle>
+          <SidebarBody compact={false} onNavigate={() => setDrawer(false)} editor={editor} />
         </SheetContent>
       </Sheet>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-12 shrink-0 items-center justify-between border-b border-border bg-background px-2 pt-[env(safe-area-inset-top)] md:hidden" style={{ height: "calc(3rem + env(safe-area-inset-top))" }}>
-          <button type="button" aria-label="Open menu" onClick={() => setDrawer(true)} className="grid h-10 w-10 place-items-center rounded-lg hover:bg-accent">
+        <header className="flex shrink-0 items-center justify-between gap-2 bg-background px-2 pt-[env(safe-area-inset-top)] md:px-4" style={{ minHeight: "calc(3.25rem + env(safe-area-inset-top))" }}>
+          <button type="button" aria-label="Open history and menu" onClick={() => setDrawer(true)} className="grid h-11 w-11 place-items-center rounded-lg hover:bg-accent md:hidden">
             <Menu className="h-5 w-5" />
           </button>
-          <Link to="/coach" className="flex items-center gap-2">
-            <LogoMark className="h-5 w-5" />
-            <span className="text-sm font-semibold tracking-tight">Alpha Momentum</span>
+          <Link to="/coach" className="rounded-lg px-2 py-1.5 text-[17px] font-semibold tracking-tight hover:bg-accent md:text-lg">
+            Silicon AI
           </Link>
-          <Link to="/coach" aria-label="New chat" className="grid h-10 w-10 place-items-center rounded-lg hover:bg-accent">
+          <Link to="/coach" aria-label="New chat" className="grid h-11 w-11 place-items-center rounded-lg hover:bg-accent md:invisible">
             <SquarePen className="h-5 w-5" />
           </Link>
         </header>
 
         <NudgeBanner />
 
-        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto">{children}</main>
-
-        <nav aria-label="Quick navigation" className="grid shrink-0 grid-cols-5 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden">
-          {TABS.map((item) => {
-            const Icon = item.icon;
-            const active = isActive(path, item.to);
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                className={cn("flex h-14 flex-col items-center justify-center gap-0.5 text-[11px]", active ? "font-medium text-primary" : "text-muted-foreground")}
-              >
-                <Icon className="h-5 w-5" />
-                {item.label}
-              </Link>
-            );
-          })}
-          <button type="button" onClick={() => setDrawer(true)} className="flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] text-muted-foreground">
-            <MoreHorizontal className="h-5 w-5" />
-            More
-          </button>
-        </nav>
+        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]">{children}</main>
       </div>
 
+      <CommandPalette />
       <CheckInModal />
     </div>
   );

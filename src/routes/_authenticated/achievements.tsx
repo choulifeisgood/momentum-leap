@@ -12,9 +12,9 @@ import { evaluateMilestones, MILESTONE_CATALOG } from "@/lib/milestones.function
 
 export const Route = createFileRoute("/_authenticated/achievements")({
   head: () => ({ meta: [
-    { title: "Milestones — Alpha Momentum" },
+    { title: "Milestones — Silicon AI" },
     { name: "description", content: "Professional milestones. Not gamification — evidence of who you're becoming." },
-    { property: "og:title", content: "Milestones — Alpha Momentum" },
+    { property: "og:title", content: "Milestones — Silicon AI" },
     { property: "og:description", content: "Track the identity behind the execution." },
   ] }),
   component: MilestonesPage,

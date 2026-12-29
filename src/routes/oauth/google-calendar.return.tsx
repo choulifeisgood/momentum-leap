@@ -5,9 +5,9 @@ import { completeCalendarConnect } from "@/lib/calendar.functions";
 export const Route = createFileRoute("/oauth/google-calendar/return")({
   head: () => ({
     meta: [
-      { title: "Connecting Google Calendar — Alpha Momentum" },
+      { title: "Connecting Google Calendar — Silicon AI" },
       { name: "description", content: "Finishing your Google Calendar connection." },
-      { property: "og:title", content: "Connecting Google Calendar — Alpha Momentum" },
+      { property: "og:title", content: "Connecting Google Calendar — Silicon AI" },
       { property: "og:description", content: "Finishing your Google Calendar connection." },
       { name: "robots", content: "noindex" },
     ],

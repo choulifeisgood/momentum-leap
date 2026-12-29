@@ -54,15 +54,15 @@
 :root {
   --radius: 0.7rem;
   /* Ink on warm white, cobalt accent */
-  --background: oklch(0.985 0.006 85);
-  --foreground: oklch(0.21 0.025 265);
-  --card: oklch(0.998 0.002 85);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.213 0.022 262);
+  --card: oklch(1 0 0);
   --card-foreground: oklch(0.21 0.025 265);
-  --popover: oklch(0.998 0.002 85);
+  --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.21 0.025 265);
-  --primary: oklch(0.49 0.21 262);
+  --primary: oklch(0.505 0.232 265.5);
   --primary-foreground: oklch(0.99 0.004 85);
-  --secondary: oklch(0.955 0.008 85);
+  --secondary: oklch(0.955 0.004 85);
   --secondary-foreground: oklch(0.25 0.025 265);
   --muted: oklch(0.965 0.007 85);
   --muted-foreground: oklch(0.5 0.02 265);
@@ -76,7 +76,7 @@
   --warning-foreground: oklch(0.25 0.05 70);
   --border: oklch(0.915 0.008 85);
   --input: oklch(0.9 0.009 85);
-  --ring: oklch(0.49 0.21 262);
+  --ring: oklch(0.505 0.232 265.5);
   --chart-1: oklch(0.49 0.21 262);
   --chart-2: oklch(0.56 0.13 158);
   --chart-3: oklch(0.72 0.14 72);

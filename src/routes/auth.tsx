@@ -20,9 +20,9 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: `Sign in — ${BRAND.name}` },
-      { name: "description", content: "Sign in to Alpha Momentum to plan a day that fits your calendar." },
+      { name: "description", content: "Sign in to Silicon AI to plan a day that fits your calendar." },
       { property: "og:title", content: `Sign in — ${BRAND.name}` },
-      { property: "og:description", content: "Sign in to Alpha Momentum to plan a day that fits your calendar." },
+      { property: "og:description", content: "Sign in to Silicon AI to plan a day that fits your calendar." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -90,7 +90,7 @@ function AuthPage() {
   return (
     <div className="grid min-h-screen bg-background md:grid-cols-2">
       <aside className="hidden flex-col justify-between border-r border-border bg-sidebar p-10 md:flex">
-        <Link to="/" aria-label="Alpha Momentum home">
+        <Link to="/" aria-label="Silicon AI home">
           <Logo />
         </Link>
         <div className="max-w-md">
@@ -106,7 +106,7 @@ function AuthPage() {
 
       <main className="flex items-center justify-center px-5 py-10">
         <div className="w-full max-w-sm">
-          <Link to="/" className="mb-8 inline-flex md:hidden" aria-label="Alpha Momentum home">
+          <Link to="/" className="mb-8 inline-flex md:hidden" aria-label="Silicon AI home">
             <Logo />
           </Link>
           <h1 className="text-2xl font-semibold tracking-tight">{isSignup ? "Create your account" : "Welcome back"}</h1>

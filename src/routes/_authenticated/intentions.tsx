@@ -25,9 +25,9 @@ import {
 
 export const Route = createFileRoute("/_authenticated/intentions")({
   head: () => ({ meta: [
-    { title: "Intentions — Alpha Momentum" },
+    { title: "Intentions — Silicon AI" },
     { name: "description", content: "Convert vague plans into if-then intentions with backup plans." },
-    { property: "og:title", content: "Intentions — Alpha Momentum" },
+    { property: "og:title", content: "Intentions — Silicon AI" },
     { property: "og:description", content: "If-then plans that survive contact with reality." },
   ] }),
   component: IntentionsPage,

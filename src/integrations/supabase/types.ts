@@ -135,6 +135,7 @@ export type Database = {
           conversation_id: string
           created_at: string
           id: string
+          meta: Json | null
           mode: string | null
           proposals: NonNullable<Json>
           role: string
@@ -147,6 +148,7 @@ export type Database = {
           conversation_id: string
           created_at?: string
           id?: string
+          meta?: Json | null
           mode?: string | null
           proposals?: NonNullable<Json>
           role: string
@@ -158,6 +160,7 @@ export type Database = {
           conversation_id?: string
           created_at?: string
           id?: string
+          meta?: Json | null
           mode?: string | null
           proposals?: NonNullable<Json>
           role?: string
@@ -564,6 +567,179 @@ export type Database = {
         }
         Relationships: []
       }
+      studio_cases: {
+        Row: {
+          created_at: string
+          created_by: string
+          expected_lesson_id: string | null
+          id: string
+          scenario: string
+          source: string
+          split: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          expected_lesson_id?: string | null
+          id?: string
+          scenario: string
+          source?: string
+          split?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          expected_lesson_id?: string | null
+          id?: string
+          scenario?: string
+          source?: string
+          split?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "studio_cases_expected_lesson_id_fkey"
+            columns: ["expected_lesson_id"]
+            isOneToOne: false
+            referencedRelation: "studio_lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      studio_lessons: {
+        Row: {
+          abstain_when: string
+          action: string
+          applies_when: string
+          ask_or_defer: string
+          counterexample: string
+          created_at: string
+          created_by: string
+          domain: string
+          id: string
+          ideal_answer: string
+          principle: string
+          source: string
+          status: string
+          tags: string[]
+          title: string
+          updated_at: string
+          why: string
+        }
+        ComputedFields: never
+        Insert: {
+          abstain_when?: string
+          action?: string
+          applies_when?: string
+          ask_or_defer?: string
+          counterexample?: string
+          created_at?: string
+          created_by?: string
+          domain?: string
+          id?: string
+          ideal_answer?: string
+          principle?: string
+          source?: string
+          status?: string
+          tags?: string[]
+          title: string
+          updated_at?: string
+          why?: string
+        }
+        Update: {
+          abstain_when?: string
+          action?: string
+          applies_when?: string
+          ask_or_defer?: string
+          counterexample?: string
+          created_at?: string
+          created_by?: string
+          domain?: string
+          id?: string
+          ideal_answer?: string
+          principle?: string
+          source?: string
+          status?: string
+          tags?: string[]
+          title?: string
+          updated_at?: string
+          why?: string
+        }
+        Relationships: []
+      }
+      studio_release_events: {
+        Row: {
+          action: string
+          actor: string
+          created_at: string
+          id: string
+          release_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor?: string
+          created_at?: string
+          id?: string
+          release_id: string
+        }
+        Update: {
+          action?: string
+          actor?: string
+          created_at?: string
+          id?: string
+          release_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "studio_release_events_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: false
+            referencedRelation: "studio_releases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      studio_releases: {
+        Row: {
+          activated_at: string | null
+          created_at: string
+          created_by: string
+          id: string
+          is_active: boolean
+          metrics: NonNullable<Json>
+          note: string
+          snapshot: NonNullable<Json>
+          system_type: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          activated_at?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          is_active?: boolean
+          metrics?: NonNullable<Json>
+          note?: string
+          snapshot: NonNullable<Json>
+          system_type: string
+          version: number
+        }
+        Update: {
+          activated_at?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          is_active?: boolean
+          metrics?: NonNullable<Json>
+          note?: string
+          snapshot?: NonNullable<Json>
+          system_type?: string
+          version?: number
+        }
+        Relationships: []
+      }
       tasks: {
         Row: {
           actual_minutes: number | null
@@ -580,6 +756,7 @@ export type Database = {
           scheduled_end: string | null
           scheduled_start: string | null
           source_key: string | null
+          started_at: string | null
           status: string
           task_date: string | null
           task_type: string | null
@@ -603,6 +780,7 @@ export type Database = {
           scheduled_end?: string | null
           scheduled_start?: string | null
           source_key?: string | null
+          started_at?: string | null
           status?: string
           task_date?: string | null
           task_type?: string | null
@@ -625,6 +803,7 @@ export type Database = {
           scheduled_end?: string | null
           scheduled_start?: string | null
           source_key?: string | null
+          started_at?: string | null
           status?: string
           task_date?: string | null
           task_type?: string | null
@@ -642,11 +821,41 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_studio_editor: { Args: Record<PropertyKey, never>; Returns: boolean }
       match_playbook: {
         Args: { max_results?: number; q: string }
         Returns: {
@@ -660,7 +869,7 @@ export type Database = {
       }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "founder" | "editor"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -787,6 +996,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["founder", "editor"],
+    },
   },
 } as const

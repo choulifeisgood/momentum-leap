@@ -13,10 +13,10 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/onboarding")({
   ssr: false,
   head: () => ({ meta: [
-    { title: "Get set up — Alpha Momentum" },
-    { name: "description", content: "Two-minute setup so Alpha Momentum tunes execution to how you actually work." },
-    { property: "og:title", content: "Get set up — Alpha Momentum" },
-    { property: "og:description", content: "Tune Alpha Momentum to your role, hours, and top objectives." },
+    { title: "Get set up — Silicon AI" },
+    { name: "description", content: "Two-minute setup so Silicon AI tunes execution to how you actually work." },
+    { property: "og:title", content: "Get set up — Silicon AI" },
+    { property: "og:description", content: "Tune Silicon AI to your role, hours, and top objectives." },
   ] }),
   component: OnboardingPage,
 });
@@ -80,7 +80,7 @@ function OnboardingPage() {
         }));
         await supabase.from("outcomes").insert(rows);
       }
-      toast.success("You're set. Welcome to Alpha Momentum.");
+      toast.success("You're set. Welcome to Silicon AI.");
       navigate({ to: "/coach" });
     } catch (e: any) {
       toast.error(e.message ?? "Failed to save");
@@ -104,7 +104,7 @@ function OnboardingPage() {
             <Sparkles className="h-4 w-4" />
           </div>
           <div>
-            <div className="text-sm font-semibold">Alpha Momentum</div>
+            <div className="text-sm font-semibold">Silicon AI</div>
             <div className="text-xs text-muted-foreground">Step {step + 1} of {total} — {steps[step]}</div>
           </div>
         </div>

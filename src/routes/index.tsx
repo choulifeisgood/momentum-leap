@@ -1,5 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { BookOpen, CalendarClock, Mic, RefreshCw } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { BookOpen, CalendarClock, MessageSquare, RefreshCw } from "lucide-react";
+import { stashCapture, takeCaptureHash } from "@/lib/capture";
 import { BRAND } from "@/lib/brand";
 import { Logo } from "@/components/Logo";
 import { SampleDay } from "@/components/SampleDay";
@@ -20,27 +22,36 @@ export const Route = createFileRoute("/")({
 
 const STEPS = [
   {
-    icon: Mic,
-    title: "Speak a goal",
-    body: "Say it or type it. Your words become goal, task and time-block cards you can edit. Nothing is saved until you confirm.",
+    icon: MessageSquare,
+    title: "Say what changed",
+    body: "Dictate or type the outcome, the decision or the commitment that just moved. You get one concrete method and a block you can edit. Nothing is saved until you approve it.",
   },
   {
     icon: CalendarClock,
-    title: "Get a day that fits",
-    body: "Blocks are placed in the free time around your calendar: never in the past, never on top of a call, inside your working hours.",
+    title: "Approve a plan that fits",
+    body: "Several tasks at once, with lengths, deadlines and fixed calls, are placed in the time you actually have. You see what fits, what clashes and exactly what did not fit.",
   },
   {
     icon: RefreshCw,
-    title: "Recover when it changes",
-    body: "A meeting slips or a block is missed. Open tasks move to the next free slots and you see exactly what changed before you accept it.",
+    title: "Follow through, or recover",
+    body: "Start, pause and finish from your schedule. When a meeting overruns, the open work is planned again and you see every change before accepting it.",
   },
 ];
 
 function Landing() {
+  const navigate = useNavigate();
+  // Text handed over in the address becomes an unsent draft in chat; the hash is removed at once.
+  useEffect(() => {
+    const captured = takeCaptureHash();
+    if (!captured) return;
+    stashCapture(captured);
+    navigate({ to: "/coach" });
+  }, [navigate]);
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-sidebar">
       <header className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5">
-        <Link to="/" aria-label="Alpha Momentum home">
+        <Link to="/" aria-label="Silicon AI home">
           <Logo />
         </Link>
         <nav className="flex items-center gap-1.5">
@@ -55,16 +66,16 @@ function Landing() {
 
       <main>
         <section className="mx-auto max-w-5xl px-5 pb-12 pt-12 md:pb-16 md:pt-20">
-          <p className="text-sm font-medium text-primary">For founders, professionals and students with more to do than hours to do it</p>
+          <p className="text-sm font-medium text-primary">For founders, executives and ambitious professionals</p>
           <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight md:text-6xl">
-            Speak a goal. Get a day that fits your calendar. Recover when it changes.
+            Make the call. Protect the time. Follow through when the day moves.
           </h1>
           <p className="mt-5 max-w-xl text-lg text-muted-foreground">
-            Alpha Momentum is a coach you talk to. It turns what you say into a schedule you approve, then replans with you when the day goes sideways.
+            Silicon AI is an execution and decision partner you talk to. Tell it the outcome or the commitment that changed; it gives you one concrete method and a plan against your real calendar, and nothing is saved, booked or sent until you approve it.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link to="/auth" search={{ mode: "signup" }} className="inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground">
-              Start with your first goal
+              Start a conversation
             </Link>
             <a href="#example" className="inline-flex h-11 items-center rounded-full border border-border px-5 text-sm font-medium hover:bg-muted">
               Try the example
@@ -75,11 +86,11 @@ function Landing() {
         <section id="example" className="mx-auto max-w-5xl scroll-mt-6 px-5 pb-16">
           <div className="grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-12">
             <div>
-              <h2 className="text-2xl font-semibold tracking-tight">Watch a plan absorb a moved meeting</h2>
+              <h2 className="text-2xl font-semibold tracking-tight">An investor meeting runs 30 minutes over</h2>
               <p className="mt-3 text-muted-foreground">
-                This is a made-up day, run through the same scheduling rules the app uses. Slip the client call and the open work is placed again around the new time. Finished work stays where it was.
+                This is a made-up afternoon, run through the same scheduling rules the app uses. Let the investor meeting overrun: the proposal block shifts, and the customer demo stays exactly where it is because it is fixed.
               </p>
-              <p className="mt-3 text-sm text-muted-foreground">In the app this uses your own tasks and, if you connect it, your Google Calendar.</p>
+              <p className="mt-3 text-sm text-muted-foreground">In the app this runs on your own commitments and, if you connect it, your Google Calendar.</p>
             </div>
             <SampleDay />
           </div>
@@ -104,9 +115,9 @@ function Landing() {
           <div className="grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] md:gap-8">
             <BookOpen className="h-7 w-7 text-primary" />
             <div className="max-w-2xl">
-              <h2 className="text-2xl font-semibold tracking-tight">Coaching from your own Playbook</h2>
+              <h2 className="text-2xl font-semibold tracking-tight">Methods, not generic tips</h2>
               <p className="mt-3 text-muted-foreground">
-                Keep the methods you trust in a private library: add them by hand or import your notes. The coach looks up the most relevant entry for the moment and shows you which one it used, so advice comes from your way of working rather than generic tips.
+                Each answer names the method it used and where it came from. Keep your own in a private Playbook: add them by hand or import your notes, and Silicon cites the exact entry it drew on.
               </p>
               <Link to="/auth" search={{ mode: "signup" }} className="mt-6 inline-flex h-11 items-center rounded-full bg-foreground px-6 text-sm font-medium text-background">
                 Create your account
@@ -119,7 +130,7 @@ function Landing() {
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-xs text-muted-foreground">
           <Logo />
-          <p>Private beta. A productivity tool, not medical advice.</p>
+          <p>Private beta. Not financial, legal or medical advice.</p>
         </div>
       </footer>
     </div>

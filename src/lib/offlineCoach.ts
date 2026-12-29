@@ -140,6 +140,15 @@ export function offlineCoach(message: string, ctx: CoachContext, snippets: Playb
     };
   }
 
+  if (/\b(decide|decision|choose|choosing|trade-?offs?|should (i|we)|negotiat\w*|delegat\w*|counter-?offer|term sheet|pricing)\b/.test(m)) {
+    const subject = message.replace(/\s+/g, " ").trim().replace(/^help me (decide|choose)( between)?\s*/i, "").slice(0, 80);
+    return {
+      reply: `I can't weigh this for you offline, so here is the fastest way to make it decidable.\n\n**Next move:** write a one-page decision memo — the options, what each costs in money and hours, what you give up by choosing it, and the one piece of evidence that would change your mind.\n\n**Why:** a decision stalls when the trade-off is still in your head. On paper, most of them come down to one number or one assumption you can check today.`,
+      proposals: [{ type: "task", title: `Decision memo${subject ? `: ${subject}` : ""}`, minutes: 25, timed: true }],
+      cited: cite("starter-premortem"),
+    };
+  }
+
   const goalMatch = /^(?:my\s+)?(?:new\s+)?goal(?:\s+is)?\s*[:\-–]?\s*(?:to\s+)?(.{4,})$/i.exec(message.trim()) ?? /^i\s+want\s+to\s+(.{4,})$/i.exec(message.trim());
   if (goalMatch?.[1]) {
     const title = goalMatch[1].replace(/[.!]+$/, "").trim();
@@ -164,7 +173,7 @@ export function offlineCoach(message: string, ctx: CoachContext, snippets: Playb
   }
 
   return {
-    reply: `Tell me a task, a goal, or ask me to plan your day, and I'll turn it into cards you can review and save.`,
+    reply: `Tell me a task, a goal, a decision you're weighing, or ask me to plan your day, and I'll turn it into cards you can review and save.`,
     proposals: [],
     cited: [],
   };

@@ -14,9 +14,9 @@ import { MessageCircle } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/feedback")({
   head: () => ({ meta: [
-    { title: "Beta Feedback — Alpha Momentum" },
+    { title: "Beta Feedback — Silicon AI" },
     { name: "description", content: "Tell us what's confusing, what's useful, and what would make you return tomorrow." },
-    { property: "og:title", content: "Beta Feedback — Alpha Momentum" },
+    { property: "og:title", content: "Beta Feedback — Silicon AI" },
     { property: "og:description", content: "Your notes shape the next version." },
   ] }),
   component: FeedbackPage,

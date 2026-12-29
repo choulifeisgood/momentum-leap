@@ -20,15 +20,15 @@ import { NudgeSettings } from "@/components/NudgeSettings";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({ meta: [
-    { title: "Settings — Alpha Momentum" },
-    { name: "description", content: "Profile, working preferences, and account for Alpha Momentum." },
-    { property: "og:title", content: "Settings — Alpha Momentum" },
-    { property: "og:description", content: "Configure how Alpha Momentum works for you." },
+    { title: "Settings — Silicon AI" },
+    { name: "description", content: "Profile, working preferences, and account for Silicon AI." },
+    { property: "og:title", content: "Settings — Silicon AI" },
+    { property: "og:description", content: "Configure how Silicon AI works for you." },
   ] }),
   component: SettingsPage,
 });
 
-const ROLES = ["Founder / CEO", "Executive", "Manager", "Individual Contributor", "Student", "Investor", "Other"];
+const ROLES = ["Founder / CEO", "Executive", "Manager", "Individual Contributor", "Investor", "Other"];
 
 function SettingsPage() {
   const { user, signOut } = useAuth();
@@ -93,7 +93,7 @@ function SettingsPage() {
         <div><Label>Top objectives (this quarter)</Label>
           <Textarea rows={3} value={form.top_objectives} onChange={(e) => setForm({ ...form, top_objectives: e.target.value })} placeholder="What has to be true by end of quarter." />
         </div>
-        <div><Label>Coach tone</Label>
+        <div><Label>Tone</Label>
           <Select value={form.tone} onValueChange={(v) => setForm({ ...form, tone: v })}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -116,7 +116,7 @@ function SettingsPage() {
           Your outcomes, tasks, check-ins, intentions, recovery plans, and milestones are private to your account. Other users cannot see your data.
         </p>
         <p className="rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
-          Alpha Momentum supports professional performance and wellness habits. It is not medical advice, therapy, or diagnosis.
+          Silicon AI supports professional performance and wellness habits. It is not medical advice, therapy, or diagnosis.
         </p>
       </CardContent></Card>
 
@@ -150,7 +150,7 @@ function ExportButton() {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `alpha-momentum-export-${new Date().toISOString().slice(0,10)}.json`;
+        a.download = `silicon-ai-export-${new Date().toISOString().slice(0,10)}.json`;
         a.click();
         URL.revokeObjectURL(url);
         toast.success("Export ready.");

@@ -15,9 +15,9 @@ import { format } from "date-fns";
 
 export const Route = createFileRoute("/_authenticated/checkin")({
   head: () => ({ meta: [
-    { title: "Daily Check-In — Alpha Momentum" },
+    { title: "Daily Check-In — Silicon AI" },
     { name: "description", content: "One-minute performance check-in: energy, stress, sleep, capacity, main commitment." },
-    { property: "og:title", content: "Daily Check-In — Alpha Momentum" },
+    { property: "og:title", content: "Daily Check-In — Silicon AI" },
     { property: "og:description", content: "Calibrate today's plan against today's real capacity." },
   ] }),
   component: CheckinPage,

@@ -16,9 +16,9 @@ import { generateBreakdown, type Breakdown } from "@/lib/breakdown.functions";
 
 export const Route = createFileRoute("/_authenticated/breakdown")({
   head: () => ({ meta: [
-    { title: "AI Breakdown — Alpha Momentum" },
+    { title: "AI Breakdown — Silicon AI" },
     { name: "description", content: "Drop in any outcome. Get the smallest next step, 60-min focus block, and backup." },
-    { property: "og:title", content: "AI Breakdown — Alpha Momentum" },
+    { property: "og:title", content: "AI Breakdown — Silicon AI" },
     { property: "og:description", content: "Turn ambiguous outcomes into a concrete first block." },
   ] }),
   component: BreakdownPage,

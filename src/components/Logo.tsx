@@ -1,11 +1,17 @@
 import { cn } from "@/lib/utils";
 
-/** The Alpha Momentum mark: an angular A whose crossbar rises to the right. */
+/** The Silicon mark: a geometric white S in a cobalt square. */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" aria-hidden="true" className={cn("h-7 w-7 text-primary", className)}>
-      <path fill="currentColor" d="M3 28 13.6 3h4.8L29 28h-5.3L16 9.2 8.3 28z" />
-      <path fill="currentColor" d="m9.6 22.6 12.3-6 1.8 4-12.3 6z" />
+    <svg viewBox="0 0 32 32" aria-hidden="true" className={cn("h-7 w-7 shrink-0", className)}>
+      <rect width="32" height="32" rx="7" fill="var(--primary)" />
+      <path
+        d="M22.5 9.5h-9a3.5 3.5 0 0 0-3.5 3.5v0a3.5 3.5 0 0 0 3.5 3.5h5a3.5 3.5 0 0 1 3.5 3.5v0a3.5 3.5 0 0 1-3.5 3.5h-9"
+        fill="none"
+        stroke="var(--primary-foreground)"
+        strokeWidth="3.4"
+        strokeLinecap="square"
+      />
     </svg>
   );
 }
@@ -14,7 +20,7 @@ export function Logo({ className, showName = true }: { className?: string; showN
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <LogoMark />
-      {showName && <span className="text-[15px] font-semibold tracking-tight text-foreground">Alpha Momentum</span>}
+      {showName && <span className="text-[15px] font-semibold tracking-tight text-foreground">Silicon AI</span>}
     </span>
   );
 }

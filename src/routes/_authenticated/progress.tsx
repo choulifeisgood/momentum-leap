@@ -9,9 +9,9 @@ import { format, subDays } from "date-fns";
 
 export const Route = createFileRoute("/_authenticated/progress")({
   head: () => ({ meta: [
-    { title: "Telemetry — Alpha Momentum" },
+    { title: "Telemetry — Silicon AI" },
     { name: "description", content: "Execution telemetry: sleep, energy, focus, capacity, completion." },
-    { property: "og:title", content: "Telemetry — Alpha Momentum" },
+    { property: "og:title", content: "Telemetry — Silicon AI" },
     { property: "og:description", content: "Trend lines on the inputs that drive your output." },
   ] }),
   component: TelemetryPage,

@@ -143,7 +143,7 @@ export const scheduleTaskOnCalendar = createServerFn({ method: "POST" })
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           summary: data.title,
-          description: "Scheduled from Alpha Momentum",
+          description: "Scheduled from Silicon AI",
           start: { dateTime: startAt.toISOString() },
           end: { dateTime: endAt.toISOString() },
         }),

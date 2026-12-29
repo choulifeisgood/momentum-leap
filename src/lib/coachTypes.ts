@@ -26,7 +26,15 @@ export type Proposal = {
   google_event?: boolean;
 };
 
-export type Citation = { id: string; title: string; excerpt: string; starter: boolean };
+export type Citation = {
+  id: string;
+  title: string;
+  excerpt: string;
+  starter: boolean;
+  /** an approved Silicon method from the active founder release, not a Playbook entry */
+  founder?: boolean;
+  release?: number;
+};
 
 export type CoachMode = "ai" | "offline";
 

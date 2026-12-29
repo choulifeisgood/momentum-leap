@@ -14,9 +14,9 @@ import { RefreshCw } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/recovery")({
   head: () => ({ meta: [
-    { title: "Recovery — Alpha Momentum" },
+    { title: "Recovery — Silicon AI" },
     { name: "description", content: "Fell behind or hit a shock? Build a professional recovery plan in under 2 minutes." },
-    { property: "og:title", content: "Recovery — Alpha Momentum" },
+    { property: "og:title", content: "Recovery — Silicon AI" },
     { property: "og:description", content: "Contain the damage, protect the critical outcome, restart." },
   ] }),
   component: RecoveryPage,

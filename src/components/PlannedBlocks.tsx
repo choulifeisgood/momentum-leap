@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { pushTaskToGoogle } from "@/lib/coach.functions";
 import { Button } from "@/components/ui/button";
 
-/** Time blocks saved in Alpha Momentum, and whether each one is on Google Calendar. */
+/** Time blocks saved in Silicon AI, and whether each one is on Google Calendar. */
 export function PlannedBlocks({ connected }: { connected: boolean }) {
   const qc = useQueryClient();
   const pushFn = useServerFn(pushTaskToGoogle);
@@ -52,7 +52,7 @@ export function PlannedBlocks({ connected }: { connected: boolean }) {
     <div className="mt-8">
       <h3 className="mb-1 text-sm font-semibold uppercase tracking-wider text-muted-foreground">Your planned blocks</h3>
       <p className="mb-3 text-xs text-muted-foreground">
-        Saved in Alpha Momentum. A block only appears on Google Calendar after you add it there yourself.
+        Saved in Silicon AI. A block only appears on Google Calendar after you add it there yourself.
       </p>
       {blocks.isPending ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
@@ -65,7 +65,7 @@ export function PlannedBlocks({ connected }: { connected: boolean }) {
         </p>
       ) : blocks.data.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
-          No time blocks yet. Ask the coach to plan your day, then save the cards you want.
+          No time blocks yet. Use Plan day in chat, then approve the blocks you want.
         </p>
       ) : (
         <ul className="divide-y divide-border rounded-xl border border-border bg-card">

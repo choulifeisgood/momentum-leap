@@ -20,9 +20,9 @@ import { PlannedBlocks } from "@/components/PlannedBlocks";
 export const Route = createFileRoute("/_authenticated/calendar")({
   head: () => ({
     meta: [
-      { title: "Calendar — Alpha Momentum" },
+      { title: "Calendar — Silicon AI" },
       { name: "description", content: "Connect your Google Calendar so plans are built around real commitments." },
-      { property: "og:title", content: "Calendar — Alpha Momentum" },
+      { property: "og:title", content: "Calendar — Silicon AI" },
       { property: "og:description", content: "Your real commitments, wired into your execution plan." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

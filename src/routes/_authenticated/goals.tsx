@@ -18,9 +18,9 @@ import { softDeleteWithUndo } from "@/lib/undo";
 
 export const Route = createFileRoute("/_authenticated/goals")({
   head: () => ({ meta: [
-    { title: "Outcomes — Alpha Momentum" },
+    { title: "Outcomes — Silicon AI" },
     { name: "description", content: "Your strategic outcomes: what has to be true, by when, and why it matters." },
-    { property: "og:title", content: "Outcomes — Alpha Momentum" },
+    { property: "og:title", content: "Outcomes — Silicon AI" },
     { property: "og:description", content: "Track the outcomes that move your operating priorities forward." },
   ] }),
   component: OutcomesPage,
