@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "High-efficient working AI.",
+    "slug": "p476de5e517bf4e9890ccaf9a0b516cd8",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "p476de5e517bf4e9890ccaf9a0b516cd8",
+    "platforms": ["ios", "android", "web"],
+    "ios": {
+      "supportsTablet": false,
+      "requireFullScreen": true,
+      "bundleIdentifier": "app.highefficientworkingai.nqpxv9"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "./plugins/lovable-android-min-sdk",
+      "expo-router",
+      "expo-asset",
+      "expo-status-bar",
+      "expo-web-browser",
+      "expo-image",
+      "expo-font"
+    ],
+    "android": {
+      "package": "app.highefficientworkingai.nqpxv9"
+    }
+  }
+}
