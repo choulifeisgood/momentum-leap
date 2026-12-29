@@ -1,9 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Button } from "@/components/ui/button";
+import { BookOpen, CalendarClock, Mic, RefreshCw } from "lucide-react";
 import { BRAND } from "@/lib/brand";
-import {
-  Target, Brain, RefreshCw, TrendingUp, Zap, CheckCircle2, Sparkles, Command,
-} from "lucide-react";
+import { Logo } from "@/components/Logo";
+import { SampleDay } from "@/components/SampleDay";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -13,108 +12,115 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: `${BRAND.name} — ${BRAND.tagline}` },
       { property: "og:description", content: BRAND.description },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Landing,
 });
 
+const STEPS = [
+  {
+    icon: Mic,
+    title: "Speak a goal",
+    body: "Say it or type it. Your words become goal, task and time-block cards you can edit. Nothing is saved until you confirm.",
+  },
+  {
+    icon: CalendarClock,
+    title: "Get a day that fits",
+    body: "Blocks are placed in the free time around your calendar: never in the past, never on top of a call, inside your working hours.",
+  },
+  {
+    icon: RefreshCw,
+    title: "Recover when it changes",
+    body: "A meeting slips or a block is missed. Open tasks move to the next free slots and you see exactly what changed before you accept it.",
+  },
+];
+
 function Landing() {
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-          <div className="flex items-center gap-2">
-            <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground">
-              <Sparkles className="h-4 w-4" />
-            </div>
-            <span className="font-semibold tracking-tight">{BRAND.name}</span>
-            <span className="ml-2 rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-              Alpha
-            </span>
-          </div>
-          <nav className="flex items-center gap-2">
-            <Button variant="ghost" asChild><Link to="/auth" search={{ mode: "login" }}>Log in</Link></Button>
-            <Button asChild><Link to="/auth" search={{ mode: "signup" }}>Get access</Link></Button>
-          </nav>
-        </div>
+      <header className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5">
+        <Link to="/" aria-label="Alpha Momentum home">
+          <Logo />
+        </Link>
+        <nav className="flex items-center gap-1.5">
+          <Link to="/auth" search={{ mode: "login" }} className="inline-flex h-9 items-center rounded-full px-3.5 text-sm font-medium hover:bg-muted">
+            Sign in
+          </Link>
+          <Link to="/auth" search={{ mode: "signup" }} className="inline-flex h-9 items-center rounded-full bg-foreground px-4 text-sm font-medium text-background">
+            Get started
+          </Link>
+        </nav>
       </header>
 
-      <section className="relative overflow-hidden border-b border-border/60" style={{ background: "var(--gradient-hero)" }}>
-        <div className="mx-auto max-w-6xl px-6 py-24 text-center">
-          <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground shadow-sm">
-            <span className="h-1.5 w-1.5 rounded-full bg-success" />
-            Private alpha for founders, executives, and operators
-          </div>
-          <h1 className="mx-auto mt-6 max-w-3xl text-5xl font-bold tracking-tight md:text-6xl">
-            {BRAND.tagline}
+      <main>
+        <section className="mx-auto max-w-5xl px-5 pb-12 pt-12 md:pb-16 md:pt-20">
+          <p className="text-sm font-medium text-primary">For founders, professionals and students with more to do than hours to do it</p>
+          <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight md:text-6xl">
+            Speak a goal. Get a day that fits your calendar. Recover when it changes.
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
-            {BRAND.description}
+          <p className="mt-5 max-w-xl text-lg text-muted-foreground">
+            Alpha Momentum is a coach you talk to. It turns what you say into a schedule you approve, then replans with you when the day goes sideways.
           </p>
-          <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <Button size="lg" asChild><Link to="/auth" search={{ mode: "signup" }}>Get alpha access</Link></Button>
-            <Button size="lg" variant="outline" asChild><Link to="/auth" search={{ mode: "login" }}>Log in</Link></Button>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Link to="/auth" search={{ mode: "signup" }} className="inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground">
+              Start with your first goal
+            </Link>
+            <a href="#example" className="inline-flex h-11 items-center rounded-full border border-border px-5 text-sm font-medium hover:bg-muted">
+              Try the example
+            </a>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="border-y border-border/60 bg-muted/40 py-20">
-        <div className="mx-auto max-w-6xl px-6">
-          <h2 className="mb-2 text-center text-3xl font-semibold">Built for operators, not students.</h2>
-          <p className="mb-12 text-center text-muted-foreground">Decision-first surfaces. Real capacity. Fast recovery.</p>
-          <div className="grid gap-6 md:grid-cols-3">
-            {[
-              { icon: Target, title: "Outcomes over todos", body: "Two-level hierarchy: strategic outcomes with metrics, deadlines, and constraints." },
-              { icon: Command, title: "Command Center", body: "Decision-first dashboard: next best action, capacity, overload warnings, recent shocks." },
-              { icon: Brain, title: "AI Coach", body: "Voice or text. Reads your data, takes action — create outcomes, log check-ins, plan the day." },
-              { icon: Zap, title: "If-then intentions", body: "Pre-decide behavior. Every task can carry a trigger, action, obstacle, and backup." },
-              { icon: RefreshCw, title: "Professional recovery", body: "Contain the shock, protect the critical outcome, restart in 10 minutes." },
-              { icon: TrendingUp, title: "Execution telemetry", body: "Sleep, energy, stress, capacity, completion — the inputs that drive output." },
-            ].map(({ icon: Icon, title, body }) => (
-              <div key={title} className="rounded-xl border border-border bg-card p-6 shadow-sm">
-                <div className="mb-4 grid h-10 w-10 place-items-center rounded-lg bg-accent text-accent-foreground">
-                  <Icon className="h-5 w-5" />
+        <section id="example" className="mx-auto max-w-5xl scroll-mt-6 px-5 pb-16">
+          <div className="grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-12">
+            <div>
+              <h2 className="text-2xl font-semibold tracking-tight">Watch a plan absorb a moved meeting</h2>
+              <p className="mt-3 text-muted-foreground">
+                This is a made-up day, run through the same scheduling rules the app uses. Slip the client call and the open work is placed again around the new time. Finished work stays where it was.
+              </p>
+              <p className="mt-3 text-sm text-muted-foreground">In the app this uses your own tasks and, if you connect it, your Google Calendar.</p>
+            </div>
+            <SampleDay />
+          </div>
+        </section>
+
+        <section className="border-y border-border">
+          <div className="mx-auto grid max-w-5xl gap-px bg-border md:grid-cols-3">
+            {STEPS.map((s, i) => (
+              <div key={s.title} className="bg-background px-5 py-8 md:px-7 md:py-10">
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <span className="font-mono">0{i + 1}</span>
+                  <s.icon className="h-4 w-4 text-primary" />
                 </div>
-                <h3 className="mb-2 font-semibold">{title}</h3>
-                <p className="text-sm text-muted-foreground">{body}</p>
+                <h3 className="mt-3 text-lg font-semibold">{s.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
               </div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="border-y border-border/60 bg-muted/40 py-20">
-        <div className="mx-auto max-w-4xl px-6">
-          <h2 className="mb-2 text-center text-3xl font-semibold">Grounded in behavior science</h2>
-          <p className="mb-10 text-center text-muted-foreground">Every surface is backed by proven research.</p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {[
-              "Implementation intentions", "Friction reduction", "Self-monitoring",
-              "Recovery mindset", "Identity-based habits", "Behavioral economics",
-              "Health–performance feedback", "Reflection & obstacle planning",
-            ].map((p) => (
-              <div key={p} className="flex items-center gap-3 rounded-lg border border-border bg-card p-4">
-                <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-success" />
-                <span className="text-sm">{p}</span>
-              </div>
-            ))}
+        <section className="mx-auto max-w-5xl px-5 py-16">
+          <div className="grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] md:gap-8">
+            <BookOpen className="h-7 w-7 text-primary" />
+            <div className="max-w-2xl">
+              <h2 className="text-2xl font-semibold tracking-tight">Coaching from your own Playbook</h2>
+              <p className="mt-3 text-muted-foreground">
+                Keep the methods you trust in a private library: add them by hand or import your notes. The coach looks up the most relevant entry for the moment and shows you which one it used, so advice comes from your way of working rather than generic tips.
+              </p>
+              <Link to="/auth" search={{ mode: "signup" }} className="mt-6 inline-flex h-11 items-center rounded-full bg-foreground px-6 text-sm font-medium text-background">
+                Create your account
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      <section className="mx-auto max-w-4xl px-6 py-24 text-center">
-        <h2 className="text-4xl font-bold tracking-tight">Join the private alpha</h2>
-        <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
-          Alpha Momentum is free during the private alpha.
-        </p>
-        <div className="mt-8 flex justify-center gap-3">
-          <Button size="lg" asChild><Link to="/auth" search={{ mode: "signup" }}>Get alpha access</Link></Button>
+      <footer className="border-t border-border">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-xs text-muted-foreground">
+          <Logo />
+          <p>Private beta. A productivity tool, not medical advice.</p>
         </div>
-      </section>
-
-      <footer className="border-t border-border/60 py-8 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} {BRAND.name} · Private alpha · Not medical advice.
       </footer>
     </div>
   );

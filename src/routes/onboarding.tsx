@@ -81,7 +81,7 @@ function OnboardingPage() {
         await supabase.from("outcomes").insert(rows);
       }
       toast.success("You're set. Welcome to Alpha Momentum.");
-      navigate({ to: "/dashboard" });
+      navigate({ to: "/coach" });
     } catch (e: any) {
       toast.error(e.message ?? "Failed to save");
     } finally {

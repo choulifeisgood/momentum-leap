@@ -8,6 +8,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Brain, CalendarRange, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { browserTz } from "@/lib/schedule";
+import { OfflineNote } from "@/components/OfflineNote";
 import { generateDayPlan, generateWeeklySummary, type DayPlan, type WeeklySummary } from "@/lib/planner.functions";
 
 export const Route = createFileRoute("/_authenticated/planner")({
@@ -31,7 +33,7 @@ function PlannerPage() {
   const [week, setWeek] = useState<WeeklySummary | null>(null);
 
   const planM = useMutation({
-    mutationFn: async () => (await planFn()) as DayPlan,
+    mutationFn: async () => (await planFn({ data: { tz: browserTz() } })) as DayPlan,
     onSuccess: setPlan,
     onError: (e: any) => toast.error(e.message),
   });
@@ -45,7 +47,7 @@ function PlannerPage() {
   return (
     <PageContainer>
       <PageHeader
-        title="AI Strategist"
+        title="Planner"
         description="Sequences today against your real capacity, then tells you the truth about your week."
       />
 
@@ -67,6 +69,7 @@ function PlannerPage() {
                 <CardContent className="p-6">
                   <p className="text-base font-semibold">{plan.headline}</p>
                   {plan.capacity_read && <p className="mt-1 text-sm text-muted-foreground">{plan.capacity_read}</p>}
+                  {plan.offline && <OfflineNote className="mt-3" />}
                 </CardContent>
               </Card>
 
@@ -110,6 +113,7 @@ function PlannerPage() {
             <div className="space-y-4">
               <Card className="border-primary/30 bg-primary/5"><CardContent className="p-6">
                 <p className="text-base font-semibold">{week.headline}</p>
+                {week.offline && <OfflineNote className="mt-2" />}
                 <p className="mt-2 text-xs text-muted-foreground">
                   {week.stats.tasks_completed}/{week.stats.tasks_planned} tasks completed · {week.stats.checkins} check-ins
                   {week.stats.avg_energy !== null && ` · avg energy ${week.stats.avg_energy}/10`}

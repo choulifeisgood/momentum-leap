@@ -14,6 +14,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { softDeleteWithUndo } from "@/lib/undo";
+import { MissedTasks } from "@/components/MissedTasks";
 
 import { format } from "date-fns";
 
@@ -47,6 +48,7 @@ function TasksPage() {
         .eq("user_id", userId)
         .eq("task_date", today)
         .is("deleted_at", null)
+        .order("scheduled_start", { nullsFirst: false })
         .order("created_at");
       return data ?? [];
     },
@@ -94,7 +96,10 @@ function TasksPage() {
       const { error } = await supabase.from("tasks").update({ status, completed_at }).eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["tasks"] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["tasks"] });
+      qc.invalidateQueries({ queryKey: ["coach-home"] });
+    },
     onError: (e: any) => toast.error(e.message),
   });
 
@@ -125,6 +130,8 @@ function TasksPage() {
         }
       />
 
+      <MissedTasks />
+
       {tasks.isPending ? (
         <Card><CardContent className="p-12 text-center text-sm text-muted-foreground">Loading…</CardContent></Card>
       ) : tasks.data && tasks.data.length > 0 ? (
@@ -140,7 +147,10 @@ function TasksPage() {
                   <div className={`font-medium ${t.status === "done" ? "line-through text-muted-foreground" : ""}`}>{t.title}</div>
                   <div className="text-xs text-muted-foreground">
                     {t.task_type} · {t.estimated_minutes} min · {t.energy_required} energy
-                    {t.planned_time && ` · ${t.planned_time}`}
+                    {t.scheduled_start
+                      ? ` · ${format(new Date(t.scheduled_start), "HH:mm")}${t.scheduled_end ? `–${format(new Date(t.scheduled_end), "HH:mm")}` : ""}`
+                      : t.planned_time && ` · ${t.planned_time}`}
+                    {t.reschedule_count > 0 && ` · rescheduled ${t.reschedule_count}×`}
                   </div>
                 </div>
                 <Select value={t.status} onValueChange={(v) => setStatus.mutate({ id: t.id, status: v })}>

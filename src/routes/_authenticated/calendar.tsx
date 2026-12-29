@@ -15,6 +15,7 @@ import {
   listTodayEvents,
   type CalendarEvent,
 } from "@/lib/calendar.functions";
+import { PlannedBlocks } from "@/components/PlannedBlocks";
 
 export const Route = createFileRoute("/_authenticated/calendar")({
   head: () => ({
@@ -140,6 +141,8 @@ function CalendarPage() {
           )}
         </CardContent>
       </Card>
+
+      <PlannedBlocks connected={!!status.data?.connected} />
 
       {status.data?.connected && (
         <div className="mt-8">

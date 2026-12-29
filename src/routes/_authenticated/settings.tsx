@@ -16,6 +16,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { exportUserData, deleteAccount } from "@/lib/account.functions";
 
 
+import { NudgeSettings } from "@/components/NudgeSettings";
+
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({ meta: [
     { title: "Settings — Alpha Momentum" },
@@ -105,6 +107,8 @@ function SettingsPage() {
           {save.isPending ? "Saving…" : "Save"}
         </Button>
       </CardContent></Card>
+
+      <NudgeSettings />
 
       <Card className="mt-6"><CardContent className="space-y-3 p-6">
         <h3 className="font-semibold">Data & privacy</h3>

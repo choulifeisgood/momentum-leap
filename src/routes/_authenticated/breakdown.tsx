@@ -11,6 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Brain, Plus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { OfflineNote } from "@/components/OfflineNote";
 import { generateBreakdown, type Breakdown } from "@/lib/breakdown.functions";
 
 export const Route = createFileRoute("/_authenticated/breakdown")({
@@ -80,6 +81,7 @@ function BreakdownPage() {
 
       {result && (
         <Card className="mt-6"><CardContent className="space-y-4 p-6">
+          {result.offline && <OfflineNote>Offline mode: the AI model isn't available, so this is a generic template to edit, not a tailored breakdown.</OfflineNote>}
           <Section label="First move" text={result.first_step} />
           <Section label="Focus block" text={result.focus_block} />
           <Section label="Concrete subtask" text={result.subtask} />

@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { BRAND } from "@/lib/brand";
-import { Sparkles } from "lucide-react";
+import { Logo } from "@/components/Logo";
 
 const searchSchema = z.object({
   mode: z.enum(["login", "signup"]).optional().default("login"),
@@ -17,7 +17,16 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute("/auth")({
   validateSearch: searchSchema,
-  head: () => ({ meta: [{ title: `Sign in — ${BRAND.name}` }] }),
+  head: () => ({
+    meta: [
+      { title: `Sign in — ${BRAND.name}` },
+      { name: "description", content: "Sign in to Alpha Momentum to plan a day that fits your calendar." },
+      { property: "og:title", content: `Sign in — ${BRAND.name}` },
+      { property: "og:description", content: "Sign in to Alpha Momentum to plan a day that fits your calendar." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: AuthPage,
 });
 
@@ -34,7 +43,7 @@ function AuthPage() {
   useEffect(() => setIsSignup(mode === "signup"), [mode]);
 
   useEffect(() => {
-    if (!loading && user) navigate({ to: "/dashboard" });
+    if (!loading && user) navigate({ to: "/coach" });
   }, [user, loading, navigate]);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -79,24 +88,33 @@ function AuthPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/30 px-4 py-12">
-      <div className="w-full max-w-md">
-        <Link to="/" className="mb-8 flex items-center justify-center gap-2">
-          <div className="grid h-9 w-9 place-items-center rounded-lg bg-primary text-primary-foreground">
-            <Sparkles className="h-4 w-4" />
-          </div>
-          <span className="font-semibold">{BRAND.name}</span>
+    <div className="grid min-h-screen bg-background md:grid-cols-2">
+      <aside className="hidden flex-col justify-between border-r border-border bg-sidebar p-10 md:flex">
+        <Link to="/" aria-label="Alpha Momentum home">
+          <Logo />
         </Link>
+        <div className="max-w-md">
+          <h2 className="text-3xl font-semibold leading-tight tracking-tight">Speak a goal. Get a day that fits your calendar. Recover when it changes.</h2>
+          <ul className="mt-6 space-y-3 text-sm text-muted-foreground">
+            <li>You approve every goal, task and time block before it is saved.</li>
+            <li>Plans avoid your calls and never land in the past.</li>
+            <li>Your Playbook stays private to your account.</li>
+          </ul>
+        </div>
+        <p className="text-xs text-muted-foreground">Private beta. A productivity tool, not medical advice.</p>
+      </aside>
 
-        <div className="rounded-2xl border border-border bg-card p-8 shadow-lg">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {isSignup ? "Create your account" : "Welcome back"}
-          </h1>
+      <main className="flex items-center justify-center px-5 py-10">
+        <div className="w-full max-w-sm">
+          <Link to="/" className="mb-8 inline-flex md:hidden" aria-label="Alpha Momentum home">
+            <Logo />
+          </Link>
+          <h1 className="text-2xl font-semibold tracking-tight">{isSignup ? "Create your account" : "Welcome back"}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {isSignup ? "Start building your execution habits." : "Sign in to continue."}
+            {isSignup ? "Start with one goal. It takes a minute." : "Sign in to pick up where you left off."}
           </p>
 
-          <Button type="button" variant="outline" className="mt-6 w-full" onClick={handleGoogle}>
+          <Button type="button" variant="outline" className="mt-6 h-11 w-full" onClick={handleGoogle}>
             Continue with Google
           </Button>
 
@@ -110,34 +128,30 @@ function AuthPage() {
             {isSignup && (
               <div className="space-y-1.5">
                 <Label htmlFor="name">Name</Label>
-                <Input id="name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Your name" />
+                <Input id="name" className="h-11" autoComplete="name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Your name" />
               </div>
             )}
             <div className="space-y-1.5">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+              <Input id="email" className="h-11" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
+              <Input id="password" className="h-11" type="password" autoComplete={isSignup ? "new-password" : "current-password"} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
-            <Button type="submit" className="w-full" disabled={submitting}>
+            <Button type="submit" className="h-11 w-full" disabled={submitting}>
               {submitting ? "Please wait…" : isSignup ? "Create account" : "Sign in"}
             </Button>
           </form>
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
             {isSignup ? "Already have an account?" : "New here?"}{" "}
-            <button onClick={() => setIsSignup(!isSignup)} className="font-medium text-primary hover:underline">
+            <button type="button" onClick={() => setIsSignup(!isSignup)} className="font-medium text-primary hover:underline">
               {isSignup ? "Sign in" : "Create one"}
             </button>
           </p>
         </div>
-
-        <p className="mt-6 text-center text-xs text-muted-foreground">
-          By continuing you agree this is a beta product for productivity support, not medical advice.
-        </p>
-      </div>
+      </main>
     </div>
   );
 }

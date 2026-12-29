@@ -25,7 +25,7 @@ const Uuid = z.string().uuid();
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 const asProposals = (v: unknown): Proposal[] => (Array.isArray(v) ? (v as Proposal[]) : []);
-const toJson = (v: unknown) => v as Json;
+const toJson = (v: unknown) => v as NonNullable<Json>;
 
 // ---------------------------------------------------------------------------
 // Status + home
