@@ -19,6 +19,11 @@ import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
+import { LovableApiGate } from "../components/lovable-api-gate";
+import { router } from "expo-router";
+import { reminders, useReminderSync } from "../lib/reminders";
+import { useSession } from "../lib/supabase-auth";
+import { useThemeColors } from "../lib/theme";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
 declare const document: {
@@ -57,6 +62,15 @@ export const unstable_settings = {
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
+  const { session, loading } = useSession();
+  const colors = useThemeColors();
+  const signedIn = !!session;
+
+  // Signed out, the reminder list is empty, so every pending reminder on this phone is cancelled.
+  useReminderSync(signedIn);
+  reminders.useAction("block", ({ id, action }) => {
+    if (action === "open") router.push({ pathname: "/task/[id]", params: { id } });
+  });
 
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
@@ -71,7 +85,7 @@ export default function RootLayout() {
   }, [scheme]);
 
   // A few milliseconds on Android and web, while storage answers which screens have had their entrance.
-  if (!entranceReady) return null;
+  if (!entranceReady || loading) return null;
 
   return (
     // Native gesture components need this root, and Expo Router does not provide it.
@@ -86,12 +100,31 @@ export default function RootLayout() {
                 <OSBridge />
                 <StatusBar style="auto" />
                 <ExpandHost>
-                  <Stack
-                    screenOptions={{
-                      headerShown: false,
-                      ...platformStackOptions,
-                    }}
-                  />
+                  <LovableApiGate>
+                    <Stack
+                      screenOptions={{
+                        headerShown: false,
+                        ...platformStackOptions,
+                        headerShadowVisible: false,
+                        headerTintColor: colors.primary,
+                        headerTitleStyle: { color: colors.foreground },
+                        headerStyle: Platform.OS === "web" ? { backgroundColor: colors.background } : undefined,
+                        contentStyle: { backgroundColor: colors.background },
+                      }}
+                    >
+                      <Stack.Protected guard={signedIn}>
+                        <Stack.Screen name="index" />
+                        <Stack.Screen name="schedule" options={{ headerShown: true, title: "Schedule", headerBackTitle: "Chat" }} />
+                        <Stack.Screen name="plan" options={{ headerShown: true, title: "Plan day", headerBackTitle: "Back" }} />
+                        <Stack.Screen name="goals" options={{ headerShown: true, title: "Goals", headerBackTitle: "Chat" }} />
+                        <Stack.Screen name="settings" options={{ headerShown: true, title: "Settings", headerBackTitle: "Chat" }} />
+                        <Stack.Screen name="task/[id]" options={{ headerShown: true, title: "Task", headerBackTitle: "Back" }} />
+                      </Stack.Protected>
+                      <Stack.Protected guard={!signedIn}>
+                        <Stack.Screen name="sign-in" />
+                      </Stack.Protected>
+                    </Stack>
+                  </LovableApiGate>
                 </ExpandHost>
                 <ToastHost />
               </ThemeProvider>

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "High-efficient working AI.",
+    "name": "Silicon AI",
     "slug": "p476de5e517bf4e9890ccaf9a0b516cd8",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -29,7 +29,17 @@
       "expo-web-browser",
       "expo-image",
       "expo-font",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Silicon AI uses the microphone only while you dictate a message. Audio is never stored.",
+          "speechRecognitionPermission": "Silicon AI turns what you dictate into text you can edit before sending.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox"
+          ]
+        }
+      ]
     ],
     "android": {
       "package": "app.highefficientworkingai.nqpxv9"

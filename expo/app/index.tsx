@@ -1,14 +1,457 @@
-import { View } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Clipboard from "expo-clipboard";
+import { randomUUID } from "expo-crypto";
+import { router, useLocalSearchParams } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { FlatList, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Text } from "@/components/ui/Text";
+import { HistoryDrawer } from "@/components/silicon/HistoryDrawer";
+import { Icon } from "@/components/silicon/Icon";
+import { Markdown } from "@/components/silicon/Markdown";
+import { ProposalCard, type Proposal } from "@/components/silicon/ProposalCard";
+import { Sheet, SheetRow } from "@/components/silicon/Sheet";
+import { getChat, getHome, listChats, sendChatMessage, type GetChatOutput, type GetHomeOutput } from "@/lib/api.gen";
+import { impact } from "@/lib/haptics";
+import { addPending, readOutbox, removePending } from "@/lib/outbox";
+import { useSession } from "@/lib/supabase-auth";
+import { useThemeColors } from "@/lib/theme";
+import { deviceTz } from "@/lib/time";
+import { useDictation } from "@/lib/useDictation";
 
-export default function HomeScreen() {
-  return (
-    <View className="flex-1 items-center justify-center bg-background p-6">
-      <Text variant="title" className="mb-3 text-center">
-        Your app will live here
-      </Text>
-      <Text className="text-center text-muted-foreground">Ask Lovable to build it</Text>
+type Msg = GetChatOutput["messages"][number];
+type Item = Msg & { local?: "sending" | "failed" };
+
+const STARTERS: Array<{ label: string; text?: string; plan?: boolean }> = [
+  { label: "Plan my day", plan: true },
+  { label: "A commitment just moved", text: "A commitment just moved and my afternoon no longer fits. Help me decide what gives." },
+  { label: "I'm stuck on a decision", text: "I'm stuck on a decision and keep putting it off. Help me find the next move." },
+  { label: "Review my week", text: "Review my week: what did I follow through on, and what should change?" },
+];
+
+const lastKey = (userId: string) => `silicon.lastChat.${userId}`;
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+export default function Chat() {
+  const insets = useSafeAreaInsets();
+  const c = useThemeColors();
+  const { session } = useSession();
+  const userId = session?.user.id ?? "";
+  const params = useLocalSearchParams<{ draft?: string }>();
+
+  const [chatId, setChatId] = useState<string | null>(null);
+  const [title, setTitle] = useState("");
+  const [items, setItems] = useState<Item[]>([]);
+  const [phase, setPhase] = useState<"loading" | "ready" | "error">("loading");
+  const [busy, setBusy] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [drawer, setDrawer] = useState(false);
+  const [tools, setTools] = useState(false);
+  const [version, setVersion] = useState(0);
+  const [home, setHome] = useState<GetHomeOutput | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+  const newId = useRef<string | null>(null);
+  const openSeq = useRef(0);
+  const list = useRef<FlatList<Item>>(null);
+  const base = useRef("");
+
+  const dictation = useDictation((text) => {
+    const head = base.current;
+    setDraft(head ? `${head}${/\s$/.test(head) ? "" : " "}${text}` : text);
+  });
+
+  const deliver = useCallback(
+    async (conversationId: string, clientMessageId: string, text: string) => {
+      setBusy(true);
+      setItems((prev) => prev.map((m) => (m.id === clientMessageId ? { ...m, local: "sending" } : m)));
+      try {
+        const res = await sendChatMessage({ conversationId, clientMessageId, message: text, tz: deviceTz() });
+        await removePending(userId, clientMessageId);
+        setItems((prev) => {
+          const at = prev.findIndex((m) => m.id === clientMessageId);
+          const kept = prev.filter((m, i) => m.id !== res.message.id && !(at >= 0 && i === at + 1 && m.role === "assistant"));
+          const mine = kept.findIndex((m) => m.id === clientMessageId);
+          const next = kept.map((m) => (m.id === clientMessageId ? { ...m, local: undefined } : m));
+          next.splice(mine >= 0 ? mine + 1 : next.length, 0, res.message);
+          return next;
+        });
+        newId.current = null;
+        setChatId(res.conversationId);
+        setTitle(res.title);
+        setVersion((v) => v + 1);
+        void AsyncStorage.setItem(lastKey(userId), res.conversationId);
+      } catch {
+        setItems((prev) => prev.map((m) => (m.id === clientMessageId ? { ...m, local: "failed" } : m)));
+      } finally {
+        setBusy(false);
+      }
+    },
+    [userId],
+  );
+
+  const open = useCallback(
+    async (id: string) => {
+      const mine = ++openSeq.current;
+      setPhase("loading");
+      setChatId(id);
+      setItems([]);
+      try {
+        const [res, outbox] = await Promise.all([getChat({ id }).catch((e: unknown) => (isNotFound(e) ? null : Promise.reject(e))), readOutbox(userId)]);
+        if (openSeq.current !== mine) return;
+        const stored: Item[] = res?.messages ?? [];
+        const waiting = outbox.filter((p) => p.conversationId === id && !stored.some((m) => m.id === p.clientMessageId));
+        if (!res && waiting.length === 0) {
+          // The chat was deleted on another device.
+          await AsyncStorage.removeItem(lastKey(userId));
+          setChatId(null);
+          setTitle("");
+          setPhase("ready");
+          return;
+        }
+        setTitle(res?.chat.title ?? "");
+        setItems([...stored, ...waiting.map((p): Item => ({ id: p.clientMessageId, role: "user", content: p.text, proposals: [], citations: [], mode: null, createdAt: p.at, local: "failed" }))]);
+        setPhase("ready");
+        void AsyncStorage.setItem(lastKey(userId), id);
+      } catch {
+        if (openSeq.current === mine) setPhase("error");
+      }
+    },
+    [userId],
+  );
+
+  const startNew = useCallback(() => {
+    openSeq.current++;
+    newId.current = null;
+    setChatId(null);
+    setTitle("");
+    setItems([]);
+    setPhase("ready");
+    void AsyncStorage.removeItem(lastKey(userId));
+  }, [userId]);
+
+  // Launch: reopen the latest conversation; a message written while offline is still here.
+  useEffect(() => {
+    if (!userId) return;
+    let live = true;
+    (async () => {
+      const [last, outbox] = await Promise.all([AsyncStorage.getItem(lastKey(userId)), readOutbox(userId)]);
+      if (!live) return;
+      const pending = outbox[outbox.length - 1];
+      if (last) return open(last);
+      if (pending) return open(pending.conversationId);
+      try {
+        const res = await listChats();
+        if (!live) return;
+        const latest = [...res.chats].sort((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt))[0];
+        if (latest) return open(latest.id);
+        setPhase("ready");
+      } catch {
+        if (live) setPhase("ready");
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [userId, open]);
+
+  useEffect(() => {
+    if (!userId) return;
+    getHome({ tz: deviceTz() })
+      .then(setHome)
+      .catch(() => setHome(null));
+  }, [userId, version]);
+
+  // Text handed over from Plan day or a shared link lands as an unsent draft.
+  useEffect(() => {
+    if (typeof params.draft === "string" && params.draft) {
+      setDraft(params.draft);
+      router.setParams({ draft: "" });
+    }
+  }, [params.draft]);
+
+  const send = (text: string) => {
+    if (!text.trim() || busy || !userId) return;
+    if (dictation.state === "listening") dictation.stop();
+    const conversationId = chatId ?? (newId.current ??= randomUUID());
+    const clientMessageId = randomUUID();
+    const at = new Date().toISOString();
+    impact();
+    // The text is kept exactly as written.
+    setItems((prev) => [...prev, { id: clientMessageId, role: "user", content: text, proposals: [], citations: [], mode: null, createdAt: at, local: "sending" }]);
+    setDraft("");
+    void addPending(userId, { conversationId, clientMessageId, text, at }).then(() => deliver(conversationId, clientMessageId, text));
+  };
+
+  const retry = (m: Item) => {
+    const conversationId = chatId ?? newId.current;
+    if (!conversationId || busy) return;
+    void deliver(conversationId, m.id, m.content);
+  };
+
+  const patchProposal = (messageId: string, p: Proposal) =>
+    setItems((prev) => prev.map((m) => (m.id === messageId ? { ...m, proposals: m.proposals.map((x) => (x.id === p.id ? p : x)) } : m)));
+
+  const empty = phase === "ready" && items.length === 0;
+  const listening = dictation.state === "listening";
+  const canSend = draft.trim().length > 0 && !busy;
+
+  const composer = (
+    <View style={{ paddingBottom: insets.bottom + 8 }} className="px-item pt-stack">
+      {dictation.problem ? (
+        <Pressable accessibilityRole="button" onPress={dictation.clearProblem} className="mb-stack rounded-control bg-secondary px-item py-stack">
+          <Text className="text-[15px] leading-[20px] text-foreground">{dictation.problem}</Text>
+        </Pressable>
+      ) : null}
+      {listening ? (
+        <View className="mb-stack flex-row items-center gap-stack rounded-full bg-secondary pl-inset pr-inline">
+          <View className="h-[8px] w-[8px] rounded-full bg-destructive" />
+          <Text accessibilityLiveRegion="polite" className="flex-1 text-[15px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+            Listening {mmss(dictation.seconds)}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Discard dictation"
+            onPress={() => {
+              dictation.cancel();
+              setDraft(base.current);
+            }}
+            className="min-h-[44px] justify-center rounded-full px-item active:bg-background"
+          >
+            <Text className="text-[15px] text-foreground">Discard</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Stop dictation and keep the text" onPress={dictation.stop} className="min-h-[44px] justify-center rounded-full px-item active:bg-background">
+            <Text className="text-[15px] font-semibold text-primary">Done</Text>
+          </Pressable>
+        </View>
+      ) : null}
+      <View className="flex-row items-end gap-inline rounded-[26px] border-hairline border-border bg-card px-inline py-inline">
+        <Pressable accessibilityRole="button" accessibilityLabel="Planning and actions" onPress={() => setTools(true)} className="min-h-[44px] min-w-[44px] items-center justify-center rounded-full active:bg-secondary">
+          <Icon name="plus" size={22} />
+        </Pressable>
+        <TextInput
+          accessibilityLabel="Message"
+          placeholder="Ask anything"
+          placeholderTextColor={c.mutedForeground}
+          value={draft}
+          onChangeText={setDraft}
+          multiline
+          className="max-h-[160px] min-h-[44px] flex-1 px-inline py-[11px] text-[17px] leading-[22px] text-foreground"
+        />
+        {canSend ? null : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={listening ? "Stop dictation" : "Dictate"}
+            onPress={() => {
+              if (listening) return dictation.stop();
+              base.current = draft;
+              void dictation.start();
+            }}
+            className="min-h-[44px] min-w-[44px] items-center justify-center rounded-full active:bg-secondary"
+          >
+            <Icon name={listening ? "stop" : "mic"} size={22} color={listening ? c.destructive : c.foreground} />
+          </Pressable>
+        )}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Send"
+          accessibilityState={{ disabled: !canSend }}
+          disabled={!canSend}
+          onPress={() => send(draft)}
+          className={canSend ? "min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-foreground active:opacity-80" : "min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-secondary"}
+        >
+          <Icon name="arrow.up" size={20} color={canSend ? c.background : c.mutedForeground} />
+        </Pressable>
+      </View>
     </View>
   );
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.background }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+      <View style={{ paddingTop: insets.top }} className="flex-row items-center px-inline">
+        <Pressable accessibilityRole="button" accessibilityLabel="History" onPress={() => setDrawer(true)} className="min-h-[48px] min-w-[48px] items-center justify-center rounded-full active:bg-secondary">
+          <Icon name="list.bullet" android="menu" size={22} />
+        </Pressable>
+        <Text numberOfLines={1} className="flex-1 px-stack text-center text-[17px] font-semibold text-foreground">
+          {title || "Silicon AI"}
+        </Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="New chat" onPress={startNew} className="min-h-[48px] min-w-[48px] items-center justify-center rounded-full active:bg-secondary">
+          <Icon name="square.and.pencil" size={22} />
+        </Pressable>
+      </View>
+
+      {home && !home.aiAvailable ? (
+        <Text className="px-margin pb-inline text-center text-[13px] leading-[18px] text-muted-foreground">Offline planning: replies use built-in rules, not the model.</Text>
+      ) : null}
+
+      {phase === "error" ? (
+        <View className="flex-1 items-center justify-center gap-item px-margin">
+          <Text className="text-center text-[17px] leading-[22px] text-foreground">This conversation couldn't be loaded.</Text>
+          <Pressable accessibilityRole="button" onPress={() => chatId && void open(chatId)} className="min-h-[44px] justify-center rounded-full bg-secondary px-margin active:opacity-80">
+            <Text className="text-[15px] font-semibold text-foreground">Try again</Text>
+          </Pressable>
+        </View>
+      ) : phase === "loading" ? (
+        <View className="flex-1 gap-item px-margin pt-group" accessibilityLabel="Loading conversation">
+          <View className="h-[40px] w-[62%] self-end rounded-[20px] bg-secondary" />
+          <View className="h-[16px] w-[88%] rounded-full bg-secondary" />
+          <View className="h-[16px] w-[72%] rounded-full bg-secondary" />
+          <View className="h-[16px] w-[80%] rounded-full bg-secondary" />
+        </View>
+      ) : empty ? (
+        <View className="flex-1 justify-center px-margin">
+          <Text className="text-center text-[28px] font-semibold leading-[34px] text-foreground">What needs to move today?</Text>
+          {home?.next ? (
+            <Text className="pt-item text-center text-[15px] leading-[20px] text-muted-foreground">
+              Next: {home.next.title}
+              {home.next.time ? ` at ${home.next.time}` : ""}
+            </Text>
+          ) : null}
+          <View className="flex-row flex-wrap justify-center gap-stack pt-group">
+            {STARTERS.map((s) => (
+              <Pressable
+                key={s.label}
+                accessibilityRole="button"
+                accessibilityLabel={s.label}
+                onPress={() => (s.plan ? router.push("/plan") : send(s.text ?? s.label))}
+                className="min-h-[44px] justify-center rounded-full border-hairline border-border px-inset active:bg-secondary"
+              >
+                <Text className="text-[15px] text-foreground">{s.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      ) : (
+        <FlatList
+          ref={list}
+          data={items}
+          keyExtractor={(m) => m.id}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
+          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16, gap: 20, width: "100%", maxWidth: 768, alignSelf: "center" }}
+          onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
+          ListFooterComponent={
+            busy ? (
+              <View accessibilityLabel="Silicon AI is replying" className="flex-row gap-inline pt-stack">
+                <View className="h-[8px] w-[8px] rounded-full bg-muted-foreground" />
+                <View className="h-[8px] w-[8px] rounded-full bg-muted-foreground opacity-60" />
+                <View className="h-[8px] w-[8px] rounded-full bg-muted-foreground opacity-30" />
+              </View>
+            ) : undefined
+          }
+          renderItem={({ item, index }) =>
+            item.role === "user" ? (
+              <View className="items-end gap-inline">
+                <View className="max-w-[86%] rounded-[20px] bg-secondary px-inset py-[10px]">
+                  <Text selectable className="text-[17px] leading-[23px] text-foreground">
+                    {item.content}
+                  </Text>
+                </View>
+                {item.local === "failed" ? (
+                  <View className="items-end">
+                    <Text className="text-right text-[13px] leading-[18px] text-muted-foreground">Not sent. It's kept on this phone and won't be sent twice.</Text>
+                    <Pressable accessibilityRole="button" accessibilityLabel="Send again" disabled={busy} onPress={() => retry(item)} className="min-h-[44px] justify-center">
+                      <Text className="text-[15px] font-semibold text-primary">Send again</Text>
+                    </Pressable>
+                  </View>
+                ) : null}
+              </View>
+            ) : (
+              <View className="gap-item">
+                <Markdown text={item.content} />
+                {item.proposals.map((p) => (
+                  <ProposalCard key={p.id} messageId={item.id} proposal={p} onChange={(next) => patchProposal(item.id, next)} />
+                ))}
+                {item.citations.length > 0 ? (
+                  <View className="gap-inline">
+                    {item.citations.map((ct) => (
+                      <Text key={ct.id} className="text-[13px] leading-[18px] text-muted-foreground">
+                        {ct.founder ? `Silicon method${ct.release != null ? ` · release ${ct.release}` : ""}` : ct.starter ? "Starter technique" : "Your Playbook"}: {ct.title}
+                      </Text>
+                    ))}
+                  </View>
+                ) : null}
+                <View className="flex-row items-center gap-inline">
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Copy reply"
+                    onPress={async () => {
+                      await Clipboard.setStringAsync(item.content);
+                      setCopied(item.id);
+                    }}
+                    className="min-h-[44px] min-w-[44px] flex-row items-center justify-center gap-inline rounded-full px-stack active:bg-secondary"
+                  >
+                    <Icon name={copied === item.id ? "checkmark" : "doc.on.doc"} size={17} color={c.mutedForeground} />
+                    {copied === item.id ? <Text className="text-[13px] text-muted-foreground">Copied</Text> : null}
+                  </Pressable>
+                  {index === items.length - 1 && items[index - 1]?.role === "user" ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Retry reply"
+                      disabled={busy}
+                      onPress={() => {
+                        const prev = items[index - 1];
+                        if (prev) retry(prev);
+                      }}
+                      className="min-h-[44px] min-w-[44px] items-center justify-center rounded-full active:bg-secondary"
+                    >
+                      <Icon name="arrow.clockwise" size={17} color={c.mutedForeground} />
+                    </Pressable>
+                  ) : null}
+                  {item.mode === "offline" ? <Text className="text-[13px] text-muted-foreground">Offline reply</Text> : null}
+                </View>
+              </View>
+            )
+          }
+        />
+      )}
+
+      {composer}
+
+      <HistoryDrawer
+        open={drawer}
+        onClose={() => setDrawer(false)}
+        activeId={chatId}
+        email={session?.user.email ?? null}
+        version={version}
+        onPick={(id) => void open(id)}
+        onNew={startNew}
+        onDeleted={(id) => {
+          if (id === chatId) startNew();
+        }}
+        onRenamed={(id, next) => {
+          if (id === chatId) setTitle(next);
+        }}
+      />
+
+      <Sheet open={tools} onClose={() => setTools(false)}>
+        <SheetRow
+          label="Plan day"
+          detail="Several tasks at once, checked against your busy time"
+          onPress={() => {
+            setTools(false);
+            router.push("/plan");
+          }}
+        />
+        <SheetRow
+          label="Schedule"
+          detail="Start, pause and finish today's blocks"
+          onPress={() => {
+            setTools(false);
+            router.push("/schedule");
+          }}
+        />
+        <SheetRow
+          label="Goals"
+          onPress={() => {
+            setTools(false);
+            router.push("/goals");
+          }}
+        />
+      </Sheet>
+    </KeyboardAvoidingView>
+  );
+}
+
+function isNotFound(e: unknown): boolean {
+  return typeof e === "object" && e !== null && "status" in e && (e as { status: unknown }).status === 404;
 }
