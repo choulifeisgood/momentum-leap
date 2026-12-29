@@ -705,6 +705,7 @@ export type Database = {
           activated_at: string | null
           created_at: string
           created_by: string
+          environment: string
           id: string
           is_active: boolean
           metrics: NonNullable<Json>
@@ -718,6 +719,7 @@ export type Database = {
           activated_at?: string | null
           created_at?: string
           created_by?: string
+          environment?: string
           id?: string
           is_active?: boolean
           metrics?: NonNullable<Json>
@@ -730,6 +732,7 @@ export type Database = {
           activated_at?: string | null
           created_at?: string
           created_by?: string
+          environment?: string
           id?: string
           is_active?: boolean
           metrics?: NonNullable<Json>
@@ -848,6 +851,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      activate_studio_release: {
+        Args: { event_action: string; release_id: string; turn_on: boolean }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

@@ -8,6 +8,7 @@ import { ArrowDown, BookOpen, Check, CloudOff, Copy, RotateCcw, Sparkles } from 
 import { supabase } from "@/integrations/supabase/client";
 import { getCoachHome, sendCoachMessage } from "@/lib/coach.functions";
 import type { Citation, CoachMessage, Proposal } from "@/lib/coachTypes";
+import { useAuth } from "@/lib/auth";
 import { browserTz } from "@/lib/schedule";
 import { Composer, type ComposerAction, type ComposerHandle } from "@/components/coach/Composer";
 import { PlanDayDialog } from "@/components/coach/PlanDayDialog";
@@ -39,6 +40,8 @@ const STAGES = ["Reading your schedule and calendar…", "Checking methods and y
 
 function CoachPage() {
   const { c, q } = Route.useSearch();
+  const { user } = useAuth();
+  const userId = user!.id;
   const navigate = useNavigate();
   const qc = useQueryClient();
   const sendFn = useServerFn(sendCoachMessage);
@@ -75,18 +78,23 @@ function CoachPage() {
   const load = useCallback(async (id: string) => {
     setLoading(true);
     setLoadError(false);
-    const { data, error } = await supabase
-      .from("conversation_messages")
-      .select("id,role,content,proposals,citations,mode,created_at")
-      .eq("conversation_id", id)
-      .order("created_at")
-      .order("id")
-      .limit(500);
-    setLoading(false);
-    if (error) {
-      setLoadError(true);
-      return null;
+    type RawMessage = { id: string; role: string; content: string; proposals: unknown; citations: unknown; mode: string | null; created_at: string };
+    const data: RawMessage[] = [];
+    let offset = 0;
+    for (;;) {
+      const page = await supabase.from("conversation_messages")
+        .select("id,role,content,proposals,citations,mode,created_at")
+        .eq("conversation_id", id).order("created_at").order("id").range(offset, offset + 199);
+      if (page.error) {
+        setLoading(false);
+        setLoadError(true);
+        return null;
+      }
+      if (!page.data?.length) break;
+      data.push(...page.data);
+      offset += page.data.length;
     }
+    setLoading(false);
     const rows = (data ?? []).map(
       (m): UiMsg => ({
         id: m.id,
@@ -100,18 +108,17 @@ function CoachPage() {
     );
     // Messages that never reached the server are kept on this device and offered for retry.
     const have = new Set(rows.map((r) => r.id));
-    for (const o of readOutbox()) {
+    for (const o of readOutbox(userId)) {
       if (o.conversationId !== id) continue;
-      if (have.has(o.id)) dropOutbox(o.id);
+      if (have.has(o.id)) dropOutbox(userId, o.id);
       else rows.push({ id: o.id, role: "user", content: o.content, proposals: [], citations: [], mode: null, created_at: o.created_at, failed: "Not delivered yet. It is kept on this device — retrying won't send it twice." });
     }
     return rows;
-  }, []);
+  }, [userId]);
 
   // On launch, land on the most recent conversation.
   useEffect(() => {
-    if (!launch.reopenLatest) return;
-    launch.reopenLatest = false;
+    if (!reopening) return;
     let cancelled = false;
     supabase
       .from("conversations")
@@ -121,13 +128,15 @@ function CoachPage() {
       .maybeSingle()
       .then(({ data }) => {
         if (cancelled) return;
-        if (data?.id) navigate({ to: "/coach", search: { c: data.id }, replace: true });
+        const shouldOpen = launch.reopenLatest;
+        launch.reopenLatest = false;
+        if (shouldOpen && data?.id) navigate({ to: "/coach", search: { c: data.id }, replace: true });
         setReopening(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [navigate]);
+  }, [navigate, reopening]);
 
   // Text handed over through the address bar becomes an unsent draft.
   useEffect(() => {
@@ -218,7 +227,7 @@ function CoachPage() {
         const res = await sendFn({
           data: { conversationId, clientMessageId, message: clean, tz },
         });
-        dropOutbox(clientMessageId);
+        dropOutbox(userId, clientMessageId);
         qc.invalidateQueries({ queryKey: ["conversations"] });
         if (turnRef.current !== turn) {
           // The user pressed Stop: the late reply is discarded, not shown later.
@@ -231,7 +240,7 @@ function CoachPage() {
           navigate({ to: "/coach", search: { c: res.conversationId }, replace: true });
         }
       } catch {
-        putOutbox({ conversationId, id: clientMessageId, content: clean, created_at: new Date().toISOString() });
+        putOutbox(userId, { conversationId, id: clientMessageId, content: clean, created_at: new Date().toISOString() });
         if (turnRef.current === turn) {
           setMessages((prev) => prev.map((m) => (m.id === clientMessageId ? { ...m, failed: "No reply came back. Your message is kept on this device — retrying won't send it twice." } : m)));
           if (c !== conversationId) {
@@ -243,7 +252,7 @@ function CoachPage() {
         if (turnRef.current === turn) setBusy(false);
       }
     },
-    [busy, c, navigate, qc, sendFn, tz],
+    [busy, c, navigate, qc, sendFn, tz, userId],
   );
 
   const stop = useCallback(() => {
@@ -299,6 +308,7 @@ function CoachPage() {
 
   if (empty) {
     return (
+      <>
       <div className="flex h-full min-h-0 flex-col md:justify-center md:pb-[12vh]">
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-4 md:flex-none md:pb-7">
           <h1 className="text-center text-[26px] font-semibold leading-tight tracking-tight md:text-[30px]">What needs to move today?</h1>
@@ -322,12 +332,14 @@ function CoachPage() {
             The language model isn't connected, so replies use built-in rules and your own data, and are labelled offline.
           </p>
         )}
-        <PlanDayDialog open={planOpen} onOpenChange={setPlanOpen} />
       </div>
+      <PlanDayDialog open={planOpen} onOpenChange={setPlanOpen} />
+      </>
     );
   }
 
   return (
+    <>
     <div className="flex h-full min-h-0 flex-col">
       <div ref={scrollRef} onScroll={onScroll} className="relative min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-[768px] space-y-6 px-4 pb-6 pt-4 md:px-5 md:pt-6">
@@ -392,8 +404,9 @@ function CoachPage() {
         )}
         {composer}
       </div>
-      <PlanDayDialog open={planOpen} onOpenChange={setPlanOpen} />
     </div>
+    <PlanDayDialog open={planOpen} onOpenChange={setPlanOpen} />
+    </>
   );
 }
 

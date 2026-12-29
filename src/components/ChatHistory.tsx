@@ -249,18 +249,21 @@ export function ChatHistory({ onNavigate, search }: { onNavigate?: () => void; s
                 e.preventDefault();
                 const conv = exporting;
                 if (!conv) return;
-                const { data, error } = await supabase
-                  .from("conversation_messages")
-                  .select("id,role,content,proposals,citations,mode,meta,created_at")
-                  .eq("conversation_id", conv.id)
-                  .order("created_at")
-                  .order("id")
-                  .limit(1000);
-                if (error) {
-                  toast.error("Could not export the chat. Nothing was downloaded.");
-                  return;
+                const messages: unknown[] = [];
+                let offset = 0;
+                for (;;) {
+                  const { data, error } = await supabase.from("conversation_messages")
+                    .select("id,role,content,proposals,citations,mode,meta,created_at")
+                    .eq("conversation_id", conv.id).order("created_at").order("id").range(offset, offset + 199);
+                  if (error) {
+                    toast.error("Could not export the chat. Nothing was downloaded.");
+                    return;
+                  }
+                  if (!data?.length) break;
+                  messages.push(...data);
+                  offset += data.length;
                 }
-                const file = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), conversation: conv, messages: data ?? [] }, null, 2)], { type: "application/json" });
+                const file = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), conversation: conv, messages }, null, 2)], { type: "application/json" });
                 const url = URL.createObjectURL(file);
                 const a = document.createElement("a");
                 a.href = url;

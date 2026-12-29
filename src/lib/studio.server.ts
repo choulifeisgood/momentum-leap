@@ -1,5 +1,6 @@
 // Server-only. Reads the active founder release so every signed-in person gets
 // the same approved methods, without exposing drafts or the studio tables.
+import { currentEnvironment } from "@/lib/environment.server";
 import { selectMethod, type SelectorModel } from "@/lib/selector";
 
 export type ReleaseLesson = {
@@ -28,7 +29,7 @@ export function lessonText(l: Pick<ReleaseLesson, "title" | "applies_when" | "pr
 export async function activeMethod(message: string): Promise<ActiveMethod | null> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await supabaseAdmin.from("studio_releases").select("version,snapshot").eq("is_active", true).maybeSingle();
+    const { data, error } = await supabaseAdmin.from("studio_releases").select("version,snapshot").eq("is_active", true).eq("environment", currentEnvironment()).maybeSingle();
     if (error || !data) return null;
     const snap = data.snapshot as unknown as ReleaseSnapshot;
     if (!snap || !Array.isArray(snap.lessons) || !snap.model) return null;

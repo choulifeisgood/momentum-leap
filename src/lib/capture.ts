@@ -38,24 +38,24 @@ export function popCapture(): string | null {
 const OUTBOX = "silicon.outbox";
 export type OutboxItem = { conversationId: string; id: string; content: string; created_at: string };
 
-export function readOutbox(): OutboxItem[] {
+export function readOutbox(userId: string): OutboxItem[] {
   try {
-    const v = JSON.parse(window.localStorage.getItem(OUTBOX) ?? "[]") as unknown;
+    const v = JSON.parse(window.localStorage.getItem(`${OUTBOX}:${userId}`) ?? "[]") as unknown;
     return Array.isArray(v) ? (v as OutboxItem[]) : [];
   } catch {
     return [];
   }
 }
-export function putOutbox(item: OutboxItem) {
+export function putOutbox(userId: string, item: OutboxItem) {
   try {
-    window.localStorage.setItem(OUTBOX, JSON.stringify([...readOutbox().filter((x) => x.id !== item.id), item].slice(-30)));
+    window.localStorage.setItem(`${OUTBOX}:${userId}`, JSON.stringify([...readOutbox(userId).filter((x) => x.id !== item.id), item].slice(-30)));
   } catch {
     /* storage unavailable: the retry still works until the page closes */
   }
 }
-export function dropOutbox(id: string) {
+export function dropOutbox(userId: string, id: string) {
   try {
-    window.localStorage.setItem(OUTBOX, JSON.stringify(readOutbox().filter((x) => x.id !== id)));
+    window.localStorage.setItem(`${OUTBOX}:${userId}`, JSON.stringify(readOutbox(userId).filter((x) => x.id !== id)));
   } catch {
     /* nothing to clean */
   }

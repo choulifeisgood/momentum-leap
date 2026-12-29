@@ -224,7 +224,7 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
     });
     if (parsed && typeof parsed["reply"] === "string" && parsed["reply"].trim()) {
       mode = "ai";
-      reply = parsed["reply"].trim().slice(0, 6000);
+      reply = parsed["reply"];
       const list = Array.isArray(parsed["proposals"]) ? (parsed["proposals"] as Array<Record<string, unknown>>) : [];
       raw = list.slice(0, 6).flatMap((p): RawProposal[] => {
         if (!p || typeof p !== "object" || typeof p["title"] !== "string") return [];

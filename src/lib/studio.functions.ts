@@ -3,7 +3,8 @@ import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database, Json } from "@/integrations/supabase/types";
-import { evaluateSelector, selectMethod, SELECTOR_SYSTEM, trainSelector, type Evaluation, type LabelledCase } from "@/lib/selector";
+import { evaluateSelector, selectMethod, SELECTOR_SYSTEM, trainSelector, unseenCases, promotionGap, type Evaluation, type LabelledCase } from "@/lib/selector";
+import { currentEnvironment } from "@/lib/environment.server";
 import { lessonText, type ReleaseLesson, type ReleaseSnapshot } from "@/lib/studio.server";
 
 type Sb = SupabaseClient<Database>;
@@ -38,6 +39,7 @@ export type StudioRelease = {
 };
 export type StudioData = {
   editor: boolean;
+  environment: "preview" | "published";
   lessons: StudioLesson[];
   cases: StudioCase[];
   releases: StudioRelease[];
@@ -48,15 +50,16 @@ export const getStudio = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<StudioData> => {
     const sb = context.supabase;
-    if (!(await isEditor(sb))) return { editor: false, lessons: [], cases: [], releases: [], events: [] };
+    if (!(await isEditor(sb))) return { editor: false, environment: currentEnvironment(), lessons: [], cases: [], releases: [], events: [] };
     const [lessons, cases, releases, events] = await Promise.all([
       sb.from("studio_lessons").select(LESSON_COLS).order("updated_at", { ascending: false }).limit(500),
       sb.from("studio_cases").select("id,scenario,expected_lesson_id,split,source").order("created_at", { ascending: false }).limit(1000),
-      sb.from("studio_releases").select("id,version,note,system_type,metrics,is_active,activated_at,created_at").order("version", { ascending: false }).limit(50),
+      sb.from("studio_releases").select("id,version,note,system_type,metrics,is_active,activated_at,created_at").eq("environment", currentEnvironment()).order("version", { ascending: false }).limit(50),
       sb.from("studio_release_events").select("id,release_id,action,created_at").order("created_at", { ascending: false }).limit(50),
     ]);
     return {
       editor: true,
+      environment: currentEnvironment(),
       lessons: (lessons.data ?? []) as StudioLesson[],
       cases: (cases.data ?? []) as StudioCase[],
       releases: (releases.data ?? []) as unknown as StudioRelease[],
@@ -172,7 +175,7 @@ async function buildCandidate(sb: Sb) {
   const usable = (casesRes.data ?? []).filter((c) => c.expected_lesson_id == null || ids.has(c.expected_lesson_id));
   const toCase = (c: { scenario: string; expected_lesson_id: string | null }): LabelledCase => ({ text: c.scenario, lessonId: c.expected_lesson_id });
   const train = usable.filter((c) => c.split === "train").map(toCase);
-  const unseen = usable.filter((c) => c.split === "eval").map(toCase);
+  const unseen = unseenCases(train, usable.filter((c) => c.split === "eval").map(toCase));
   const model = trainSelector(
     lessons.map((l) => ({ id: l.id, text: lessonText(l) })),
     train,
@@ -209,13 +212,8 @@ export const practiceStudio = createServerFn({ method: "POST" })
   });
 
 async function activate(sb: Sb, releaseId: string | null, action: "release" | "rollback" | "deactivate", userId: string, eventFor: string) {
-  const off = await sb.from("studio_releases").update({ is_active: false }).eq("is_active", true);
-  if (off.error) throw new Error("Could not change the active release.");
-  if (releaseId) {
-    const on = await sb.from("studio_releases").update({ is_active: true, activated_at: new Date().toISOString() }).eq("id", releaseId).select("id").maybeSingle();
-    if (on.error || !on.data) throw new Error("Could not activate that release.");
-  }
-  await sb.from("studio_release_events").insert({ release_id: eventFor, action, actor: userId });
+  const { error } = await sb.rpc("activate_studio_release", { release_id: eventFor, turn_on: releaseId != null, event_action: action });
+  if (error) throw new Error("Could not switch releases. The previous release is unchanged.");
 }
 
 export const releaseStudio = createServerFn({ method: "POST" })
@@ -225,13 +223,14 @@ export const releaseStudio = createServerFn({ method: "POST" })
     const sb = context.supabase;
     await assertEditor(sb);
     const c = await buildCandidate(sb);
-    if (c.lessons.length === 0) return { ok: false, message: "Approve at least one lesson before releasing." };
+    const gap = promotionGap(c.lessons.length, c.metrics.total);
+    if (gap) return { ok: false, message: gap };
     const { data: last } = await sb.from("studio_releases").select("version").order("version", { ascending: false }).limit(1).maybeSingle();
     const version = (last?.version ?? 0) + 1;
     const snapshot: ReleaseSnapshot = { lessons: c.lessons, model: c.model, trainCases: c.train.length };
     const { data: ins, error } = await sb
       .from("studio_releases")
-      .insert({ version, note: data.note, system_type: SELECTOR_SYSTEM, snapshot: snapshot as unknown as NonNullable<Json>, metrics: c.metrics as unknown as NonNullable<Json>, created_by: context.userId })
+      .insert({ environment: currentEnvironment(), version, note: data.note, system_type: SELECTOR_SYSTEM, snapshot: snapshot as unknown as NonNullable<Json>, metrics: c.metrics as unknown as NonNullable<Json>, created_by: context.userId })
       .select("id")
       .single();
     if (error || !ins) return { ok: false, message: "Could not create the release." };
@@ -244,6 +243,8 @@ export const activateRelease = createServerFn({ method: "POST" })
   .inputValidator((i: unknown) => z.object({ releaseId: Uuid, on: z.boolean() }).parse(i))
   .handler(async ({ data, context }): Promise<{ ok: true }> => {
     await assertEditor(context.supabase);
+    const { data: target } = await context.supabase.from("studio_releases").select("environment").eq("id", data.releaseId).maybeSingle();
+    if (target?.environment !== currentEnvironment()) throw new Error("That release belongs to another environment.");
     await activate(context.supabase, data.on ? data.releaseId : null, data.on ? "rollback" : "deactivate", context.userId, data.releaseId);
     return { ok: true };
   });
@@ -255,7 +256,7 @@ export const exportStudio = createServerFn({ method: "POST" })
     await assertEditor(sb);
     const c = await buildCandidate(sb);
     const { data: cases } = await sb.from("studio_cases").select("scenario,expected_lesson_id,split,source").limit(2000);
-    const { data: active } = await sb.from("studio_releases").select("version,note,system_type,metrics,activated_at").eq("is_active", true).maybeSingle();
+    const { data: active } = await sb.from("studio_releases").select("version,note,system_type,metrics,activated_at").eq("is_active", true).eq("environment", currentEnvironment()).maybeSingle();
     return {
       exported_at: new Date().toISOString(),
       format: "silicon-ai-methods/1",

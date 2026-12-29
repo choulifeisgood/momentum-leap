@@ -2,7 +2,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ChevronsUpDown, GraduationCap, LogOut, Menu, MoreHorizontal, PanelLeft, Search, Settings, SquarePen, X } from "lucide-react";
+import { ChevronsUpDown, FlaskConical, LogOut, Menu, MoreHorizontal, PanelLeft, Search, Settings, SquarePen, X } from "lucide-react";
 import { CommandPalette } from "@/components/CommandPalette";
 import { CheckInModal } from "@/components/CheckInModal";
 import { ChatHistory } from "@/components/ChatHistory";
@@ -97,7 +97,7 @@ function SidebarBody({ compact, onNavigate, onToggle, editor }: { compact: boole
       </div>
 
       <div className={cn("shrink-0 space-y-0.5", compact ? "flex flex-col items-center" : "px-2")}>
-        <Link to="/coach" onClick={onNavigate} title="New chat (⌘⇧O)" className={row(compact)}>
+        <Link to="/coach" onClick={() => { launch.reopenLatest = false; onNavigate?.(); }} title="New chat (⌘⇧O)" className={row(compact)}>
           <SquarePen className="h-4 w-4 shrink-0" />
           {!compact && "New chat"}
         </Link>
@@ -136,7 +136,7 @@ function SidebarBody({ compact, onNavigate, onToggle, editor }: { compact: boole
         })}
         {editor && (
           <Link to="/studio" onClick={onNavigate} title="Studio" className={row(compact, isActive(path, "/studio"))}>
-            <GraduationCap className="h-4 w-4 shrink-0" />
+            <FlaskConical className="h-4 w-4 shrink-0" />
             {!compact && "Studio"}
           </Link>
         )}
@@ -248,7 +248,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link to="/coach" className="rounded-lg px-2 py-1.5 text-[17px] font-semibold tracking-tight hover:bg-accent md:text-lg">
             Silicon AI
           </Link>
-          <Link to="/coach" aria-label="New chat" className="grid h-11 w-11 place-items-center rounded-lg hover:bg-accent md:invisible">
+          <Link to="/coach" onClick={() => { launch.reopenLatest = false; }} aria-label="New chat" className="grid h-11 w-11 place-items-center rounded-lg hover:bg-accent md:invisible">
             <SquarePen className="h-5 w-5" />
           </Link>
         </header>

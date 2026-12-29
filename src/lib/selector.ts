@@ -100,3 +100,16 @@ export function evaluateSelector(model: SelectorModel, cases: LabelledCase[]): E
   }
   return { total: cases.length, correct, accuracy: cases.length ? Math.round((correct / cases.length) * 1000) / 1000 : null, abstainTotal, abstainCorrect, misses: misses.slice(0, 25) };
 }
+
+/** An unseen test must not duplicate a training scenario. */
+export function unseenCases(train: LabelledCase[], evaluation: LabelledCase[]): LabelledCase[] {
+  const key = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+  const trained = new Set(train.map((c) => key(c.text)));
+  return evaluation.filter((c) => !trained.has(key(c.text)));
+}
+
+export function promotionGap(methodCount: number, unseenCount: number): string | null {
+  if (!methodCount) return "Approve at least one lesson before releasing.";
+  if (!unseenCount) return "Add an unseen test case before releasing. Test cases must differ from training cases.";
+  return null;
+}

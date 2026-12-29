@@ -224,3 +224,10 @@ export function planDay(items: ParsedItem[], env: { busy: Interval[]; now: numbe
     })
     .sort((a, b) => (a.status === "unfit" ? 1 : 0) - (b.status === "unfit" ? 1 : 0) || (a.start ?? 0) - (b.start ?? 0));
 }
+
+/** Flexible work can move; fixed commitments are left for explicit editing. */
+export function replanText(items: Array<{ title: string; minutes: number; priority: 1 | 2 | 3; fixed: boolean; deadline: string | null }>): string {
+  return items.filter((i) => !i.fixed).map((i) =>
+    `${i.title} ${i.minutes} min${i.priority === 1 ? " !!" : i.priority === 3 ? " optional" : ""}${i.deadline ? ` by ${i.deadline}` : ""}`,
+  ).join("\n");
+}

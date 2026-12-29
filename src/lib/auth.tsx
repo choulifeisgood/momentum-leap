@@ -46,6 +46,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           await supabase.auth.signOut();
           // The /_authenticated gate will redirect to /auth on next render.
           if (typeof window !== "undefined") {
+            if (session?.user.id) window.localStorage.removeItem(`silicon.outbox:${session.user.id}`);
+            window.localStorage.removeItem("silicon.outbox");
+            window.sessionStorage.removeItem("silicon.capture");
             window.location.assign("/auth");
           }
         },

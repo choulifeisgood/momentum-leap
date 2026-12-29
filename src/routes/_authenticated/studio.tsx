@@ -160,7 +160,7 @@ function StudioPage() {
     );
   }
 
-  const { lessons, cases, releases } = studio.data;
+  const { lessons, cases, releases, environment } = studio.data;
   const titleOf = (id: string | null) => (id ? (lessons.find((l) => l.id === id)?.title ?? "Removed lesson") : "No method — hold back");
   const active = releases.find((r) => r.is_active);
   const approved = lessons.filter((l) => l.status === "approved");
@@ -194,7 +194,7 @@ function StudioPage() {
         description={active ? `Release ${active.version} is live in this environment with ${active.metrics.lessons} method(s).` : "No release is live. Chat uses built-in rules and each person's own Playbook."}
       />
       <p className="mb-6 max-w-3xl text-sm text-muted-foreground">
-        What you teach here shapes the default behaviour for everyone, once released. Drafts stay private to editors. Customer conversations, mail and Playbooks are never copied in.
+        You are in {environment}. Releases affect only this environment; a preview release does not change the published app. Drafts stay private to editors. Customer conversations, mail and Playbooks are never copied in.
       </p>
 
       <Tabs defaultValue="lessons">
@@ -361,10 +361,10 @@ function StudioPage() {
             <h2 className="text-base font-semibold">Release</h2>
             <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="What changed in this release (optional)" aria-label="Release note" className="max-w-xl" maxLength={400} />
             <div className="flex flex-wrap gap-2">
-              <Button disabled={approved.length === 0} onClick={() => setConfirmRelease(true)}>Release to this environment</Button>
+              <Button disabled={approved.length === 0 || !evaluation?.metrics.total} onClick={() => setConfirmRelease(true)}>Release to this environment</Button>
               <Button variant="outline" onClick={download}>Export approved methods</Button>
             </div>
-            {approved.length === 0 && <p className="text-xs text-muted-foreground">Approve at least one lesson first.</p>}
+            {(!evaluation?.metrics.total || approved.length === 0) && <p className="text-xs text-muted-foreground">Approve a lesson and run a test on unseen cases before releasing.</p>}
           </section>
 
           <section className="space-y-2">

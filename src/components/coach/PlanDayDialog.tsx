@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { AlertTriangle, Download, Check, Copy, Lock, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { confirmDayPlan, previewDayPlan, type PlanConfirm, type PlanPreview, type PlanPreviewItem } from "@/lib/planDay.functions";
+import { replanText } from "@/lib/planDay";
 import { buildIcs, buildMailDraft } from "@/lib/ics";
 import { addDays, browserTz, localDate } from "@/lib/schedule";
 import { Button } from "@/components/ui/button";
@@ -188,9 +189,9 @@ export function PlanDayDialog({ open, onOpenChange }: { open: boolean; onOpenCha
     }
   };
 
-  const leftover = [...unfit, ...conflicts, ...(result ? placed.filter((p) => result.rejected.some((r) => r.key === p.key)) : [])];
+  const leftover = [...unfit, ...(result ? placed.filter((p) => !p.fixed && result.rejected.some((r) => r.key === p.key)) : [])];
   const replan = (nextDay: boolean) => {
-    const t = leftover.map((i) => `${i.title} ${i.minutes} min${i.priority === 1 ? " !!" : ""}`).join("\n");
+    const t = replanText(leftover);
     const d = nextDay ? addDays(date, 1) : date;
     setText(t);
     setDate(d);
@@ -354,6 +355,7 @@ export function PlanDayDialog({ open, onOpenChange }: { open: boolean; onOpenCha
             {result.rejected.length > 0 && (
               <section>
                 <h3 className="text-sm font-semibold">Not saved: your availability changed ({result.rejected.length})</h3>
+                <p className="text-xs text-muted-foreground">Fixed commitments are never moved by replan. Change their time explicitly in the original text if needed.</p>
                 <ul className="mt-1 space-y-1 text-sm">
                   {result.rejected.map((r) => (
                     <li key={r.key}>
@@ -375,7 +377,7 @@ export function PlanDayDialog({ open, onOpenChange }: { open: boolean; onOpenCha
                 </Button>
               )}
               <Button asChild className="h-11">
-                <Link to="/tasks" onClick={() => onOpenChange(false)}>
+                <Link to="/tasks" search={{ day: preview.date }} onClick={() => onOpenChange(false)}>
                   Open Schedule
                 </Link>
               </Button>

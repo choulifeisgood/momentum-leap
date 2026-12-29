@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { parsePlanText, planDay } from "@/lib/planDay";
+import { parsePlanText, planDay, replanText } from "@/lib/planDay";
 import { buildIcs } from "@/lib/ics";
-import { evaluateSelector, selectMethod, trainSelector } from "@/lib/selector";
+import { evaluateSelector, selectMethod, trainSelector, unseenCases, promotionGap } from "@/lib/selector";
 import { zonedToUtc } from "@/lib/schedule";
 
 const WORK = { start: "09:00", end: "17:00" };
@@ -93,4 +93,33 @@ describe("selector", () => {
     expect(ev).toMatchObject({ total: 3, correct: 2, abstainTotal: 1, abstainCorrect: 1 });
     expect(ev.misses).toHaveLength(1);
   });
+});
+
+describe("promotion", () => {
+  it("requires unseen testing before releasing", () => {
+    expect(promotionGap(1, 0)).toContain("unseen test");
+    expect(promotionGap(0, 1)).toContain("Approve");
+    expect(promotionGap(1, 1)).toBeNull();
+  });
+  it("excludes repeated training examples from unseen evaluation", () => {
+    expect(unseenCases([{ text: "Investor price cut", lessonId: "a" }], [
+      { text: " investor   price cut ", lessonId: "a" },
+      { text: "New negotiation", lessonId: "a" },
+     ]).map((c) => c.text)).toEqual(["New negotiation"]);
+  });
+});
+
+import { releaseEnvironment } from "@/lib/environment";
+describe("environment-scoped releases", () => {
+  it("keeps main, numbered and commit previews separate from the published site", () => {
+    for (const h of ["localhost", "id-preview--abc.lovable.app", "id-preview-6--abc.lovable.app", "id-preview-ab123--abc.lovable.app", "preview-3--name.gpt-eng.com"]) expect(releaseEnvironment(h)).toBe("preview");
+    for (const h of ["momentum-leap.lovable.app", "example.com", "preview--abc.evil.com", "project--abc.lovable.app"]) expect(releaseEnvironment(h)).toBe("published");
+  });
+});
+
+it("replan preserves deadlines and priorities and never moves fixed commitments", () => {
+  expect(replanText([
+    { title: "Board deck", minutes: 90, priority: 1, fixed: false, deadline: "14:00" },
+    { title: "Investor call", minutes: 30, priority: 2, fixed: true, deadline: null },
+  ])).toBe("Board deck 90 min !! by 14:00");
 });

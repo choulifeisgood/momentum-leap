@@ -15,6 +15,20 @@
       "when": 1798544349444,
       "tag": "0001_founder_studio_and_plan_day",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798547068198,
+      "tag": "0002_atomic_studio_activation",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798547446485,
+      "tag": "0003_environment_scoped_founder_releases",
+      "breakpoints": true
     }
   ]
 }

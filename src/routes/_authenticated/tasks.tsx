@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,16 +14,20 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { softDeleteWithUndo } from "@/lib/undo";
+import { trackingPatch } from "@/lib/taskTracking";
 import { MissedTasks } from "@/components/MissedTasks";
 
 import { format } from "date-fns";
 
 export const Route = createFileRoute("/_authenticated/tasks")({
+  validateSearch: (s: Record<string, unknown>): { day?: string } => typeof s["day"] === "string" ? { day: s["day"] } : {},
   head: () => ({ meta: [
-    { title: "Today — Silicon AI" },
+    { title: "Schedule — Silicon AI" },
     { name: "description", content: "Your day's execution plan: focused blocks tied to strategic outcomes." },
-    { property: "og:title", content: "Today — Silicon AI" },
+    { property: "og:title", content: "Schedule — Silicon AI" },
     { property: "og:description", content: "Plan today around your highest-leverage outcomes." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
   ] }),
   component: TasksPage,
 });
@@ -37,7 +41,9 @@ function TasksPage() {
   const userId = user!.id;
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
-  const today = format(new Date(), "yyyy-MM-dd");
+  const { day } = Route.useSearch();
+  const navigate = useNavigate();
+  const today = day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : format(new Date(), "yyyy-MM-dd");
 
   const tasks = useQuery({
     queryKey: ["tasks", userId, today],
@@ -92,8 +98,9 @@ function TasksPage() {
 
   const setStatus = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: string }) => {
-      const completed_at = status === "done" ? new Date().toISOString() : null;
-      const { error } = await supabase.from("tasks").update({ status, completed_at }).eq("id", id);
+      const task = tasks.data?.find((t) => t.id === id);
+      const tracking = trackingPatch(task ?? { started_at: null, actual_minutes: null }, status === "done" ? "finish" : "pause", Date.now());
+      const { error } = await supabase.from("tasks").update({ ...tracking, status, completed_at: status === "done" ? new Date().toISOString() : null }).eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -106,15 +113,7 @@ function TasksPage() {
   // Start, pause and finish: time spent is added up only while a task is running.
   const track = useMutation({
     mutationFn: async ({ task, action }: { task: any; action: "start" | "pause" | "finish" }) => {
-      const now = new Date();
-      const ran = task.started_at ? Math.max(0, Math.round((now.getTime() - new Date(task.started_at).getTime()) / 60_000)) : 0;
-      const spent = (task.actual_minutes ?? 0) + ran;
-      const patch =
-        action === "start"
-          ? { status: "in_progress", started_at: now.toISOString(), completed_at: null }
-          : action === "pause"
-            ? { status: "in_progress", started_at: null, actual_minutes: spent }
-            : { status: "done", started_at: null, actual_minutes: spent, completed_at: now.toISOString() };
+      const patch = trackingPatch(task, action, Date.now());
       const { error } = await supabase.from("tasks").update(patch).eq("id", task.id);
       if (error) throw error;
     },
@@ -139,7 +138,7 @@ function TasksPage() {
     <PageContainer>
       <PageHeader
         title="Schedule"
-        description={format(new Date(), "EEEE, MMM d")}
+        description={format(new Date(`${today}T12:00:00`), "EEEE, MMM d")}
         action={
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild><Button><Plus className="mr-1 h-4 w-4" /> New task</Button></DialogTrigger>
@@ -152,6 +151,10 @@ function TasksPage() {
         }
       />
 
+      <div className="mb-4 flex items-center gap-2">
+        <Label htmlFor="schedule-day">Day</Label>
+        <Input id="schedule-day" type="date" value={today} className="w-auto" onChange={(e) => navigate({ to: "/tasks", search: { day: e.target.value || format(new Date(), "yyyy-MM-dd") } })} />
+      </div>
       <MissedTasks />
 
       {tasks.isPending ? (
@@ -207,7 +210,7 @@ function TasksPage() {
         </div>
       ) : (
         <Card><CardContent className="p-12 text-center text-muted-foreground">
-          No tasks for today. Add one to start executing.
+          No tasks for this day. Add one to start executing.
         </CardContent></Card>
       )}
     </PageContainer>
