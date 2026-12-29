@@ -118,6 +118,8 @@ export default function RootLayout() {
                         <Stack.Screen name="plan" options={{ headerShown: true, title: "Plan day", headerBackTitle: "Back" }} />
                         <Stack.Screen name="goals" options={{ headerShown: true, title: "Goals", headerBackTitle: "Chat" }} />
                         <Stack.Screen name="settings" options={{ headerShown: true, title: "Settings", headerBackTitle: "Chat" }} />
+                        <Stack.Screen name="mail" options={{ headerShown: true, title: "Gmail", headerBackTitle: "Chat" }} />
+                        <Stack.Screen name="mail-return" />
                         <Stack.Screen name="task/[id]" options={{ headerShown: true, title: "Task", headerBackTitle: "Back" }} />
                       </Stack.Protected>
                       <Stack.Protected guard={!signedIn}>

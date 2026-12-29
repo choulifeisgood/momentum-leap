@@ -3,6 +3,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getCalendarStatus } from "@/lib/calendar.functions";
 import { getAiStatus } from "@/lib/coach.functions";
+import { getGmailStatus } from "@/lib/gmail.functions";
+import { getBridgeStatus } from "@/lib/bridge.functions";
+import { toast } from "sonner";
+import { GmailPanel, gmailStateLabel } from "@/components/GmailPanel";
 import { PageContainer, PageHeader } from "@/components/AppShell";
 
 export const Route = createFileRoute("/_authenticated/connections")({
@@ -38,6 +42,11 @@ function ConnectionsPage() {
   const calFn = useServerFn(getCalendarStatus);
   const aiFn = useServerFn(getAiStatus);
   const cal = useQuery({ queryKey: ["calendar-status"], queryFn: () => calFn() });
+  const gmailFn = useServerFn(getGmailStatus);
+  const gmail = useQuery({ queryKey: ["gmail-status"], queryFn: () => gmailFn() });
+  const bridgeFn = useServerFn(getBridgeStatus);
+  const bridge = useQuery({ queryKey: ["bridge-status"], queryFn: () => bridgeFn() });
+  const mcpUrl = typeof window === "undefined" ? "/mcp" : new URL("/mcp", window.location.origin).toString();
   const ai = useQuery({ queryKey: ["ai-status"], queryFn: () => aiFn() });
   const pending = (q: { isPending: boolean; isError: boolean }) => (q.isPending ? "Checking…" : q.isError ? "Couldn't check" : null);
 
@@ -54,16 +63,29 @@ function ConnectionsPage() {
         <Item name="Calendar file and mail draft" on state="Always available">
           <p>Plan day can hand you a calendar file and an editable mail draft without connecting anything. You send or import them yourself.</p>
         </Item>
-        <Item name="Gmail" on={false} state="Not connected">
-          <p>Importing reviewed emails is not built yet. Silicon AI cannot read or send mail.</p>
+        <Item name="Gmail" on={gmail.data?.connected === true} state={pending(gmail) ?? gmailStateLabel(gmail.data)}>
+          <GmailPanel />
         </Item>
         <Item name="Language model" on={ai.data?.available === true} state={pending(ai) ?? (ai.data?.available ? "Connected" : "Not connected")}>
           <p>
             {ai.data?.model ?? "The model"}. {ai.data?.available ? "Replies come from the model." : "Replies use built-in rules and your own data, and are labelled offline."}
           </p>
         </Item>
-        <Item name="ChatGPT, Claude and Grok bridge" on={false} state="Not active">
-          <p>The bridge that lets other assistants read from Silicon AI is not built yet. No outside assistant has access to your account.</p>
+        <Item name="ChatGPT, Claude and Grok bridge" on={bridge.data?.active === true} state={pending(bridge) ?? (bridge.data?.active ? "Available" : "Not active")}>
+          {bridge.data?.active ? (
+            <>
+              <p>Read-only. An assistant you approve can read your goals and scheduled work, never your chats, Playbook, mail or calendar, and it cannot change anything. Each assistant asks you to sign in and approve first.</p>
+              <p className="mt-2">In your assistant, add a custom connector (remote MCP server) with this address, then sign in and approve when asked:</p>
+              <p className="mt-1 flex flex-wrap items-center gap-2">
+                <code className="break-all rounded bg-muted px-2 py-1 text-xs text-foreground">{mcpUrl}</code>
+                <button type="button" className="min-h-11 font-medium text-primary md:min-h-0" onClick={() => void navigator.clipboard.writeText(mcpUrl).then(() => toast.success("Address copied"))}>
+                  Copy
+                </button>
+              </p>
+            </>
+          ) : (
+            <p>Built but switched off. The read-only bridge for goals and scheduled work needs the app owner to turn on assistant sign-in and publish. Until then no outside assistant can sign in, and nothing from your account is reachable.</p>
+          )}
         </Item>
       </ul>
     </PageContainer>

@@ -118,7 +118,7 @@ function Row({ item, checked, onCheck }: { item: PlanPreviewItem; checked?: bool
   );
 }
 
-export function PlanDayDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+export function PlanDayDialog({ open, onOpenChange, initialText }: { open: boolean; onOpenChange: (v: boolean) => void; initialText?: string }) {
   const tz = browserTz();
   const qc = useQueryClient();
   const previewFn = useServerFn(previewDayPlan);
@@ -141,7 +141,8 @@ export function PlanDayDialog({ open, onOpenChange }: { open: boolean; onOpenCha
     setResult(null);
     setError(null);
     setDate(localDate(Date.now(), tz));
-  }, [open, tz]);
+    if (initialText) setText(initialText);
+  }, [open, tz, initialText]);
 
   const runPreview = async (t = text, d = date) => {
     if (!t.trim() || working) return;

@@ -1,5 +1,5 @@
 import { randomUUID } from "expo-crypto";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -20,7 +20,8 @@ export default function Plan() {
   const c = useThemeColors();
   const today = dayKey(new Date());
   const tomorrow = dayKey(addDay(new Date(), 1));
-  const [text, setText] = useState("");
+  const handed = useLocalSearchParams<{ text?: string }>();
+  const [text, setText] = useState(typeof handed.text === "string" ? handed.text : "");
   const [date, setDate] = useState(today);
   const [working, setWorking] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);

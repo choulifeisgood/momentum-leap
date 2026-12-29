@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "sdk_version": "3.8.0",
+  "path": "/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://iyuoamhhnsknipchvgsv.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "high-efficient-working-ai",
+      "version": "0.1.0",
+      "title": "High-efficient working AI."
+    },
+    "tools": [
+      {
+        "name": "list_goals",
+        "title": "List goals",
+        "description": "Read the signed-in person's Silicon AI goals: title, status, deadline and success measure. Read-only.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_scheduled_work",
+        "title": "List scheduled work",
+        "description": "Read the signed-in person's scheduled Silicon AI work blocks for the coming days: title, status, start and end times. Read-only.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 14,
+              "description": "How many days ahead to include, starting now. Defaults to 7."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}

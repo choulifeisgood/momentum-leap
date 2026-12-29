@@ -6,6 +6,46 @@ export { ApiError } from "./lovable-api";
 
 setTokenProvider(getAccessToken);
 
+// An enum value in a response that this build was not generated with reaches screens as this literal.
+export const UNKNOWN_ENUM_VALUE = "__unknown__";
+
+interface EnumShape {
+  enum?: unknown[];
+  props?: Record<string, EnumShape>;
+  items?: EnumShape;
+  anyOf?: Record<string, EnumShape>;
+}
+
+function _knownEnums(value: unknown, shape: EnumShape): unknown {
+  if (shape.enum) return shape.enum.includes(value) ? value : UNKNOWN_ENUM_VALUE;
+  if (shape.anyOf) {
+    const branch = shape.anyOf[value === null ? "null" : Array.isArray(value) ? "array" : typeof value];
+    return branch ? _knownEnums(value, branch) : value;
+  }
+  if (Array.isArray(value)) {
+    const items = shape.items;
+    return items ? value.map((item) => _knownEnums(item, items)) : value;
+  }
+  if (value !== null && typeof value === "object" && shape.props) {
+    const record = value as Record<string, unknown>;
+    for (const [key, prop] of Object.entries(shape.props)) {
+      if (Object.prototype.hasOwnProperty.call(record, key)) record[key] = _knownEnums(record[key], prop);
+    }
+  }
+  return value;
+}
+
+export interface CompleteMailConnectInput {
+  code: string;
+}
+export interface CompleteMailConnectOutput {
+  ok: boolean;
+}
+/** Finishes the caller's Gmail connection with the one-time code from consent. */
+export function completeMailConnect(input: CompleteMailConnectInput): Promise<CompleteMailConnectOutput> {
+  return api.put<CompleteMailConnectOutput>(`/api/public/mail/connect`, input);
+}
+
 export interface ConfirmChatProposalInput {
   messageId: string;
   proposalId: string;
@@ -89,6 +129,14 @@ export function deleteChat(input: DeleteChatInput): Promise<DeleteChatOutput> {
   return api.delete<DeleteChatOutput>(`/api/public/chats/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface DisconnectMailOutput {
+  ok: boolean;
+}
+/** Removes the caller's own Gmail connection. */
+export function disconnectMail(): Promise<DisconnectMailOutput> {
+  return api.delete<DisconnectMailOutput>(`/api/public/mail`);
+}
+
 export interface DismissChatProposalInput {
   messageId: string;
   proposalId: string;
@@ -167,6 +215,15 @@ export interface GetHomeOutput {
 /** What the chat needs to know before the first message: the next commitment and whether the model is in use. */
 export function getHome(input: GetHomeInput): Promise<GetHomeOutput> {
   return api.get<GetHomeOutput>(`/api/public/home` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface GetMailStatusOutput {
+  configured: boolean;
+  connected: boolean;
+}
+/** Whether Gmail is set up for this app and whether the caller has connected their own account. */
+export function getMailStatus(): Promise<GetMailStatusOutput> {
+  return api.get<GetMailStatusOutput>(`/api/public/mail`);
 }
 
 export interface GetRemindersInput {
@@ -332,6 +389,26 @@ export function previewPlan(input: PreviewPlanInput): Promise<PreviewPlanOutput>
   return api.post<PreviewPlanOutput>(`/api/public/plan/preview`, input);
 }
 
+export interface ReadMailMessageInput {
+  id: string;
+}
+export interface ReadMailMessageOutput {
+  state: "ok" | "setup" | "none" | "reconnect" | "error" | "__unknown__";
+  message: {
+    id: string;
+    from: string;
+    subject: string;
+    date: string;
+    snippet: string;
+    excerpt: string;
+    truncated: boolean;
+  } | null;
+}
+/** The text of one message the caller chose, bounded, for review before anything is used. */
+export function readMailMessage(input: ReadMailMessageInput): Promise<ReadMailMessageOutput> {
+  return api.put<ReadMailMessageOutput>(`/api/public/mail/search`, input).then((data) => _knownEnums(data, {"props":{"state":{"enum":["ok","setup","none","reconnect","error"]}}}) as ReadMailMessageOutput);
+}
+
 export interface RescheduleMissedInput {
   tz: string;
   /**
@@ -350,6 +427,24 @@ export interface RescheduleMissedOutput {
 /** Moves the missed tasks the person approved, checking each slot again. */
 export function rescheduleMissed(input: RescheduleMissedInput): Promise<RescheduleMissedOutput> {
   return api.post<RescheduleMissedOutput>(`/api/public/missed`, input);
+}
+
+export interface SearchMailInput {
+  query: string;
+}
+export interface SearchMailOutput {
+  state: "ok" | "setup" | "none" | "reconnect" | "error" | "__unknown__";
+  results: {
+    id: string;
+    from: string;
+    subject: string;
+    date: string;
+    snippet: string;
+  }[];
+}
+/** A search the caller typed, in their own Gmail. Returns at most five messages with sender, subject and date only. */
+export function searchMail(input: SearchMailInput): Promise<SearchMailOutput> {
+  return api.post<SearchMailOutput>(`/api/public/mail/search`, input).then((data) => _knownEnums(data, {"props":{"state":{"enum":["ok","setup","none","reconnect","error"]}}}) as SearchMailOutput);
 }
 
 export interface SendChatMessageInput {
@@ -395,6 +490,14 @@ export interface SendChatMessageOutput {
 /** Stores the message exactly as written and returns the reply. Ids come from the phone, so a retry never duplicates. */
 export function sendChatMessage(input: SendChatMessageInput): Promise<SendChatMessageOutput> {
   return api.post<SendChatMessageOutput>(`/api/public/chat-messages`, input);
+}
+
+export interface StartMailConnectOutput {
+  authorizationUrl: string;
+}
+/** Starts read-only Gmail consent for the caller and returns the Google address to open. */
+export function startMailConnect(): Promise<StartMailConnectOutput> {
+  return api.post<StartMailConnectOutput>(`/api/public/mail/connect`);
 }
 
 export interface TrackTaskInput {

@@ -3,6 +3,41 @@
   "unknownEnumValue": "__unknown__",
   "operations": [
     {
+      "name": "completeMailConnect",
+      "method": "PUT",
+      "path": "/api/public/mail/connect",
+      "file": "src/routes/api/public/mail.connect.ts",
+      "summary": "Finishes the caller's Gmail connection with the one-time code from consent.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "confirmChatProposal",
       "method": "POST",
       "path": "/api/public/proposals/confirm",
@@ -347,6 +382,28 @@
           "id"
         ]
       },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "disconnectMail",
+      "method": "DELETE",
+      "path": "/api/public/mail",
+      "file": "src/routes/api/public/mail.ts",
+      "summary": "Removes the caller's own Gmail connection.",
+      "public": false,
+      "input": null,
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -713,6 +770,32 @@
           "calendarConnected",
           "missedCount",
           "next"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMailStatus",
+      "method": "GET",
+      "path": "/api/public/mail",
+      "file": "src/routes/api/public/mail.ts",
+      "summary": "Whether Gmail is set up for this app and whether the caller has connected their own account.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "connected": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "configured",
+          "connected"
         ],
         "additionalProperties": false
       }
@@ -1522,6 +1605,91 @@
       }
     },
     {
+      "name": "readMailMessage",
+      "method": "PUT",
+      "path": "/api/public/mail/search",
+      "file": "src/routes/api/public/mail.search.ts",
+      "summary": "The text of one message the caller chose, bounded, for review before anything is used.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "setup",
+              "none",
+              "reconnect",
+              "error"
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "from": {
+                    "type": "string"
+                  },
+                  "subject": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string"
+                  },
+                  "snippet": {
+                    "type": "string"
+                  },
+                  "excerpt": {
+                    "type": "string"
+                  },
+                  "truncated": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "from",
+                  "subject",
+                  "date",
+                  "snippet",
+                  "excerpt",
+                  "truncated"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "rescheduleMissed",
       "method": "POST",
       "path": "/api/public/missed",
@@ -1580,6 +1748,79 @@
         "required": [
           "moved",
           "skipped"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "searchMail",
+      "method": "POST",
+      "path": "/api/public/mail/search",
+      "file": "src/routes/api/public/mail.search.ts",
+      "summary": "A search the caller typed, in their own Gmail. Returns at most five messages with sender, subject and date only.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 400
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "setup",
+              "none",
+              "reconnect",
+              "error"
+            ]
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "subject": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "snippet": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "from",
+                "subject",
+                "date",
+                "snippet"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "state",
+          "results"
         ],
         "additionalProperties": false
       }
@@ -1780,6 +2021,28 @@
           "conversationId",
           "title",
           "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "startMailConnect",
+      "method": "POST",
+      "path": "/api/public/mail/connect",
+      "file": "src/routes/api/public/mail.connect.ts",
+      "summary": "Starts read-only Gmail consent for the caller and returns the Google address to open.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "authorizationUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "authorizationUrl"
         ],
         "additionalProperties": false
       }
@@ -2064,6 +2327,8 @@
     "src/lib/coachContext.server.ts": "sha256:33e6e2de12f9f2b0e288f0efda0814c6adce4c8ad1430a48606e8ea9bb1cf56d",
     "src/lib/environment.server.ts": "sha256:2845a9171a96724836a90a69839844f0367412f06929c90ca7dd8238e42e9505",
     "src/lib/environment.ts": "sha256:1de17e35b240d93b010ed057817671871de8ee916d06295c5dd81dafe6843cf8",
+    "src/lib/gmail.server.ts": "sha256:6e9d38166a1f5c96813097e8e5506b8e3570031a988ef56c765151b8aa7af98e",
+    "src/lib/gmail.ts": "sha256:50038a83ca9e6b80d65d05d8440ae70b58d054b87f6107cb877b7042c95f8ca0",
     "src/lib/offlineCoach.ts": "sha256:6cfbc4f2b4907113f68a10a6791184dabed1cafa8c3d22874787a49d32f6359a",
     "src/lib/phoneTasks.server.ts": "sha256:74db30f4d20280fdc25e0dccc1f7086eae0a8b5d9bd6ea310f541a22d5ed59c6",
     "src/lib/planDay.server.ts": "sha256:2f8e85277a520138ae896075f3849af3c00cb4b5d4887bf22320f52cf855c8dd",
@@ -2081,8 +2346,13 @@
     "src/routes/api/public/chats.ts": "sha256:51e769298b377ec05a61fbb9a0533e79ae4157c012c310b2bd7acf0f6b7c2be0",
     "src/routes/api/public/goals.ts": "sha256:47c0858a5a230d8652786ceea1fbed1bf96212db987aeae4618251384cd9b24a",
     "src/routes/api/public/home.ts": "sha256:45df15dd8c3cb1f413d0cd917d76402a3c2c2d396cbcaf9c66775cb28cd5dd22",
+    "src/routes/api/public/mail.connect.ts": "sha256:330c2ad5decd78e92cc0de3761e5a0064417f0182fb027a07fb8a060b76e6d47",
+    "src/routes/api/public/mail.search.ts": "sha256:00ed39fa750b8ef72d2efa55d31ba22d125e4e7e6292a2d810b0d2dbbd2a2480",
+    "src/routes/api/public/mail.ts": "sha256:a8ffe6a03f757d5ba2697593f0c69c0c901c2cea4ddd1e4622ed2e5d9579145a",
     "src/routes/api/public/missed.ts": "sha256:1b0cc2caf0d03bd3f74cce582fb77510f96909e4a9927f3d94b967518deb685a",
-    "src/routes/api/public/plan.confirm.ts": "sha256:e1f0859068eb69e16cb125188dcaca735cab9418e1070c485917480971ed3b31",
+    "src/routes/api/public/oauth/google-mail.app-return.ts": "sha256:59522941fbe984bf9a2e4bae52fb570883f47fa1eac3b071aef334b692648dd9",
+    "src/routes/api/public/oauth/google-mail.return.ts": "sha256:1cf9aa7f808760d63ff966eeb2011c85f505023ddb7da67f5f21a512683d7156",
+    "src/routes/api/public/plan.confirm.ts": "sha256:bf6b234f48e4f5a95a11aeb909361cec767c3b70accc468cca6c52e673eff0af",
     "src/routes/api/public/plan.preview.ts": "sha256:4e9ca6a2d4ef80316d4653865e590a4b58a2923ac52abdb916a50f4706b13bfa",
     "src/routes/api/public/proposals.confirm.ts": "sha256:7165e9122c881bec27a4f95755483421ea50255ff8d24db8a5ac78e1d9911e3f",
     "src/routes/api/public/proposals.dismiss.ts": "sha256:d851d3740efcf41fe797aa6a1c457b26cd1fb88f4e937c356dad36709caa77c1",

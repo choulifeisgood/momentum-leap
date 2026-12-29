@@ -447,6 +447,14 @@ export default function Chat() {
             router.push("/goals");
           }}
         />
+        <SheetRow
+          label="Use an email"
+          detail="Search your own Gmail or paste text, then review it first"
+          onPress={() => {
+            setTools(false);
+            router.push("/mail");
+          }}
+        />
       </Sheet>
     </KeyboardAvoidingView>
   );

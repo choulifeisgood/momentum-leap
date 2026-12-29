@@ -10,9 +10,11 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { BRAND } from "@/lib/brand";
 import { Logo } from "@/components/Logo";
+import { oauthReturnPath } from "@/lib/oauth-return-path";
 
 const searchSchema = z.object({
   mode: z.enum(["login", "signup"]).optional().default("login"),
+  next: z.string().optional(),
 });
 
 export const Route = createFileRoute("/auth")({
@@ -31,7 +33,10 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { mode } = Route.useSearch();
+  const { mode, next } = Route.useSearch();
+  // Only an assistant-access request may send a person somewhere other than chat after sign-in.
+  const safeNext = oauthReturnPath(next);
+  const returnTo = safeNext.startsWith("/.lovable/oauth/consent?") ? safeNext : null;
   const navigate = useNavigate();
   const { user, loading } = useAuth();
   const [isSignup, setIsSignup] = useState(mode === "signup");
@@ -43,8 +48,10 @@ function AuthPage() {
   useEffect(() => setIsSignup(mode === "signup"), [mode]);
 
   useEffect(() => {
-    if (!loading && user) navigate({ to: "/coach" });
-  }, [user, loading, navigate]);
+    if (loading || !user) return;
+    if (returnTo) window.location.assign(returnTo);
+    else navigate({ to: "/coach" });
+  }, [user, loading, navigate, returnTo]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -63,7 +70,7 @@ function AuthPage() {
           email,
           password,
           options: {
-            emailRedirectTo: window.location.origin,
+            emailRedirectTo: returnTo ? new URL(returnTo, window.location.origin).href : window.location.origin,
             data: { display_name: displayName || email.split("@")[0] },
           },
         });
@@ -83,7 +90,7 @@ function AuthPage() {
   }
 
   async function handleGoogle() {
-    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: returnTo ? new URL(returnTo, window.location.origin).href : window.location.origin });
     if (result.error) toast.error("Google sign-in failed");
   }
 
