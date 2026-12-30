@@ -225,16 +225,19 @@ function CoachPage() {
 
       try {
         const res = await sendFn({
-          data: { conversationId, clientMessageId, message: clean, tz },
+          data: { conversationId, clientMessageId, message: clean, tz, ...(opts.replaceId ? { replaceMessageId: opts.replaceId } : {}) },
         });
         dropOutbox(userId, clientMessageId);
         qc.invalidateQueries({ queryKey: ["conversations"] });
         if (turnRef.current !== turn) {
           // The user pressed Stop: the late reply is discarded, not shown later.
-          if (stoppedRef.current.delete(turn)) await supabase.from("conversation_messages").delete().eq("id", res.message.id);
+          // A reply that took the place of an earlier one is never deleted: it carries that answer and any saved cards.
+          if (stoppedRef.current.delete(turn) && !opts.reuseId) await supabase.from("conversation_messages").delete().eq("id", res.message.id);
+          else if (opts.reuseId) setMessages((prev) => prev.map((m) => (m.id === res.message.id ? res.message : m)));
           return;
         }
-        setMessages((prev) => [...prev, res.message]);
+        // One reply per message: an answer that already exists is updated where it stands.
+        setMessages((prev) => (prev.some((m) => m.id === res.message.id) ? prev.map((m) => (m.id === res.message.id ? res.message : m)) : [...prev, res.message]));
         if (c !== res.conversationId) {
           skipLoadRef.current = res.conversationId;
           navigate({ to: "/coach", search: { c: res.conversationId }, replace: true });
@@ -365,9 +368,9 @@ function CoachPage() {
                 {...(m.id === lastAssistantId && !busy
                   ? {
                       onRetry: () => {
-                        // Ask again for the same message; the earlier reply stays in the thread.
+                        // Ask again for the same message; the new answer takes this reply's place and the earlier one is kept in its revisions.
                         const prev = messages.slice(0, idx).reverse().find((x) => x.role === "user");
-                        if (prev) void send(prev.content, { reuseId: prev.id });
+                        if (prev) void send(prev.content, { reuseId: prev.id, replaceId: m.id });
                       },
                     }
                   : {})}

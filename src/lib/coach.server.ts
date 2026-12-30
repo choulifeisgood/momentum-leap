@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { MAX_REVISIONS, mergeRetryProposals, revisionsOf, withRevision } from "./replyRevision";
 import type { z } from "zod";
 import type { EditInput } from "@/lib/coachSchemas";
 import type { Database, Json } from "@/integrations/supabase/types";
@@ -167,8 +168,42 @@ export async function sendCoachMessageImpl(context: Ctx, data: { conversationId:
       .insert({ id: data.clientMessageId, conversation_id: conversationId, user_id: userId, role: "user", content: data.message });
     if (userErr && userErr.code !== "23505") throw new Error("Could not save your message.");
 
+    // A message that is already stored may already have its reply. There is one reply per message:
+    // a repeated delivery gets that reply back, and only an explicit "ask again" rewrites it.
+    let replacing: { id: string; content: string; proposals: unknown; citations: unknown; mode: string | null; meta: unknown; created_at: string } | null = null;
+    if (userErr) {
+      const { data: own } = await sb
+        .from("conversation_messages")
+        .select("id,created_at")
+        .eq("id", data.clientMessageId)
+        .eq("conversation_id", conversationId)
+        .eq("role", "user")
+        .maybeSingle();
+      if (!own) throw new Error("Could not save your message.");
+      const { data: after } = await sb
+        .from("conversation_messages")
+        .select("id,role,content,proposals,citations,mode,meta,created_at")
+        .eq("conversation_id", conversationId)
+        .gt("created_at", own.created_at)
+        .order("created_at", { ascending: true })
+        .order("id")
+        .limit(1);
+      const next = after?.[0];
+      if (next && next.role === "assistant") {
+        if (data.replaceMessageId !== next.id || revisionsOf(next.meta).length >= MAX_REVISIONS) {
+          return {
+            conversationId,
+            title,
+            message: { id: next.id, role: "assistant", content: next.content, proposals: asProposals(next.proposals), citations: (Array.isArray(next.citations) ? next.citations : []) as Citation[], mode: (next.mode as CoachMode | null) ?? null, created_at: next.created_at },
+          };
+        }
+        replacing = next;
+      }
+    }
+    const replacingId = replacing?.id;
+
     const history = (prior ?? [])
-      .filter((m) => m.id !== data.clientMessageId && m.content.trim())
+      .filter((m) => m.id !== data.clientMessageId && m.id !== replacingId && m.content.trim())
       .reverse()
       .slice(-12)
       .map((m) => ({ role: m.role === "assistant" ? ("assistant" as const) : ("user" as const), content: m.content.slice(0, 2000) }));
@@ -246,9 +281,22 @@ export async function sendCoachMessageImpl(context: Ctx, data: { conversationId:
     if (method) {
       citations.unshift({ id: `method:${method.lesson.id}`, title: method.lesson.title, excerpt: excerpt(method.lesson.principle || method.lesson.action), starter: false, founder: true, release: method.version });
     }
-    const meta = { model: mode === "ai" ? AI_MODEL : null, mode, method: method ? { id: method.lesson.id, release: method.version, score: Math.round(method.score * 100) / 100 } : null };
+    const meta = { reply_to: data.clientMessageId, model: mode === "ai" ? AI_MODEL : null, mode, method: method ? { id: method.lesson.id, release: method.version, score: Math.round(method.score * 100) / 100 } : null };
 
-    // 6. Persist the reply
+    // 6. Persist the reply. Asked again: the same row is rewritten, the earlier answer moves to its
+    // revisions untouched, and cards the user already saved or dismissed are never reopened.
+    if (replacing) {
+      const merged = mergeRetryProposals(asProposals(replacing.proposals), proposals);
+      const nextMeta = withRevision(replacing.meta, meta, { content: replacing.content, mode: replacing.mode, citations: replacing.citations, at: new Date().toISOString() });
+      const { data: updated, error: updErr } = await sb
+        .from("conversation_messages")
+        .update({ content: reply, proposals: toJson(merged), citations: toJson(citations), mode, meta: toJson(nextMeta) })
+        .eq("id", replacing.id)
+        .select("id")
+        .maybeSingle();
+      if (updErr || !updated) throw new Error("Could not save the reply.");
+      return { conversationId, title, message: { id: replacing.id, role: "assistant", content: reply, proposals: merged, citations, mode, created_at: replacing.created_at } };
+    }
     const { data: saved, error: saveErr } = await sb
       .from("conversation_messages")
       .insert({

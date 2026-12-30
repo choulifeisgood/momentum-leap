@@ -46,6 +46,8 @@ export const Route = createFileRoute("/api/public/reminders")({
               .select("id,title,scheduled_start,task_date")
               .is("deleted_at", null)
               .in("status", ["pending", "in_progress"])
+              // Work already running needs no "about to start" reminder; a paused block gets its reminder back.
+              .is("started_at", null)
               .gt("scheduled_start", new Date(now).toISOString())
               .lt("scheduled_start", new Date(now + 3 * 86_400_000).toISOString())
               .order("scheduled_start")

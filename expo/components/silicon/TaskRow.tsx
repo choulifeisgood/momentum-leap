@@ -19,7 +19,8 @@ function Act({ label, onPress, strong }: { label: string; onPress: () => void; s
 export function TaskRow({ task, onTrack, onOpen }: { task: Task; onTrack: (a: TrackAction) => void; onOpen?: () => void }) {
   const done = task.status === "done";
   const running = !!task.startedAt && !done;
-  const paused = !running && !done && task.spentMinutes > 0;
+  // Paused is the account's own state (in progress, not running), so it holds after a reload even with under a minute spent.
+  const paused = !running && !done && (task.status === "in_progress" || task.spentMinutes > 0);
   return (
     <View className="gap-stack py-item">
       <Pressable accessibilityRole={onOpen ? "button" : "text"} disabled={!onOpen} onPress={onOpen} className="flex-row gap-item">
@@ -34,7 +35,7 @@ export function TaskRow({ task, onTrack, onOpen }: { task: Task; onTrack: (a: Tr
             {[
               task.minutes ? `${task.minutes} min` : null,
               task.goalTitle,
-              done ? `Done${task.spentMinutes ? ` · ${task.spentMinutes} min spent` : ""}` : paused ? `Paused · ${task.spentMinutes} min spent` : null,
+              done ? `Done${task.spentMinutes ? ` · ${task.spentMinutes} min spent` : ""}` : paused ? (task.spentMinutes > 0 ? `Paused · ${task.spentMinutes} min spent` : "Paused · under a minute spent") : null,
               task.start ? (task.onGoogle ? "On Google Calendar" : "Not on Google Calendar") : null,
             ]
               .filter(Boolean)
@@ -43,7 +44,8 @@ export function TaskRow({ task, onTrack, onOpen }: { task: Task; onTrack: (a: Tr
           {running && task.startedAt ? (
             <View className="flex-row items-center gap-inline">
               <Text className="text-[13px] font-semibold text-primary">In focus</Text>
-              <LiveTime date={new Date(task.startedAt)} format="timer" />
+              {/* Counts this run on top of the time already spent before any pause. */}
+              <LiveTime date={new Date(Date.parse(task.startedAt) - task.spentMinutes * 60_000)} format="timer" />
             </View>
           ) : null}
         </View>

@@ -8,7 +8,7 @@ import { TaskRow, type Task, type TrackAction } from "@/components/silicon/TaskR
 import { useToast } from "@/components/ui/Toast";
 import { listTasks, previewMissed, rescheduleMissed, trackTask, type PreviewMissedOutput } from "@/lib/api.gen";
 import { success } from "@/lib/haptics";
-import { refreshReminders } from "@/lib/reminders";
+import { refreshReminders, reminders } from "@/lib/reminders";
 import { addDay, dayKey, deviceTz } from "@/lib/time";
 
 export default function Schedule() {
@@ -48,12 +48,14 @@ export default function Schedule() {
     // Shown at once; the account's answer replaces it.
     setTasks((list) =>
       (list ?? []).map((t) =>
-        t.id !== task.id ? t : action === "start" ? { ...t, status: "in_progress", startedAt: now } : action === "pause" ? { ...t, startedAt: null } : action === "finish" ? { ...t, status: "done", startedAt: null } : { ...t, status: "pending", startedAt: null },
+        t.id !== task.id ? t : action === "start" ? { ...t, status: "in_progress", startedAt: now } : action === "pause" ? { ...t, status: "in_progress", startedAt: null } : action === "finish" ? { ...t, status: "done", startedAt: null } : { ...t, status: "pending", startedAt: null },
       ),
     );
     try {
       const saved = await trackTask({ id: task.id, action });
       setTasks((list) => (list ?? []).map((t) => (t.id === saved.id ? saved : t)));
+      // Running or finished work drops its pending reminder now; a pause lets the sync plan it again.
+      if (action === "finish" || action === "start") void reminders.done(task.id);
       refreshReminders();
       if (action === "finish") {
         success();

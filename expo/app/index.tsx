@@ -61,11 +61,11 @@ export default function Chat() {
   });
 
   const deliver = useCallback(
-    async (conversationId: string, clientMessageId: string, text: string) => {
+    async (conversationId: string, clientMessageId: string, text: string, replaceMessageId?: string) => {
       setBusy(true);
       setItems((prev) => prev.map((m) => (m.id === clientMessageId ? { ...m, local: "sending" } : m)));
       try {
-        const res = await sendChatMessage({ conversationId, clientMessageId, message: text, tz: deviceTz() });
+        const res = await sendChatMessage({ conversationId, clientMessageId, message: text, tz: deviceTz(), ...(replaceMessageId ? { replaceMessageId } : {}) });
         await removePending(userId, clientMessageId);
         setItems((prev) => {
           const at = prev.findIndex((m) => m.id === clientMessageId);
@@ -182,10 +182,12 @@ export default function Chat() {
     void addPending(userId, { conversationId, clientMessageId, text, at }).then(() => deliver(conversationId, clientMessageId, text));
   };
 
-  const retry = (m: Item) => {
+  // Sending again reuses the message's id. Naming the reply asks for a new answer in its place:
+  // the account keeps one reply per message, with the earlier answer in its revisions.
+  const retry = (m: Item, replaceMessageId?: string) => {
     const conversationId = chatId ?? newId.current;
     if (!conversationId || busy) return;
-    void deliver(conversationId, m.id, m.content);
+    void deliver(conversationId, m.id, m.content, replaceMessageId);
   };
 
   const patchProposal = (messageId: string, p: Proposal) =>
@@ -390,7 +392,7 @@ export default function Chat() {
                       disabled={busy}
                       onPress={() => {
                         const prev = items[index - 1];
-                        if (prev) retry(prev);
+                        if (prev) retry(prev, item.id);
                       }}
                       className="min-h-[44px] min-w-[44px] items-center justify-center rounded-full active:bg-secondary"
                     >
