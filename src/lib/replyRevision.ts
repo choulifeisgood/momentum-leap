@@ -6,19 +6,35 @@ export const MAX_REVISIONS = 20;
 
 export type ReplyRevision = { content: string; mode: string | null; citations: unknown; at: string };
 
-const key = (p: Proposal) => `${p.type}:${p.title.trim().toLowerCase().replace(/\s+/g, " ")}`;
+const FILLER = new Set(["the", "a", "an", "my", "our", "to", "for", "of", "on", "in", "and", "with"]);
+const words = (title: string) =>
+  new Set(
+    title
+      .toLowerCase()
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter((w) => w && !FILLER.has(w)),
+  );
+
+/** The same thing reworded ("Draft investor update" / "Draft the investor update") counts as the same card. */
+export function sameCard(a: Proposal, b: Proposal): boolean {
+  if (a.type !== b.type) return false;
+  const x = words(a.title);
+  const y = words(b.title);
+  if (x.size === 0 || y.size === 0) return a.title.trim().toLowerCase() === b.title.trim().toLowerCase();
+  let shared = 0;
+  for (const w of x) if (y.has(w)) shared++;
+  return shared / (x.size + y.size - shared) >= 0.6;
+}
 
 /** Cards already saved or dismissed stay as they are; a new card for the same thing is dropped. */
 export function mergeRetryProposals(old: Proposal[], fresh: Proposal[]): Proposal[] {
   const decided = old.filter((p) => p.status !== "proposed");
-  const taken = new Set(decided.map(key));
-  const added: Proposal[] = [];
+  const kept = [...decided];
   for (const p of fresh) {
-    if (taken.has(key(p))) continue;
-    taken.add(key(p));
-    added.push(p);
+    if (kept.some((k) => sameCard(k, p))) continue;
+    kept.push(p);
   }
-  return [...decided, ...added];
+  return kept;
 }
 
 export function revisionsOf(meta: unknown): ReplyRevision[] {

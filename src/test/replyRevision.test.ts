@@ -29,3 +29,15 @@ it("each earlier answer is kept exactly, in order", () => {
   expect(m2["mode"]).toBe("offline");
   expect(revisionsOf(null)).toEqual([]);
 });
+
+it("a reworded card for work that is already saved is not offered again, even at another time", () => {
+  const saved = { ...card("old", "Draft investor update", "saved"), start: "2026-12-31T10:00:00.000Z" } as Proposal;
+  const again = { ...card("new", "Draft the investor update", "proposed"), start: "2026-12-31T10:45:00.000Z" } as Proposal;
+  expect(mergeRetryProposals([saved], [again])).toEqual([saved]);
+});
+
+it("genuinely different work is still offered next to a saved card", () => {
+  const saved = card("old", "Draft investor update", "saved");
+  const other = card("new", "Send the term sheet to counsel", "proposed");
+  expect(mergeRetryProposals([saved], [other]).map((p) => p.id)).toEqual(["old", "new"]);
+});

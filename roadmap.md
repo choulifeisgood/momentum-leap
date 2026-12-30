@@ -11,5 +11,5 @@
 - [x] Read-only assistant bridge (goals, scheduled work) with sign-in approval page; built, not active
 - [ ] Gmail goes live once the owner links a Google client for the Gmail app-user connector
 - [ ] Assistant bridge goes live once the owner turns on assistant sign-in and publishes
-- [ ] Phone: retry-reply stores an extra reply; pause does not hold (found in the native check, not yet fixed)
+- [x] Phone: retry rewrites the one reply in place (earlier answers kept in its revisions, saved cards never reopened); pause is stored and holds through reload
 - [ ] Real-device check of the phone app (notifications, dictation, keyboard, Gmail sign-in sheet)
