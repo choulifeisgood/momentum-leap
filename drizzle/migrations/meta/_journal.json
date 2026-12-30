@@ -29,6 +29,13 @@
       "when": 1798547446485,
       "tag": "0003_environment_scoped_founder_releases",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798600117993,
+      "tag": "0004_remote_ai_opt_in",
+      "breakpoints": true
     }
   ]
 }

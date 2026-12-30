@@ -4,7 +4,7 @@ import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { DateField, Toggle } from "@/components/native";
-import { getReminders, updateReminderSettings, type GetRemindersOutput } from "@/lib/api.gen";
+import { getAiAccess, getReminders, setAiOptIn, updateReminderSettings, type GetAiAccessOutput, type GetRemindersOutput } from "@/lib/api.gen";
 import { useNotificationPermission } from "@/lib/os/notifications";
 import { LEAD_MINUTES, readPrivatePreviews, refreshReminders, writePrivatePreviews } from "@/lib/reminders";
 import { signOut, useSession } from "@/lib/supabase-auth";
@@ -73,8 +73,34 @@ export default function SettingsScreen() {
 
   const on = !!settings?.enabled && permission.allowed;
 
+  // The language model stays off until the person turns it on here; the account answers with the real state.
+  const [ai, setAi] = useState<GetAiAccessOutput | null>(null);
+  const [aiNote, setAiNote] = useState<string | null>(null);
+  useEffect(() => {
+    getAiAccess({})
+      .then(setAi)
+      .catch(() => setAiNote("The language model setting couldn't be loaded."));
+  }, []);
+  const chooseAi = async (optIn: boolean) => {
+    const before = ai;
+    setAiNote(null);
+    if (ai) setAi({ ...ai, optedIn: optIn });
+    try {
+      setAi(await setAiOptIn({ optIn }));
+    } catch {
+      setAi(before);
+      setAiNote("That didn't save. Nothing changed.");
+    }
+  };
+
   return (
     <ScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: insets.bottom + 32, gap: 12, width: "100%", maxWidth: 768, alignSelf: "center" }}>
+      <Text className="text-[13px] text-muted-foreground">Language model</Text>
+      <View className="gap-stack rounded-card bg-card px-inset py-inline">
+        <Toggle label="Use Gemini 3.5 Flash-Lite for replies" detail="When on, your message and its planning context are sent to Google's Gemini service. When off, nothing is sent." value={!!ai?.optedIn} onChange={(v) => void chooseAi(v)} disabled={!ai} />
+        <Text className="pb-inline text-[15px] leading-[20px] text-foreground">{ai ? (ai.available ? "In use for your account." : (ai.reason ?? "Not in use.")) : (aiNote ?? "Checking…")}</Text>
+        {ai && aiNote ? <Text className="pb-inline text-[15px] leading-[20px] text-destructive">{aiNote}</Text> : null}
+      </View>
       <Text className="text-[13px] text-muted-foreground">Reminders</Text>
       {!supported ? <Text className="text-[15px] leading-[20px] text-muted-foreground">Reminders are delivered by the phone, so they can only be turned on from the installed app.</Text> : null}
       <View className="rounded-card bg-card px-inset py-inline">

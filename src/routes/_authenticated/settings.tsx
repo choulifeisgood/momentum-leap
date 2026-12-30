@@ -17,6 +17,7 @@ import { exportUserData, deleteAccount } from "@/lib/account.functions";
 
 
 import { NudgeSettings } from "@/components/NudgeSettings";
+import { RemoteAiSettings } from "@/components/RemoteAiSettings";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({ meta: [
@@ -109,6 +110,7 @@ function SettingsPage() {
       </CardContent></Card>
 
       <NudgeSettings />
+      <RemoteAiSettings />
 
       <Card className="mt-6"><CardContent className="space-y-3 p-6">
         <h3 className="font-semibold">Data & privacy</h3>

@@ -34,6 +34,7 @@ import { Route as AuthenticatedStudioRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedTasksRouteImport } from './routes/_authenticated/tasks'
 import { Route as AuthenticatedTrashRouteImport } from './routes/_authenticated/trash'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
+import { Route as ApiPublicAiAccessRouteImport } from './routes/api/public/ai-access'
 import { Route as ApiPublicChatMessagesRouteImport } from './routes/api/public/chat-messages'
 import { Route as ApiPublicChatsRouteImport } from './routes/api/public/chats'
 import { Route as ApiPublicGoalsRouteImport } from './routes/api/public/goals'
@@ -182,6 +183,11 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAiAccessRoute = ApiPublicAiAccessRouteImport.update({
+  id: '/api/public/ai-access',
+  path: '/api/public/ai-access',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicChatMessagesRoute = ApiPublicChatMessagesRouteImport.update({
   id: '/api/public/chat-messages',
   path: '/api/public/chat-messages',
@@ -313,6 +319,7 @@ export interface FileRoutesByFullPath {
   '/tasks': typeof AuthenticatedTasksRoute
   '/trash': typeof AuthenticatedTrashRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/ai-access': typeof ApiPublicAiAccessRoute
   '/api/public/chat-messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chats': typeof ApiPublicChatsRouteWithChildren
   '/api/public/goals': typeof ApiPublicGoalsRoute
@@ -359,6 +366,7 @@ export interface FileRoutesByTo {
   '/tasks': typeof AuthenticatedTasksRoute
   '/trash': typeof AuthenticatedTrashRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/ai-access': typeof ApiPublicAiAccessRoute
   '/api/public/chat-messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chats': typeof ApiPublicChatsRouteWithChildren
   '/api/public/goals': typeof ApiPublicGoalsRoute
@@ -407,6 +415,7 @@ export interface FileRoutesById {
   '/_authenticated/tasks': typeof AuthenticatedTasksRoute
   '/_authenticated/trash': typeof AuthenticatedTrashRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/ai-access': typeof ApiPublicAiAccessRoute
   '/api/public/chat-messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chats': typeof ApiPublicChatsRouteWithChildren
   '/api/public/goals': typeof ApiPublicGoalsRoute
@@ -455,6 +464,7 @@ export interface FileRouteTypes {
     | '/tasks'
     | '/trash'
     | '/.lovable/oauth/consent'
+    | '/api/public/ai-access'
     | '/api/public/chat-messages'
     | '/api/public/chats'
     | '/api/public/goals'
@@ -501,6 +511,7 @@ export interface FileRouteTypes {
     | '/tasks'
     | '/trash'
     | '/.lovable/oauth/consent'
+    | '/api/public/ai-access'
     | '/api/public/chat-messages'
     | '/api/public/chats'
     | '/api/public/goals'
@@ -548,6 +559,7 @@ export interface FileRouteTypes {
     | '/_authenticated/tasks'
     | '/_authenticated/trash'
     | '/.lovable/oauth/consent'
+    | '/api/public/ai-access'
     | '/api/public/chat-messages'
     | '/api/public/chats'
     | '/api/public/goals'
@@ -578,6 +590,7 @@ export interface RootRouteChildren {
   OnboardingRoute: typeof OnboardingRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  ApiPublicAiAccessRoute: typeof ApiPublicAiAccessRoute
   ApiPublicChatMessagesRoute: typeof ApiPublicChatMessagesRoute
   ApiPublicChatsRoute: typeof ApiPublicChatsRouteWithChildren
   ApiPublicGoalsRoute: typeof ApiPublicGoalsRoute
@@ -771,6 +784,13 @@ declare module '@tanstack/react-router' {
       path: '/.lovable/oauth/consent'
       fullPath: '/.lovable/oauth/consent'
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/ai-access': {
+      id: '/api/public/ai-access'
+      path: '/api/public/ai-access'
+      fullPath: '/api/public/ai-access'
+      preLoaderRoute: typeof ApiPublicAiAccessRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/chat-messages': {
@@ -1008,6 +1028,7 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  ApiPublicAiAccessRoute: ApiPublicAiAccessRoute,
   ApiPublicChatMessagesRoute: ApiPublicChatMessagesRoute,
   ApiPublicChatsRoute: ApiPublicChatsRouteWithChildren,
   ApiPublicGoalsRoute: ApiPublicGoalsRoute,

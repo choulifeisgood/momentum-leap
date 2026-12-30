@@ -1,13 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
-import { aiJSON } from "@/lib/ai.server";
+import { aiAccess, aiJSON } from "@/lib/ai.server";
 import { loadCoachContext } from "@/lib/coachContext.server";
 import { localDate, localTime, placeBlocks, safeTz } from "@/lib/schedule";
 
 // Returns null when the AI model is unavailable; every caller then uses a
 // deterministic fallback and marks the result as offline.
-const chatJSON = (system: string, user: string) => aiJSON({ system, user });
+const chatJSON = async (sb: unknown, system: string, user: string) => aiJSON({ access: await aiAccess(sb), system, user });
 
 function isoDaysAgo(n: number) {
   const d = new Date();
@@ -93,7 +93,7 @@ export const generateDayPlan = createServerFn({ method: "POST" })
       calendar,
     };
 
-    const parsed = await chatJSON(
+    const parsed = await chatJSON(supabase, 
       `You are a high-performance execution strategist. Given today's tasks, active strategic outcomes, the user's check-in (energy, stress, sleep, available capacity) and their profile, produce a realistic sequenced day plan.
 Rules: schedule around the calendar events given (never double-book); never overload beyond available capacity; put deep work in high-energy windows; explicitly cut what does not fit; be direct, no fluff.
 Return STRICT JSON: {"headline": string, "capacity_read": string, "blocks": [{"time": string, "task": string, "minutes": number, "why": string}], "cut_list": [string], "risk": string}.`,
@@ -181,7 +181,7 @@ export const generateWeeklySummary = createServerFn({ method: "POST" })
       avg_energy: energies.length ? Math.round((energies.reduce((a, b) => a + b, 0) / energies.length) * 10) / 10 : null,
     };
 
-    const parsed = await chatJSON(
+    const parsed = await chatJSON(supabase, 
       `You are an execution analyst writing a weekly review for a high performer. Use only the data given.
 Be specific and unsentimental. Name real patterns (energy vs completion, overplanning, neglected outcomes).
 Return STRICT JSON: {"headline": string, "wins": [string], "drift": [string], "patterns": [string], "next_week_focus": [string]}. Max 4 items per array.`,
@@ -234,7 +234,7 @@ export const getAdaptiveCheckin = createServerFn({ method: "POST" })
     ]);
 
     const recent = recentRes.data ?? [];
-    const parsed = await chatJSON(
+    const parsed = await chatJSON(supabase, 
       `You adapt a daily performance check-in. Based on the user's recent check-ins and recent task follow-through, choose 1-3 short follow-up questions that are actually informative TODAY (skip anything already stable/answered repeatedly).
 Also predict plausible starting slider values so the user only adjusts.
 Return STRICT JSON: {"greeting": string (one short sentence), "questions": [{"key": string snake_case, "label": string, "placeholder": string}], "suggested": {"energy": 1-10 number, "stress": 1-10 number, "available_capacity": 0-100 number}}.`,
@@ -281,7 +281,7 @@ export const getCheckinInsight = createServerFn({ method: "POST" })
       .from("checkins").select("date,energy,stress,available_capacity,sleep_hours")
       .eq("user_id", userId).gte("date", isoDaysAgo(10)).order("date", { ascending: false });
 
-    const parsed = await chatJSON(
+    const parsed = await chatJSON(supabase, 
       `You are a direct performance coach. Given today's check-in and the last days of check-ins, return STRICT JSON:
 {"insight": string (1-2 sentences naming the real pattern), "adjustment": string (one concrete change to today's plan)}. No fluff, no medical advice.`,
       JSON.stringify({ today: data, recent: recent ?? [] }),

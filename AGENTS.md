@@ -11,6 +11,7 @@
 
 ## Project rules
 - All model calls go through `src/lib/ai.server.ts`, which uses one fixed model; never add a second model or provider. Why: the owner allows only that model.
+- Every model call passes an `aiAccess` gate (`src/lib/aiGate.ts`: key set, `REMOTE_AI_OPERATOR_VERIFIED=true`, and the person's `profiles.remote_ai_opt_in`), has a time limit, and logs only status and duration. Why: nothing is sent without operator eligibility and user opt-in, and logs never hold private text.
 - Every AI feature has a deterministic fallback and labels its output as offline when the model is unavailable. Why: the app must work, and be honest, without the key.
 - The model never writes goals or tasks: chat produces proposal cards saved only by `confirmProposal`, or a reviewed day-plan batch saved by `confirmDayPlan`, keyed by `source_key` so retries can't duplicate. Why: no silent writes.
 - Scheduling rules live in `src/lib/schedule.ts` (pure, tested in `src/test`); server and UI both use them. Why: one source of truth for conflicts.

@@ -15,7 +15,7 @@ import {
   placeBlocks,
   safeTz,
 } from "@/lib/schedule";
-import { AI_MODEL, aiJSON, aiStatus,  } from "@/lib/ai.server";
+import { AI_MODEL, aiAccess, aiJSONResult, aiStatus } from "@/lib/ai.server";
 import { activeMethod } from "@/lib/studio.server";
 import { excerpt, loadCoachContext, matchPlaybook, type CoachContext } from "@/lib/coachContext.server";
 import { offlineCoach, type WeekStats } from "@/lib/offlineCoach";
@@ -68,7 +68,7 @@ export async function getCoachHomeImpl(context: Ctx, data: { tz: string }): Prom
     }
     return {
       name: ctx.displayName,
-      ai: aiStatus(),
+      ai: aiStatus(await aiAccess(context.supabase)),
       calendarConnected: ctx.calendar.connected,
       missedCount: ctx.missed.length,
       next,
@@ -231,11 +231,17 @@ export async function sendCoachMessageImpl(context: Ctx, data: { conversationId:
     let raw: RawProposal[] = [];
     let cited: PlaybookSnippet[] = [];
 
-    const parsed = await aiJSON({
+    // Nothing is sent unless the key, the operator's confirmation and this person's opt-in are all in place.
+    const access = await aiAccess(sb);
+    const asked = await aiJSONResult({
+      access,
       system: SYSTEM,
       history,
       user: `<context>\n${contextBlock(ctx, snippets)}\n</context>\n<playbook>\n${playbookBlock(snippets)}\n</playbook>\n${methodBlock}<message>\n${data.message}\n</message>`,
     });
+    const parsed = asked.data;
+    // Recorded with the reply so an offline answer always says why: gate closed, timed out or failed.
+    const aiState = parsed ? "ready" : asked.failure === "blocked" ? access.state : (asked.failure ?? "failed");
     if (parsed && typeof parsed["reply"] === "string" && parsed["reply"].trim()) {
       mode = "ai";
       reply = parsed["reply"];
@@ -281,7 +287,7 @@ export async function sendCoachMessageImpl(context: Ctx, data: { conversationId:
     if (method) {
       citations.unshift({ id: `method:${method.lesson.id}`, title: method.lesson.title, excerpt: excerpt(method.lesson.principle || method.lesson.action), starter: false, founder: true, release: method.version });
     }
-    const meta = { reply_to: data.clientMessageId, model: mode === "ai" ? AI_MODEL : null, mode, method: method ? { id: method.lesson.id, release: method.version, score: Math.round(method.score * 100) / 100 } : null };
+    const meta = { reply_to: data.clientMessageId, ai_state: mode === "ai" ? "ready" : aiState === "ready" ? "failed" : aiState, model: mode === "ai" ? AI_MODEL : null, mode, method: method ? { id: method.lesson.id, release: method.version, score: Math.round(method.score * 100) / 100 } : null };
 
     // 6. Persist the reply. Asked again: the same row is rewritten, the earlier answer moves to its
     // revisions untouched, and cards the user already saved or dismissed are never reopened.

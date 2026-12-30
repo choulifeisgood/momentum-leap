@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { AiStatus } from "@/lib/coachTypes";
 import { EditInput, Tz, Uuid } from "@/lib/coachSchemas";
-import { aiStatus, aiTranscribe } from "@/lib/ai.server";
+import { aiAccess, aiStatus, aiTranscribe } from "@/lib/ai.server";
 import {
   applyRescheduleImpl,
   confirmProposalImpl,
@@ -19,7 +19,7 @@ export type { CoachHome, SendResult, ConfirmResult, RescheduleItem, ReschedulePr
 
 export const getAiStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async (): Promise<AiStatus> => aiStatus());
+  .handler(async ({ context }): Promise<AiStatus> => aiStatus(await aiAccess(context.supabase)));
 
 export const getCoachHome = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -76,10 +76,10 @@ export const applyReschedule = createServerFn({ method: "POST" })
 export const transcribeDictation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => z.object({ audioBase64: z.string().min(100).max(12_000_000), mime: z.string().max(60) }).parse(i))
-  .handler(async ({ data }): Promise<{ ok: true; text: string } | { ok: false }> => {
+  .handler(async ({ data, context }): Promise<{ ok: true; text: string } | { ok: false }> => {
     const b64 = data.audioBase64.includes(",") ? (data.audioBase64.split(",")[1] ?? "") : data.audioBase64;
     const mime = (data.mime.split(";")[0] ?? "audio/webm").trim() || "audio/webm";
-    const text = await aiTranscribe(b64, mime);
+    const text = await aiTranscribe(b64, mime, { access: await aiAccess(context.supabase) });
     if (text == null) return { ok: false };
     return { ok: true, text: text.trim() };
   });

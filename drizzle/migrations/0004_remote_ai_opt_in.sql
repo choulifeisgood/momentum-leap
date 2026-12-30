@@ -1,0 +1,1 @@
+alter table public.profiles add column if not exists remote_ai_opt_in boolean not null default false;

@@ -458,8 +458,8 @@ function AssistantMessage({
         <p className="inline-flex items-start gap-1.5 rounded-md border border-border bg-muted px-2 py-1 text-xs text-muted-foreground">
           <CloudOff className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           {aiConfigured
-            ? "Offline reply: the language model didn't respond, so this was built with fixed rules from your own data."
-            : "Offline reply: the language model isn't connected, so this was built with fixed rules from your own data."}
+            ? "Offline reply: the language model didn't answer in time, so this was built with fixed rules from your own data."
+            : "Offline reply: the language model is not in use for your account, so this was built with fixed rules from your own data. Settings shows why."}
         </p>
       )}
       <div className="prose-chat">

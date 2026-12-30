@@ -434,6 +434,7 @@ export type Database = {
           profession: string | null
           quiet_hours_end: string
           quiet_hours_start: string
+          remote_ai_opt_in: boolean
           role: string | null
           timezone: string | null
           tone: string | null
@@ -457,6 +458,7 @@ export type Database = {
           profession?: string | null
           quiet_hours_end?: string
           quiet_hours_start?: string
+          remote_ai_opt_in?: boolean
           role?: string | null
           timezone?: string | null
           tone?: string | null
@@ -479,6 +481,7 @@ export type Database = {
           profession?: string | null
           quiet_hours_end?: string
           quiet_hours_start?: string
+          remote_ai_opt_in?: boolean
           role?: string | null
           timezone?: string | null
           tone?: string | null

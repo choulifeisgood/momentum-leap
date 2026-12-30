@@ -148,6 +148,20 @@ export function dismissChatProposal(input: DismissChatProposalInput): Promise<Di
   return api.post<DismissChatProposalOutput>(`/api/public/proposals/dismiss`, input);
 }
 
+export interface GetAiAccessInput {
+  [k: string]: never | undefined;
+}
+export interface GetAiAccessOutput {
+  state: string;
+  available: boolean;
+  reason: string | null;
+  optedIn: boolean;
+}
+/** Whether the language model is in use for this person, and which condition keeps it off. */
+export function getAiAccess(input: GetAiAccessInput = {}): Promise<GetAiAccessOutput> {
+  return api.get<GetAiAccessOutput>(`/api/public/ai-access` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetChatInput {
   id: string;
   before?: string;
@@ -203,6 +217,7 @@ export interface GetHomeOutput {
   name: string | null;
   aiAvailable: boolean;
   aiReason: string | null;
+  aiState: string;
   calendarConnected: boolean;
   missedCount: number;
   next: {
@@ -490,6 +505,20 @@ export interface SendChatMessageOutput {
 /** Stores the message exactly as written and returns the reply. Ids come from the phone, so a retry never duplicates. */
 export function sendChatMessage(input: SendChatMessageInput): Promise<SendChatMessageOutput> {
   return api.post<SendChatMessageOutput>(`/api/public/chat-messages`, input);
+}
+
+export interface SetAiOptInInput {
+  optIn: boolean;
+}
+export interface SetAiOptInOutput {
+  state: string;
+  available: boolean;
+  reason: string | null;
+  optedIn: boolean;
+}
+/** The person's own choice to let the language model process their messages. Changes nothing else. */
+export function setAiOptIn(input: SetAiOptInInput): Promise<SetAiOptInOutput> {
+  return api.patch<SetAiOptInOutput>(`/api/public/ai-access`, input);
 }
 
 export interface StartMailConnectOutput {

@@ -51,6 +51,8 @@ export type CoachMessage = {
 export type AiStatus = {
   available: boolean;
   model: string;
+  /** which condition, if any, keeps the model off for this person */
+  state: "ready" | "unconfigured" | "operator_off" | "opt_in_needed";
   /** why the AI is not in use, in plain words */
   reason: string | null;
 };

@@ -282,7 +282,7 @@ export default function Chat() {
       </View>
 
       {home && !home.aiAvailable ? (
-        <Text className="px-margin pb-inline text-center text-[13px] leading-[18px] text-muted-foreground">Offline planning: replies use built-in rules, not the model.</Text>
+        <Text className="px-margin pb-inline text-center text-[13px] leading-[18px] text-muted-foreground">{home.aiReason ?? "Offline planning: replies use built-in rules, not the model."}</Text>
       ) : null}
 
       {phase === "error" ? (
