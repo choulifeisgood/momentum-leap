@@ -104,8 +104,8 @@ function AuthPage() {
           <h2 className="text-3xl font-semibold leading-tight tracking-tight">Speak a goal. Get a day that fits your calendar. Recover when it changes.</h2>
           <ul className="mt-6 space-y-3 text-sm text-muted-foreground">
             <li>Your chats are saved privately to your account as you go.</li>
-            <li>You approve every goal, task and time block before it is saved or scheduled.</li>
-            <li>Plans avoid your commitments, and your Google Calendar if you connect it, and never land in the past.</li>
+            <li>Suggested goals, tasks and time blocks are added to your schedule only after you approve them.</li>
+            <li>Plans avoid your commitments, and your Google Calendar if you connect it, and are not placed in the past.</li>
             <li>The Gemini language model is optional, off until you turn it on, and may be unavailable.</li>
             <li>Your Playbook stays private to your account.</li>
           </ul>

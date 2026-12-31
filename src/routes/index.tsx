@@ -24,7 +24,7 @@ const STEPS = [
   {
     icon: MessageSquare,
     title: "Say what changed",
-    body: "Dictate or type the outcome, the decision or the commitment that just moved. You get one concrete method and a block you can edit. Nothing is saved until you approve it.",
+    body: "Dictate or type the outcome, the decision or the commitment that just moved. You get a concrete next move and, when there is something to schedule, a block you can edit. Chat saves automatically. Review the proposed block before adding it to your schedule.",
   },
   {
     icon: CalendarClock,
@@ -34,7 +34,7 @@ const STEPS = [
   {
     icon: RefreshCw,
     title: "Follow through, or recover",
-    body: "Start, pause and finish from your schedule. When a meeting overruns, the open work is planned again and you see every change before accepting it.",
+    body: "Start, pause and finish from your schedule. When a meeting overruns, you can replan the open work and review the changes before accepting them.",
   },
 ];
 
@@ -71,7 +71,7 @@ function Landing() {
             Make the call. Protect the time. Follow through when the day moves.
           </h1>
           <p className="mt-5 max-w-xl text-lg text-muted-foreground">
-            Silicon AI is an execution and decision partner you talk to. Tell it the outcome or the commitment that changed; it gives you one concrete method and a plan against your commitments. Your conversation is saved privately to your account as you go; goals, tasks and time blocks are saved only when you approve them, and nothing is booked or sent for you.
+            Silicon AI is an execution and decision partner you talk to. Tell it the outcome or the commitment that changed; it suggests a concrete method and a plan against your commitments. Your conversation is saved privately to your account as you go; goals, tasks and time blocks are saved only when you approve them, and nothing is booked or sent for you.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link to="/auth" search={{ mode: "signup" }} className="inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground">
@@ -117,7 +117,7 @@ function Landing() {
             <div className="max-w-2xl">
               <h2 className="text-2xl font-semibold tracking-tight">Methods, not generic tips</h2>
               <p className="mt-3 text-muted-foreground">
-                Each answer names the method it used and where it came from. Keep your own in a private Playbook: add them by hand or import your notes, and Silicon cites the exact entry it drew on.
+                When an answer draws on a method, it names the method and where it came from. Keep your own in a private Playbook: add them by hand or import your notes, and Silicon cites the entry it drew on.
               </p>
               <Link to="/auth" search={{ mode: "signup" }} className="mt-6 inline-flex h-11 items-center rounded-full bg-foreground px-6 text-sm font-medium text-background">
                 Create your account
