@@ -2863,7 +2863,7 @@
     "src/lib/api-schemas/silicon.ts": "sha256:fb81f30235cbd82a9183c43921a763178f89bdc7a2c0dfa6abc9411ffcfba3d7",
     "src/lib/appUserConnections.server.ts": "sha256:ef37f8a981f3a3184b30cad3adda8f6c069bad45602013a748fca34910a82577",
     "src/lib/calendar.server.ts": "sha256:5ab92c26822b7d099a3d32068d7028d1ec35c22f998c98e95575d0193ffdda6a",
-    "src/lib/coach.server.ts": "sha256:43a948dea832a121b6fd6896ef5856844a66315fd69014ae685b5dcbb2e4b63b",
+    "src/lib/coach.server.ts": "sha256:285effbdf25b805f770c2bc5891a94ee0c66c5cb0de400af3057efe378e95dcb",
     "src/lib/coachContext.server.ts": "sha256:33e6e2de12f9f2b0e288f0efda0814c6adce4c8ad1430a48606e8ea9bb1cf56d",
     "src/lib/environment.server.ts": "sha256:2845a9171a96724836a90a69839844f0367412f06929c90ca7dd8238e42e9505",
     "src/lib/environment.ts": "sha256:1de17e35b240d93b010ed057817671871de8ee916d06295c5dd81dafe6843cf8",
