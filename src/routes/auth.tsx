@@ -11,9 +11,10 @@ import { toast } from "sonner";
 import { BRAND } from "@/lib/brand";
 import { Logo } from "@/components/Logo";
 import { oauthReturnPath } from "@/lib/oauth-return-path";
+import { requestPasswordReset } from "@/lib/passwordRecovery";
 
 const searchSchema = z.object({
-  mode: z.enum(["login", "signup"]).optional().default("login"),
+  mode: z.enum(["login", "signup", "forgot"]).optional().default("login"),
   next: z.string().optional(),
 });
 
@@ -45,7 +46,24 @@ function AuthPage() {
   const [displayName, setDisplayName] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => setIsSignup(mode === "signup"), [mode]);
+  const [forgot, setForgot] = useState(mode === "forgot");
+  const [resetNote, setResetNote] = useState<{ ok: boolean; message: string } | null>(null);
+
+  useEffect(() => {
+    setIsSignup(mode === "signup");
+    setForgot(mode === "forgot");
+  }, [mode]);
+
+  async function handleForgot(e: React.FormEvent) {
+    e.preventDefault();
+    if (submitting) return;
+    setSubmitting(true);
+    setResetNote(null);
+    // The link in the email returns to this same site's password page.
+    const result = await requestPasswordReset(supabase.auth, email, window.location.origin);
+    setResetNote(result);
+    setSubmitting(false);
+  }
 
   useEffect(() => {
     if (loading || !user) return;
@@ -118,6 +136,30 @@ function AuthPage() {
           <Link to="/" className="mb-8 inline-flex md:hidden" aria-label="Silicon AI home">
             <Logo />
           </Link>
+          {forgot ? (
+            <>
+              <h1 className="text-2xl font-semibold tracking-tight">Reset your password</h1>
+              <p className="mt-1 text-sm text-muted-foreground">Enter the email you signed up with. We'll send a link to choose a new password. If you signed up with Google, use Continue with Google instead.</p>
+              <form onSubmit={handleForgot} className="mt-6 space-y-4" noValidate>
+                <div className="space-y-1.5">
+                  <Label htmlFor="reset-email">Email</Label>
+                  <Input id="reset-email" className="h-11" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+                </div>
+                <p role="status" aria-live="polite" className={`min-h-5 text-sm ${resetNote && !resetNote.ok ? "text-destructive" : "text-foreground"}`}>
+                  {resetNote?.message}
+                </p>
+                <Button type="submit" className="h-11 w-full" disabled={submitting}>
+                  {submitting ? "Please wait…" : resetNote?.ok ? "Send again" : "Send reset link"}
+                </Button>
+              </form>
+              <p className="mt-6 text-center text-sm text-muted-foreground">
+                <button type="button" onClick={() => { setForgot(false); setIsSignup(false); setResetNote(null); }} className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">
+                  Back to sign in
+                </button>
+              </p>
+            </>
+          ) : (
+            <>
           <h1 className="text-2xl font-semibold tracking-tight">{isSignup ? "Create your account" : "Welcome back"}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {isSignup ? "Start with one goal. It takes a minute." : "Sign in to pick up where you left off."}
@@ -148,6 +190,11 @@ function AuthPage() {
               <Label htmlFor="password">Password</Label>
               <Input id="password" className="h-11" type="password" autoComplete={isSignup ? "new-password" : "current-password"} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
+            {!isSignup && (
+              <button type="button" onClick={() => { setForgot(true); setResetNote(null); }} className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">
+                Forgot password?
+              </button>
+            )}
             <Button type="submit" className="h-11 w-full" disabled={submitting}>
               {submitting ? "Please wait…" : isSignup ? "Create account" : "Sign in"}
             </Button>
@@ -159,6 +206,8 @@ function AuthPage() {
               {isSignup ? "Sign in" : "Create one"}
             </button>
           </p>
+            </>
+          )}
           <p className="mt-4 text-center text-xs text-muted-foreground">
             Chats are saved to your account automatically. See how your data is handled in{" "}
             <Link to="/privacy" className="font-medium text-foreground underline underline-offset-2">

@@ -90,6 +90,9 @@ export default function SignIn() {
           </Pressable>
           <Text className="text-[13px] leading-[18px] text-muted-foreground">New accounts and Google sign-in are set up on the Silicon AI website. The same account then works here. Your chats are saved privately to your account.</Text>
           {linkNote ? <Text accessibilityRole="alert" className="text-[15px] leading-[20px] text-foreground">{linkNote}</Text> : null}
+          <Pressable accessibilityRole="link" accessibilityLabel="Forgot password? Reset it on the Silicon AI website" accessibilityHint="Opens the website. After choosing a new password, come back here and sign in with it." onPress={() => openSite("/auth?mode=forgot")} className="min-h-[44px] items-center justify-center active:opacity-80">
+            <Text className="text-[15px] text-muted-foreground">Forgot password? Reset it on the website</Text>
+          </Pressable>
           <Pressable accessibilityRole="link" accessibilityLabel="Create an account on the Silicon AI website" onPress={() => openSite("/auth?mode=signup")} className="min-h-[48px] items-center justify-center rounded-full bg-secondary active:opacity-80">
             <Text className="text-[17px] text-foreground">Create an account on the website</Text>
           </Pressable>
