@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { getRequest } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { AiStatus } from "@/lib/coachTypes";
 import { EditInput, Tz, Uuid } from "@/lib/coachSchemas";
@@ -40,7 +41,8 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
       })
       .parse(i),
   )
-  .handler(async ({ data, context }) => sendCoachMessageImpl(context, data));
+  // If the person presses Stop, the browser drops the request and the wait for the model ends with it.
+  .handler(async ({ data, context }) => sendCoachMessageImpl(context, data, getRequest()?.signal));
 
 export const confirmProposal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

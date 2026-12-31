@@ -71,7 +71,7 @@ function Landing() {
             Make the call. Protect the time. Follow through when the day moves.
           </h1>
           <p className="mt-5 max-w-xl text-lg text-muted-foreground">
-            Silicon AI is an execution and decision partner you talk to. Tell it the outcome or the commitment that changed; it gives you one concrete method and a plan against your real calendar, and nothing is saved, booked or sent until you approve it.
+            Silicon AI is an execution and decision partner you talk to. Tell it the outcome or the commitment that changed; it gives you one concrete method and a plan against your commitments. Your conversation is saved privately to your account as you go; goals, tasks and time blocks are saved only when you approve them, and nothing is booked or sent for you.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link to="/auth" search={{ mode: "signup" }} className="inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground">
@@ -127,10 +127,27 @@ function Landing() {
         </section>
       </main>
 
+      <section aria-labelledby="live-now" className="border-t border-border">
+        <div className="mx-auto max-w-5xl px-5 py-12">
+          <h2 id="live-now" className="text-2xl font-semibold tracking-tight">What works today</h2>
+          <ul className="mt-4 grid gap-3 text-sm leading-relaxed text-muted-foreground md:grid-cols-2">
+            <li><span className="font-medium text-foreground">Chat, planning and scheduling</span> work without connecting anything, on the website and in the phone app, with the same account.</li>
+            <li><span className="font-medium text-foreground">Google Calendar, Gmail and Google Docs</span> can each be connected with your own Google account. Gmail and Docs are read-only and are searched only when you search. The Connections page shows what is actually connected for you.</li>
+            <li><span className="font-medium text-foreground">The Gemini language model is optional.</span> It is off until you turn it on and may be unavailable. Without it, replies come from fixed rules and your own data, and say so.</li>
+            <li><span className="font-medium text-foreground">Not switched on yet:</span> the read-only link for ChatGPT, Claude and Grok.</li>
+          </ul>
+        </div>
+      </section>
+
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-xs text-muted-foreground">
           <Logo />
-          <p>Private beta. Not financial, legal or medical advice.</p>
+          <p>
+            Private beta. Not financial, legal or medical advice.{" "}
+            <Link to="/privacy" className="inline-flex min-h-11 items-center font-medium text-foreground underline-offset-2 hover:underline md:min-h-0">
+              Privacy
+            </Link>
+          </p>
         </div>
       </footer>
     </div>

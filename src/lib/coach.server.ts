@@ -141,7 +141,7 @@ async function weekStats(ctx: CoachContext, sb: Parameters<typeof loadCoachConte
 
 export type SendResult = { conversationId: string; title: string; message: CoachMessage };
 
-export async function sendCoachMessageImpl(context: Ctx, data: { conversationId: string; clientMessageId: string; message: string; tz: string; replaceMessageId?: string | undefined }): Promise<SendResult> {
+export async function sendCoachMessageImpl(context: Ctx, data: { conversationId: string; clientMessageId: string; message: string; tz: string; replaceMessageId?: string | undefined }, signal?: AbortSignal): Promise<SendResult> {
     const sb = context.supabase;
     const userId = context.userId;
     const tz = safeTz(data.tz);
@@ -235,10 +235,13 @@ export async function sendCoachMessageImpl(context: Ctx, data: { conversationId:
     const access = await aiAccess(sb);
     const asked = await aiJSONResult({
       access,
+      ...(signal ? { signal } : {}),
       system: SYSTEM,
       history,
       user: `<context>\n${contextBlock(ctx, snippets)}\n</context>\n<playbook>\n${playbookBlock(snippets)}\n</playbook>\n${methodBlock}<message>\n${data.message}\n</message>`,
     });
+    // Stopped by the person: their message is already saved, and no reply is written for a request they dropped.
+    if (signal?.aborted) throw new Error("Stopped before a reply was written.");
     const parsed = asked.data;
     // Recorded with the reply so an offline answer always says why: gate closed, timed out or failed.
     const aiState = parsed ? "ready" : asked.failure === "blocked" ? access.state : (asked.failure ?? "failed");

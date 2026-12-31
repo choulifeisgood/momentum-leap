@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LogoMark } from "@/components/silicon/Logo";
 import { Input } from "@/components/ui/Input";
 import { signIn } from "@/lib/supabase-auth";
 import { useThemeColors } from "@/lib/theme";
+
+const SITE = "https://momentum-leap.lovable.app";
 
 export default function SignIn() {
   const insets = useSafeAreaInsets();
@@ -14,6 +16,13 @@ export default function SignIn() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+
+  const [linkNote, setLinkNote] = useState<string | null>(null);
+  // The published website; account setup lives there.
+  const openSite = (path: string) => {
+    setLinkNote(null);
+    Linking.openURL(`${SITE}${path}`).catch(() => setLinkNote(`The website couldn't be opened. Go to ${SITE}${path} in your browser.`));
+  };
 
   const submit = async () => {
     if (busy) return;
@@ -79,7 +88,14 @@ export default function SignIn() {
           >
             <Text className="text-[17px] font-semibold text-primary-foreground">{busy ? "Signing in…" : "Sign in"}</Text>
           </Pressable>
-          <Text className="text-[13px] leading-[18px] text-muted-foreground">New accounts, Google sign-in and password resets are on the Silicon AI website for now.</Text>
+          <Text className="text-[13px] leading-[18px] text-muted-foreground">New accounts and Google sign-in are set up on the Silicon AI website. The same account then works here. Your chats are saved privately to your account.</Text>
+          {linkNote ? <Text accessibilityRole="alert" className="text-[15px] leading-[20px] text-foreground">{linkNote}</Text> : null}
+          <Pressable accessibilityRole="link" accessibilityLabel="Create an account on the Silicon AI website" onPress={() => openSite("/auth?mode=signup")} className="min-h-[48px] items-center justify-center rounded-full bg-secondary active:opacity-80">
+            <Text className="text-[17px] text-foreground">Create an account on the website</Text>
+          </Pressable>
+          <Pressable accessibilityRole="link" accessibilityLabel="Privacy" onPress={() => openSite("/privacy")} className="min-h-[44px] items-center justify-center active:opacity-80">
+            <Text className="text-[15px] text-primary">Privacy</Text>
+          </Pressable>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

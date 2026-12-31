@@ -75,6 +75,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: BRAND.name },
       { property: "og:description", content: BRAND.description },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: BRAND.name },
+      { name: "application-name", content: BRAND.name },
+      { name: "twitter:title", content: BRAND.name },
+      { name: "twitter:description", content: BRAND.description },
       { name: "twitter:card", content: "summary" },
     ],
     links: [

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -115,10 +115,11 @@ function SettingsPage() {
       <Card className="mt-6"><CardContent className="space-y-3 p-6">
         <h3 className="font-semibold">Data & privacy</h3>
         <p className="text-sm text-muted-foreground">
-          Your outcomes, tasks, check-ins, intentions, recovery plans, and milestones are private to your account. Other users cannot see your data.
+          Your chats are saved to your account automatically, exactly as written. Goals, tasks and time blocks are saved only when you approve them. Everything is private to your account: other users cannot see it.{" "}
+          <Link to="/privacy" className="font-medium text-primary underline-offset-2 hover:underline">How your data is handled</Link>
         </p>
         <p className="rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
-          Silicon AI supports professional performance and wellness habits. It is not medical advice, therapy, or diagnosis.
+          Silicon AI is a planning tool. It is not financial, legal or medical advice.
         </p>
       </CardContent></Card>
 
@@ -128,7 +129,7 @@ function SettingsPage() {
           <ExportButton />
           <DeleteAccountButton />
         </div>
-        <p className="text-xs text-muted-foreground">Export downloads a JSON file with everything you've saved. Deleting your account permanently removes all your data and cannot be undone.</p>
+        <p className="text-xs text-muted-foreground">Export downloads a file with everything saved in your account: every message exactly as written, earlier replies, goals, tasks, check-ins, Playbook and settings, plus which outside accounts are linked (never their access keys). Deleting your account ends access to linked accounts, removes all your data and then your sign-in. It cannot be undone; if a step fails you are told and can press delete again to finish.</p>
       </CardContent></Card>
 
       <Card className="mt-6"><CardContent className="p-6">
@@ -155,9 +156,9 @@ function ExportButton() {
         a.download = `silicon-ai-export-${new Date().toISOString().slice(0,10)}.json`;
         a.click();
         URL.revokeObjectURL(url);
-        toast.success("Export ready.");
-      } catch (e: any) {
-        toast.error(e.message ?? "Export failed.");
+        toast.success("Export downloaded to this device.");
+      } catch (e) {
+        toast.error(e instanceof Error && e.message ? e.message : "Export failed. Nothing was downloaded.");
       } finally {
         setBusy(false);
       }
@@ -180,8 +181,8 @@ function DeleteAccountButton() {
         await run({});
         toast.success("Account deleted.");
         window.location.href = "/";
-      } catch (e: any) {
-        toast.error(e.message ?? "Deletion failed.");
+      } catch (e) {
+        toast.error(e instanceof Error && e.message ? e.message : "Deletion did not finish. Press delete again.", { duration: 12000 });
         setBusy(false);
       }
     }}>

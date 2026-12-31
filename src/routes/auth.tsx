@@ -103,8 +103,10 @@ function AuthPage() {
         <div className="max-w-md">
           <h2 className="text-3xl font-semibold leading-tight tracking-tight">Speak a goal. Get a day that fits your calendar. Recover when it changes.</h2>
           <ul className="mt-6 space-y-3 text-sm text-muted-foreground">
-            <li>You approve every goal, task and time block before it is saved.</li>
-            <li>Plans avoid your calls and never land in the past.</li>
+            <li>Your chats are saved privately to your account as you go.</li>
+            <li>You approve every goal, task and time block before it is saved or scheduled.</li>
+            <li>Plans avoid your commitments, and your Google Calendar if you connect it, and never land in the past.</li>
+            <li>The Gemini language model is optional, off until you turn it on, and may be unavailable.</li>
             <li>Your Playbook stays private to your account.</li>
           </ul>
         </div>
@@ -156,6 +158,13 @@ function AuthPage() {
             <button type="button" onClick={() => setIsSignup(!isSignup)} className="font-medium text-primary hover:underline">
               {isSignup ? "Sign in" : "Create one"}
             </button>
+          </p>
+          <p className="mt-4 text-center text-xs text-muted-foreground">
+            Chats are saved to your account automatically. See how your data is handled in{" "}
+            <Link to="/privacy" className="font-medium text-foreground underline underline-offset-2">
+              Privacy
+            </Link>
+            .
           </p>
         </div>
       </main>

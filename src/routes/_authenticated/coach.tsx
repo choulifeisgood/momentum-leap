@@ -62,6 +62,7 @@ function CoachPage() {
 
   const turnRef = useRef(0);
   const stoppedRef = useRef(new Set<number>());
+  const abortRef = useRef<AbortController | null>(null);
   const skipLoadRef = useRef<string | null>(null);
   const draftConvRef = useRef<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -226,8 +227,11 @@ function CoachPage() {
         return [...prev, { id: clientMessageId, role: "user", content: clean, proposals: [], citations: [], mode: null, created_at: new Date().toISOString() }];
       });
 
+      const abort = new AbortController();
+      abortRef.current = abort;
       try {
         const res = await sendFn({
+          signal: abort.signal,
           data: { conversationId, clientMessageId, message: clean, tz, ...(opts.replaceId ? { replaceMessageId: opts.replaceId } : {}) },
         });
         dropOutbox(userId, clientMessageId);
@@ -264,6 +268,8 @@ function CoachPage() {
   const stop = useCallback(() => {
     if (!busy) return;
     stoppedRef.current.add(turnRef.current);
+    // Ends the request itself, not just the wait on screen. The message stays in the thread and on this device.
+    abortRef.current?.abort();
     turnRef.current++;
     setBusy(false);
     setMessages((prev) => {
