@@ -11,6 +11,7 @@ import { Icon } from "@/components/silicon/Icon";
 import { Markdown } from "@/components/silicon/Markdown";
 import { ReplyVersions } from "@/components/silicon/ReplyVersions";
 import { versionTime } from "@/lib/replyVersions";
+import { mergeOlder, stillCurrent, type Target } from "@/lib/chatPages";
 import { ProposalCard, type Proposal } from "@/components/silicon/ProposalCard";
 import { Sheet, SheetRow } from "@/components/silicon/Sheet";
 import { getChat, getHome, listChats, sendChatMessage, type GetChatOutput, type GetHomeOutput } from "@/lib/api.gen";
@@ -53,6 +54,11 @@ export default function Chat() {
   const [home, setHome] = useState<GetHomeOutput | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [limitNote, setLimitNote] = useState<string | null>(null);
+  // Where the page before the oldest message shown starts; null when the whole conversation is loaded.
+  const [older, setOlder] = useState<GetChatOutput["nextCursor"]>(null);
+  const [olderState, setOlderState] = useState<"idle" | "loading" | "failed">("idle");
+  const keepPlace = useRef(false);
+  const now = useRef<Target>({ userId: "", chatId: null, seq: 0 });
   const newId = useRef<string | null>(null);
   const openSeq = useRef(0);
   const list = useRef<FlatList<Item>>(null);
@@ -98,6 +104,8 @@ export default function Chat() {
       setPhase("loading");
       setChatId(id);
       setItems([]);
+      setOlder(null);
+      setOlderState("idle");
       try {
         const [res, outbox] = await Promise.all([getChat({ id }).catch((e: unknown) => (isNotFound(e) ? null : Promise.reject(e))), readOutbox(userId)]);
         if (openSeq.current !== mine) return;
@@ -112,6 +120,7 @@ export default function Chat() {
           return;
         }
         setTitle(res?.chat.title ?? "");
+        setOlder(res?.nextCursor ?? null);
         setItems([...stored, ...waiting.map((p): Item => ({ id: p.clientMessageId, role: "user", content: p.text, proposals: [], citations: [], mode: null, revisions: 0, retryLimitReached: false, createdAt: p.at, local: "failed" }))]);
         setPhase("ready");
         void AsyncStorage.setItem(lastKey(userId), id);
@@ -128,9 +137,31 @@ export default function Chat() {
     setChatId(null);
     setTitle("");
     setItems([]);
+    setOlder(null);
+    setOlderState("idle");
     setPhase("ready");
     void AsyncStorage.removeItem(lastKey(userId));
   }, [userId]);
+
+  now.current = { userId, chatId, seq: openSeq.current };
+
+  // The page before the oldest message shown. A reply that arrives after the account or the conversation
+  // changed is dropped; rows already on screen, unsent messages and open earlier versions stay as they are.
+  const loadOlder = useCallback(async () => {
+    if (!chatId || !older || olderState === "loading") return;
+    const started: Target = { ...now.current };
+    setOlderState("loading");
+    try {
+      const res = await getChat({ id: chatId, before: older.before, beforeId: older.beforeId });
+      if (!stillCurrent(started, now.current)) return;
+      keepPlace.current = true;
+      setItems((prev) => mergeOlder(prev, res.messages));
+      setOlder(res.nextCursor);
+      setOlderState("idle");
+    } catch {
+      if (stillCurrent(started, now.current)) setOlderState("failed");
+    }
+  }, [chatId, older, olderState]);
 
   // Launch: reopen the latest conversation; a message written while offline is still here.
   useEffect(() => {
@@ -333,7 +364,32 @@ export default function Chat() {
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
           contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16, gap: 20, width: "100%", maxWidth: 768, alignSelf: "center" }}
-          onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
+          // Earlier messages are added above without moving what is being read.
+          maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
+          onContentSizeChange={() => {
+            if (keepPlace.current) {
+              keepPlace.current = false;
+              return;
+            }
+            list.current?.scrollToEnd({ animated: false });
+          }}
+          ListHeaderComponent={
+            older ? (
+              <View className="items-center gap-inline pb-stack">
+                {olderState === "failed" ? <Text accessibilityRole="alert" className="text-[13px] leading-[18px] text-muted-foreground">Earlier messages couldn't be loaded.</Text> : null}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={olderState === "failed" ? "Retry loading earlier messages" : "Load earlier messages"}
+                  accessibilityState={{ busy: olderState === "loading" }}
+                  disabled={olderState === "loading"}
+                  onPress={() => void loadOlder()}
+                  className="min-h-[44px] items-center justify-center rounded-full bg-secondary px-margin active:opacity-80"
+                >
+                  <Text className="text-[15px] text-foreground">{olderState === "loading" ? "Loading…" : olderState === "failed" ? "Retry" : "Load earlier messages"}</Text>
+                </Pressable>
+              </View>
+            ) : undefined
+          }
           ListFooterComponent={
             busy ? (
               <View accessibilityLabel="Silicon AI is replying" className="flex-row gap-inline pt-stack">

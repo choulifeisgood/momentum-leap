@@ -185,6 +185,7 @@ export function getAiAccess(input: GetAiAccessInput = {}): Promise<GetAiAccessOu
 export interface GetChatInput {
   id: string;
   before?: string;
+  beforeId?: string;
 }
 export interface GetChatOutput {
   chat: {
@@ -225,8 +226,12 @@ export interface GetChatOutput {
     retryLimitReached: boolean;
   }[];
   hasMore: boolean;
+  nextCursor: {
+    before: string;
+    beforeId: string;
+  } | null;
 }
-/** One conversation with its newest messages, oldest first; `before` pages further back. */
+/** One conversation with its newest messages, oldest first. Pass the returned nextCursor (`before` and `beforeId`) to read the page before it; messages written at the same instant are never skipped. */
 export function getChat(input: GetChatInput): Promise<GetChatOutput> {
   const { id, ...rest } = input;
   return api.get<GetChatOutput>(`/api/public/chats/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
@@ -345,6 +350,7 @@ export function getTask(input: GetTaskInput): Promise<GetTaskOutput> {
 
 export interface ListChatsInput {
   q?: string;
+  offset?: string;
 }
 export interface ListChatsOutput {
   chats: {
@@ -353,8 +359,9 @@ export interface ListChatsOutput {
     pinned: boolean;
     lastMessageAt: string;
   }[];
+  hasMore: boolean;
 }
-/** The caller's conversations, newest first; q searches titles and the exact message text. */
+/** The caller's conversations, pinned then newest first, a page at a time: pass offset to read further back. q searches titles and the exact message text. */
 export function listChats(input: ListChatsInput = {}): Promise<ListChatsOutput> {
   return api.get<ListChatsOutput>(`/api/public/chats` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }

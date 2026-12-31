@@ -1,3 +1,4 @@
+import { mergeChats, mergeOlder } from "@/lib/chatPages";
 import { exportReply } from "@/lib/replyVersions";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
@@ -37,6 +38,8 @@ export function HistoryDrawer({ open, onClose, activeId, email, version, onPick,
   const x = useSharedValue(-panel);
   const [chats, setChats] = useState<ChatRow[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const [moreState, setMoreState] = useState<"idle" | "loading" | "failed">("idle");
   const [q, setQ] = useState("");
   const [menu, setMenu] = useState<ChatRow | null>(null);
   const [step, setStep] = useState<"menu" | "rename" | "delete">("menu");
@@ -49,12 +52,32 @@ export function HistoryDrawer({ open, onClose, activeId, email, version, onPick,
   }, [open, panel, x]);
   const slide = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
 
+  // The next page of conversations. A reply is dropped if the search or the list changed meanwhile.
+  const loadMore = async () => {
+    if (!chats || moreState === "loading") return;
+    const mine = seq.current;
+    setMoreState("loading");
+    try {
+      const res = await listChats({ offset: String(chats.length) });
+      if (seq.current !== mine) return;
+      setChats((list) => mergeChats(list ?? [], res.chats));
+      setHasMore(res.hasMore);
+      setMoreState("idle");
+    } catch {
+      if (seq.current === mine) setMoreState("failed");
+    }
+  };
+
   const load = async (term: string) => {
     const mine = ++seq.current;
     setFailed(false);
     try {
       const res = await listChats(term.trim() ? { q: term.trim() } : {});
-      if (seq.current === mine) setChats(res.chats);
+      if (seq.current === mine) {
+        setChats(res.chats);
+        setHasMore(res.hasMore);
+        setMoreState("idle");
+      }
     } catch {
       if (seq.current === mine) setFailed(true);
     }
@@ -83,10 +106,10 @@ export function HistoryDrawer({ open, onClose, activeId, email, version, onPick,
       // Every page of the conversation, oldest first; a failed page stops the export before anything is shared.
       let all = (await getChat({ id: chat.id }));
       let messages = all.messages;
-      while (all.hasMore && messages[0]) {
-        all = await getChat({ id: chat.id, before: messages[0].createdAt });
+      while (all.nextCursor) {
+        all = await getChat({ id: chat.id, before: all.nextCursor.before, beforeId: all.nextCursor.beforeId });
         if (all.messages.length === 0) break;
-        messages = [...all.messages, ...messages];
+        messages = mergeOlder(messages, all.messages);
       }
       // Earlier answers kept by Retry are part of the record: include them exactly as written.
       const parts: string[] = [];
@@ -161,6 +184,19 @@ export function HistoryDrawer({ open, onClose, activeId, email, version, onPick,
                 ))}
                 <Text className="px-stack pt-margin text-[13px] text-muted-foreground">{q.trim() ? "Results" : "Chats"}</Text>
               </View>
+            }
+            ListFooterComponent={
+              hasMore && !q.trim() ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={moreState === "failed" ? "Retry loading older chats" : "Show older chats"}
+                  disabled={moreState === "loading"}
+                  onPress={() => void loadMore()}
+                  className="min-h-[48px] justify-center rounded-control px-stack active:bg-secondary"
+                >
+                  <Text className="text-[15px] text-primary">{moreState === "loading" ? "Loading…" : moreState === "failed" ? "Older chats couldn't be loaded. Retry" : "Show older chats"}</Text>
+                </Pressable>
+              ) : undefined
             }
             ListEmptyComponent={
               <Text className="px-stack py-item text-[15px] leading-[20px] text-muted-foreground">

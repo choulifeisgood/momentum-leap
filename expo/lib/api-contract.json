@@ -573,7 +573,7 @@
       "method": "GET",
       "path": "/api/public/chats/$id",
       "file": "src/routes/api/public/chats.$id.ts",
-      "summary": "One conversation with its newest messages, oldest first; `before` pages further back.",
+      "summary": "One conversation with its newest messages, oldest first. Pass the returned nextCursor (`before` and `beforeId`) to read the page before it; messages written at the same instant are never skipped.",
       "public": false,
       "input": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -587,6 +587,11 @@
           "before": {
             "type": "string",
             "maxLength": 40
+          },
+          "beforeId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
           }
         },
         "required": [
@@ -771,12 +776,36 @@
           },
           "hasMore": {
             "type": "boolean"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "before": {
+                    "type": "string"
+                  },
+                  "beforeId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "before",
+                  "beforeId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "chat",
           "messages",
-          "hasMore"
+          "hasMore",
+          "nextCursor"
         ],
         "additionalProperties": false
       }
@@ -1312,7 +1341,7 @@
       "method": "GET",
       "path": "/api/public/chats",
       "file": "src/routes/api/public/chats.ts",
-      "summary": "The caller's conversations, newest first; q searches titles and the exact message text.",
+      "summary": "The caller's conversations, pinned then newest first, a page at a time: pass offset to read further back. q searches titles and the exact message text.",
       "public": false,
       "input": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -1321,6 +1350,10 @@
           "q": {
             "type": "string",
             "maxLength": 120
+          },
+          "offset": {
+            "type": "string",
+            "pattern": "^\\d{1,6}$"
           }
         }
       },
@@ -1354,10 +1387,14 @@
               ],
               "additionalProperties": false
             }
+          },
+          "hasMore": {
+            "type": "boolean"
           }
         },
         "required": [
-          "chats"
+          "chats",
+          "hasMore"
         ],
         "additionalProperties": false
       }
@@ -2863,6 +2900,7 @@
     "src/lib/api-schemas/silicon.ts": "sha256:fb81f30235cbd82a9183c43921a763178f89bdc7a2c0dfa6abc9411ffcfba3d7",
     "src/lib/appUserConnections.server.ts": "sha256:ef37f8a981f3a3184b30cad3adda8f6c069bad45602013a748fca34910a82577",
     "src/lib/calendar.server.ts": "sha256:5ab92c26822b7d099a3d32068d7028d1ec35c22f998c98e95575d0193ffdda6a",
+    "src/lib/chatCursor.ts": "sha256:d944532e13d1138c22f0f3d9b2f96df98c0c0f1670244b894ea93ac86a3016a7",
     "src/lib/coach.server.ts": "sha256:285effbdf25b805f770c2bc5891a94ee0c66c5cb0de400af3057efe378e95dcb",
     "src/lib/coachContext.server.ts": "sha256:33e6e2de12f9f2b0e288f0efda0814c6adce4c8ad1430a48606e8ea9bb1cf56d",
     "src/lib/environment.server.ts": "sha256:2845a9171a96724836a90a69839844f0367412f06929c90ca7dd8238e42e9505",
@@ -2887,8 +2925,8 @@
     "src/routes/api/public/ai-access.ts": "sha256:a86197a1dce1209a4a764ab689f9ac20b5a954651a34b575450e7ae9d8eaa6b5",
     "src/routes/api/public/chat-messages.ts": "sha256:eb836f61e4e108d1dc8ab39c102a95f08edccda3132af183da9c6e2b9f6e25d3",
     "src/routes/api/public/chat-versions.ts": "sha256:d19d05421586e2d2518f142cf5e62b0976208f8c523221328b9f302930afd781",
-    "src/routes/api/public/chats.$id.ts": "sha256:65a85aa1ae4e988617595bb5132d05094a76aea78c3aaa864d38d2846ccf4fba",
-    "src/routes/api/public/chats.ts": "sha256:51e769298b377ec05a61fbb9a0533e79ae4157c012c310b2bd7acf0f6b7c2be0",
+    "src/routes/api/public/chats.$id.ts": "sha256:2afda0105287629a734bf013a4e238bd1937421dfb244d79d9036f1c097223fa",
+    "src/routes/api/public/chats.ts": "sha256:a27b0a36e56c6611385d2c40fd29c4a43849d1fac9a7719aaac8d545cb20c8f0",
     "src/routes/api/public/docs.search.ts": "sha256:e8bc2a4db86de1bd88857b791f89bfa2ad26258ae61e8c31f8b0ccf17f217fe9",
     "src/routes/api/public/docs.ts": "sha256:f87b8d17a5c39d892955541e9f17397141b2ea9cbb06d1db43a0430860906dfe",
     "src/routes/api/public/goals.ts": "sha256:47c0858a5a230d8652786ceea1fbed1bf96212db987aeae4618251384cd9b24a",

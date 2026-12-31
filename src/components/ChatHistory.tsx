@@ -59,8 +59,11 @@ export function ChatHistory({ onNavigate, search }: { onNavigate?: () => void; s
   const [deleting, setDeleting] = useState<Conv | null>(null);
   const term = search.trim().replace(/[%_,()\\]/g, " ").trim();
 
+  // Conversations are read a screenful at a time; one extra row tells whether older ones exist.
+  const [shown, setShown] = useState(150);
   const list = useQuery({
-    queryKey: ["conversations", userId, term],
+    queryKey: ["conversations", userId, term, shown],
+    placeholderData: (prev) => prev,
     enabled: !!userId,
     queryFn: async (): Promise<Conv[]> => {
       if (!term) {
@@ -70,7 +73,7 @@ export function ChatHistory({ onNavigate, search }: { onNavigate?: () => void; s
           .order("pinned", { ascending: false })
           .order("last_message_at", { ascending: false })
           .order("id")
-          .limit(150);
+          .limit(shown + 1);
         if (error) throw error;
         return data ?? [];
       }
@@ -127,15 +130,16 @@ export function ChatHistory({ onNavigate, search }: { onNavigate?: () => void; s
     onError: () => toast.error("Could not delete the chat."),
   });
 
+  const hasOlder = !term && (list.data?.length ?? 0) > shown;
   const groups = useMemo(() => {
     const now = new Date();
     const map = new Map<string, Conv[]>();
-    for (const c of list.data ?? []) {
+    for (const c of term ? (list.data ?? []) : (list.data ?? []).slice(0, shown)) {
       const g = term ? "Results" : groupOf(c, now);
       map.set(g, [...(map.get(g) ?? []), c]);
     }
     return (term ? ["Results"] : ORDER).flatMap((g) => (map.has(g) ? [{ label: g, items: map.get(g) ?? [] }] : []));
-  }, [list.data, term]);
+  }, [list.data, term, shown]);
 
   return (
     <div className="mt-3 flex min-h-0 flex-1 flex-col">
@@ -152,7 +156,8 @@ export function ChatHistory({ onNavigate, search }: { onNavigate?: () => void; s
         ) : groups.length === 0 ? (
           <p className="px-2 py-3 text-xs text-muted-foreground">{term ? "No chats match that search." : "Your chats will appear here."}</p>
         ) : (
-          groups.map((g) => (
+<>
+          {groups.map((g) => (
             <div key={g.label} className="mb-3">
               <div className="px-2.5 pb-1 pt-2 text-xs font-medium text-muted-foreground">{g.label === "Today" || g.label === "Results" || g.label === "Pinned" ? g.label : g.label}</div>
               <ul>
@@ -205,7 +210,13 @@ export function ChatHistory({ onNavigate, search }: { onNavigate?: () => void; s
                 ))}
               </ul>
             </div>
-          ))
+          ))}
+          {hasOlder && (
+            <button type="button" disabled={list.isFetching} onClick={() => setShown((n) => n + 150)} className="min-h-11 w-full rounded-lg px-2 text-left text-xs font-medium text-primary hover:bg-accent md:min-h-9">
+              {list.isFetching ? "Loading…" : "Show older chats"}
+            </button>
+          )}
+          </>
         )}
       </div>
 
