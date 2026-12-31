@@ -488,6 +488,14 @@ export default function Chat() {
             router.push("/mail");
           }}
         />
+        <SheetRow
+          label="Use a Google Doc"
+          detail="Find one of your own documents by name, then review it first"
+          onPress={() => {
+            setTools(false);
+            router.push("/docs");
+          }}
+        />
       </Sheet>
     </KeyboardAvoidingView>
   );

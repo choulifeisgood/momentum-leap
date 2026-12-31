@@ -38,6 +38,7 @@ import { Route as ApiPublicAiAccessRouteImport } from './routes/api/public/ai-ac
 import { Route as ApiPublicChatMessagesRouteImport } from './routes/api/public/chat-messages'
 import { Route as ApiPublicChatVersionsRouteImport } from './routes/api/public/chat-versions'
 import { Route as ApiPublicChatsRouteImport } from './routes/api/public/chats'
+import { Route as ApiPublicDocsRouteImport } from './routes/api/public/docs'
 import { Route as ApiPublicGoalsRouteImport } from './routes/api/public/goals'
 import { Route as ApiPublicHomeRouteImport } from './routes/api/public/home'
 import { Route as ApiPublicMailRouteImport } from './routes/api/public/mail'
@@ -47,6 +48,7 @@ import { Route as ApiPublicTasksRouteImport } from './routes/api/public/tasks'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as OauthGoogleCalendarReturnRouteImport } from './routes/oauth/google-calendar.return'
 import { Route as ApiPublicChatsIdRouteImport } from './routes/api/public/chats.$id'
+import { Route as ApiPublicDocsSearchRouteImport } from './routes/api/public/docs.search'
 import { Route as ApiPublicMailConnectRouteImport } from './routes/api/public/mail.connect'
 import { Route as ApiPublicMailSearchRouteImport } from './routes/api/public/mail.search'
 import { Route as ApiPublicPlanConfirmRouteImport } from './routes/api/public/plan.confirm'
@@ -54,6 +56,8 @@ import { Route as ApiPublicPlanPreviewRouteImport } from './routes/api/public/pl
 import { Route as ApiPublicProposalsConfirmRouteImport } from './routes/api/public/proposals.confirm'
 import { Route as ApiPublicProposalsDismissRouteImport } from './routes/api/public/proposals.dismiss'
 import { Route as ApiPublicTasksIdRouteImport } from './routes/api/public/tasks.$id'
+import { Route as ApiPublicOauthGoogleDocsAppReturnRouteImport } from './routes/api/public/oauth/google-docs.app-return'
+import { Route as ApiPublicOauthGoogleDocsReturnRouteImport } from './routes/api/public/oauth/google-docs.return'
 import { Route as ApiPublicOauthGoogleMailAppReturnRouteImport } from './routes/api/public/oauth/google-mail.app-return'
 import { Route as ApiPublicOauthGoogleMailReturnRouteImport } from './routes/api/public/oauth/google-mail.return'
 
@@ -204,6 +208,11 @@ const ApiPublicChatsRoute = ApiPublicChatsRouteImport.update({
   path: '/api/public/chats',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicDocsRoute = ApiPublicDocsRouteImport.update({
+  id: '/api/public/docs',
+  path: '/api/public/docs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicGoalsRoute = ApiPublicGoalsRouteImport.update({
   id: '/api/public/goals',
   path: '/api/public/goals',
@@ -250,6 +259,11 @@ const ApiPublicChatsIdRoute = ApiPublicChatsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ApiPublicChatsRoute,
 } as any)
+const ApiPublicDocsSearchRoute = ApiPublicDocsSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => ApiPublicDocsRoute,
+} as any)
 const ApiPublicMailConnectRoute = ApiPublicMailConnectRouteImport.update({
   id: '/connect',
   path: '/connect',
@@ -287,6 +301,18 @@ const ApiPublicTasksIdRoute = ApiPublicTasksIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ApiPublicTasksRoute,
 } as any)
+const ApiPublicOauthGoogleDocsAppReturnRoute =
+  ApiPublicOauthGoogleDocsAppReturnRouteImport.update({
+    id: '/api/public/oauth/google-docs/app-return',
+    path: '/api/public/oauth/google-docs/app-return',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicOauthGoogleDocsReturnRoute =
+  ApiPublicOauthGoogleDocsReturnRouteImport.update({
+    id: '/api/public/oauth/google-docs/return',
+    path: '/api/public/oauth/google-docs/return',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicOauthGoogleMailAppReturnRoute =
   ApiPublicOauthGoogleMailAppReturnRouteImport.update({
     id: '/api/public/oauth/google-mail/app-return',
@@ -329,6 +355,7 @@ export interface FileRoutesByFullPath {
   '/api/public/chat-messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chat-versions': typeof ApiPublicChatVersionsRoute
   '/api/public/chats': typeof ApiPublicChatsRouteWithChildren
+  '/api/public/docs': typeof ApiPublicDocsRouteWithChildren
   '/api/public/goals': typeof ApiPublicGoalsRoute
   '/api/public/home': typeof ApiPublicHomeRoute
   '/api/public/mail': typeof ApiPublicMailRouteWithChildren
@@ -338,6 +365,7 @@ export interface FileRoutesByFullPath {
   '/api/public/version': typeof ApiPublicVersionRoute
   '/oauth/google-calendar/return': typeof OauthGoogleCalendarReturnRoute
   '/api/public/chats/$id': typeof ApiPublicChatsIdRoute
+  '/api/public/docs/search': typeof ApiPublicDocsSearchRoute
   '/api/public/mail/connect': typeof ApiPublicMailConnectRoute
   '/api/public/mail/search': typeof ApiPublicMailSearchRoute
   '/api/public/plan/confirm': typeof ApiPublicPlanConfirmRoute
@@ -345,6 +373,8 @@ export interface FileRoutesByFullPath {
   '/api/public/proposals/confirm': typeof ApiPublicProposalsConfirmRoute
   '/api/public/proposals/dismiss': typeof ApiPublicProposalsDismissRoute
   '/api/public/tasks/$id': typeof ApiPublicTasksIdRoute
+  '/api/public/oauth/google-docs/app-return': typeof ApiPublicOauthGoogleDocsAppReturnRoute
+  '/api/public/oauth/google-docs/return': typeof ApiPublicOauthGoogleDocsReturnRoute
   '/api/public/oauth/google-mail/app-return': typeof ApiPublicOauthGoogleMailAppReturnRoute
   '/api/public/oauth/google-mail/return': typeof ApiPublicOauthGoogleMailReturnRoute
 }
@@ -377,6 +407,7 @@ export interface FileRoutesByTo {
   '/api/public/chat-messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chat-versions': typeof ApiPublicChatVersionsRoute
   '/api/public/chats': typeof ApiPublicChatsRouteWithChildren
+  '/api/public/docs': typeof ApiPublicDocsRouteWithChildren
   '/api/public/goals': typeof ApiPublicGoalsRoute
   '/api/public/home': typeof ApiPublicHomeRoute
   '/api/public/mail': typeof ApiPublicMailRouteWithChildren
@@ -386,6 +417,7 @@ export interface FileRoutesByTo {
   '/api/public/version': typeof ApiPublicVersionRoute
   '/oauth/google-calendar/return': typeof OauthGoogleCalendarReturnRoute
   '/api/public/chats/$id': typeof ApiPublicChatsIdRoute
+  '/api/public/docs/search': typeof ApiPublicDocsSearchRoute
   '/api/public/mail/connect': typeof ApiPublicMailConnectRoute
   '/api/public/mail/search': typeof ApiPublicMailSearchRoute
   '/api/public/plan/confirm': typeof ApiPublicPlanConfirmRoute
@@ -393,6 +425,8 @@ export interface FileRoutesByTo {
   '/api/public/proposals/confirm': typeof ApiPublicProposalsConfirmRoute
   '/api/public/proposals/dismiss': typeof ApiPublicProposalsDismissRoute
   '/api/public/tasks/$id': typeof ApiPublicTasksIdRoute
+  '/api/public/oauth/google-docs/app-return': typeof ApiPublicOauthGoogleDocsAppReturnRoute
+  '/api/public/oauth/google-docs/return': typeof ApiPublicOauthGoogleDocsReturnRoute
   '/api/public/oauth/google-mail/app-return': typeof ApiPublicOauthGoogleMailAppReturnRoute
   '/api/public/oauth/google-mail/return': typeof ApiPublicOauthGoogleMailReturnRoute
 }
@@ -427,6 +461,7 @@ export interface FileRoutesById {
   '/api/public/chat-messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chat-versions': typeof ApiPublicChatVersionsRoute
   '/api/public/chats': typeof ApiPublicChatsRouteWithChildren
+  '/api/public/docs': typeof ApiPublicDocsRouteWithChildren
   '/api/public/goals': typeof ApiPublicGoalsRoute
   '/api/public/home': typeof ApiPublicHomeRoute
   '/api/public/mail': typeof ApiPublicMailRouteWithChildren
@@ -436,6 +471,7 @@ export interface FileRoutesById {
   '/api/public/version': typeof ApiPublicVersionRoute
   '/oauth/google-calendar/return': typeof OauthGoogleCalendarReturnRoute
   '/api/public/chats/$id': typeof ApiPublicChatsIdRoute
+  '/api/public/docs/search': typeof ApiPublicDocsSearchRoute
   '/api/public/mail/connect': typeof ApiPublicMailConnectRoute
   '/api/public/mail/search': typeof ApiPublicMailSearchRoute
   '/api/public/plan/confirm': typeof ApiPublicPlanConfirmRoute
@@ -443,6 +479,8 @@ export interface FileRoutesById {
   '/api/public/proposals/confirm': typeof ApiPublicProposalsConfirmRoute
   '/api/public/proposals/dismiss': typeof ApiPublicProposalsDismissRoute
   '/api/public/tasks/$id': typeof ApiPublicTasksIdRoute
+  '/api/public/oauth/google-docs/app-return': typeof ApiPublicOauthGoogleDocsAppReturnRoute
+  '/api/public/oauth/google-docs/return': typeof ApiPublicOauthGoogleDocsReturnRoute
   '/api/public/oauth/google-mail/app-return': typeof ApiPublicOauthGoogleMailAppReturnRoute
   '/api/public/oauth/google-mail/return': typeof ApiPublicOauthGoogleMailReturnRoute
 }
@@ -477,6 +515,7 @@ export interface FileRouteTypes {
     | '/api/public/chat-messages'
     | '/api/public/chat-versions'
     | '/api/public/chats'
+    | '/api/public/docs'
     | '/api/public/goals'
     | '/api/public/home'
     | '/api/public/mail'
@@ -486,6 +525,7 @@ export interface FileRouteTypes {
     | '/api/public/version'
     | '/oauth/google-calendar/return'
     | '/api/public/chats/$id'
+    | '/api/public/docs/search'
     | '/api/public/mail/connect'
     | '/api/public/mail/search'
     | '/api/public/plan/confirm'
@@ -493,6 +533,8 @@ export interface FileRouteTypes {
     | '/api/public/proposals/confirm'
     | '/api/public/proposals/dismiss'
     | '/api/public/tasks/$id'
+    | '/api/public/oauth/google-docs/app-return'
+    | '/api/public/oauth/google-docs/return'
     | '/api/public/oauth/google-mail/app-return'
     | '/api/public/oauth/google-mail/return'
   fileRoutesByTo: FileRoutesByTo
@@ -525,6 +567,7 @@ export interface FileRouteTypes {
     | '/api/public/chat-messages'
     | '/api/public/chat-versions'
     | '/api/public/chats'
+    | '/api/public/docs'
     | '/api/public/goals'
     | '/api/public/home'
     | '/api/public/mail'
@@ -534,6 +577,7 @@ export interface FileRouteTypes {
     | '/api/public/version'
     | '/oauth/google-calendar/return'
     | '/api/public/chats/$id'
+    | '/api/public/docs/search'
     | '/api/public/mail/connect'
     | '/api/public/mail/search'
     | '/api/public/plan/confirm'
@@ -541,6 +585,8 @@ export interface FileRouteTypes {
     | '/api/public/proposals/confirm'
     | '/api/public/proposals/dismiss'
     | '/api/public/tasks/$id'
+    | '/api/public/oauth/google-docs/app-return'
+    | '/api/public/oauth/google-docs/return'
     | '/api/public/oauth/google-mail/app-return'
     | '/api/public/oauth/google-mail/return'
   id:
@@ -574,6 +620,7 @@ export interface FileRouteTypes {
     | '/api/public/chat-messages'
     | '/api/public/chat-versions'
     | '/api/public/chats'
+    | '/api/public/docs'
     | '/api/public/goals'
     | '/api/public/home'
     | '/api/public/mail'
@@ -583,6 +630,7 @@ export interface FileRouteTypes {
     | '/api/public/version'
     | '/oauth/google-calendar/return'
     | '/api/public/chats/$id'
+    | '/api/public/docs/search'
     | '/api/public/mail/connect'
     | '/api/public/mail/search'
     | '/api/public/plan/confirm'
@@ -590,6 +638,8 @@ export interface FileRouteTypes {
     | '/api/public/proposals/confirm'
     | '/api/public/proposals/dismiss'
     | '/api/public/tasks/$id'
+    | '/api/public/oauth/google-docs/app-return'
+    | '/api/public/oauth/google-docs/return'
     | '/api/public/oauth/google-mail/app-return'
     | '/api/public/oauth/google-mail/return'
   fileRoutesById: FileRoutesById
@@ -606,6 +656,7 @@ export interface RootRouteChildren {
   ApiPublicChatMessagesRoute: typeof ApiPublicChatMessagesRoute
   ApiPublicChatVersionsRoute: typeof ApiPublicChatVersionsRoute
   ApiPublicChatsRoute: typeof ApiPublicChatsRouteWithChildren
+  ApiPublicDocsRoute: typeof ApiPublicDocsRouteWithChildren
   ApiPublicGoalsRoute: typeof ApiPublicGoalsRoute
   ApiPublicHomeRoute: typeof ApiPublicHomeRoute
   ApiPublicMailRoute: typeof ApiPublicMailRouteWithChildren
@@ -618,6 +669,8 @@ export interface RootRouteChildren {
   ApiPublicPlanPreviewRoute: typeof ApiPublicPlanPreviewRoute
   ApiPublicProposalsConfirmRoute: typeof ApiPublicProposalsConfirmRoute
   ApiPublicProposalsDismissRoute: typeof ApiPublicProposalsDismissRoute
+  ApiPublicOauthGoogleDocsAppReturnRoute: typeof ApiPublicOauthGoogleDocsAppReturnRoute
+  ApiPublicOauthGoogleDocsReturnRoute: typeof ApiPublicOauthGoogleDocsReturnRoute
   ApiPublicOauthGoogleMailAppReturnRoute: typeof ApiPublicOauthGoogleMailAppReturnRoute
   ApiPublicOauthGoogleMailReturnRoute: typeof ApiPublicOauthGoogleMailReturnRoute
 }
@@ -827,6 +880,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicChatsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/docs': {
+      id: '/api/public/docs'
+      path: '/api/public/docs'
+      fullPath: '/api/public/docs'
+      preLoaderRoute: typeof ApiPublicDocsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/goals': {
       id: '/api/public/goals'
       path: '/api/public/goals'
@@ -890,6 +950,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicChatsIdRouteImport
       parentRoute: typeof ApiPublicChatsRoute
     }
+    '/api/public/docs/search': {
+      id: '/api/public/docs/search'
+      path: '/search'
+      fullPath: '/api/public/docs/search'
+      preLoaderRoute: typeof ApiPublicDocsSearchRouteImport
+      parentRoute: typeof ApiPublicDocsRoute
+    }
     '/api/public/mail/connect': {
       id: '/api/public/mail/connect'
       path: '/connect'
@@ -938,6 +1005,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/tasks/$id'
       preLoaderRoute: typeof ApiPublicTasksIdRouteImport
       parentRoute: typeof ApiPublicTasksRoute
+    }
+    '/api/public/oauth/google-docs/app-return': {
+      id: '/api/public/oauth/google-docs/app-return'
+      path: '/api/public/oauth/google-docs/app-return'
+      fullPath: '/api/public/oauth/google-docs/app-return'
+      preLoaderRoute: typeof ApiPublicOauthGoogleDocsAppReturnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/oauth/google-docs/return': {
+      id: '/api/public/oauth/google-docs/return'
+      path: '/api/public/oauth/google-docs/return'
+      fullPath: '/api/public/oauth/google-docs/return'
+      preLoaderRoute: typeof ApiPublicOauthGoogleDocsReturnRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/oauth/google-mail/app-return': {
       id: '/api/public/oauth/google-mail/app-return'
@@ -1013,6 +1094,18 @@ const ApiPublicChatsRouteWithChildren = ApiPublicChatsRoute._addFileChildren(
   ApiPublicChatsRouteChildren,
 )
 
+interface ApiPublicDocsRouteChildren {
+  ApiPublicDocsSearchRoute: typeof ApiPublicDocsSearchRoute
+}
+
+const ApiPublicDocsRouteChildren: ApiPublicDocsRouteChildren = {
+  ApiPublicDocsSearchRoute: ApiPublicDocsSearchRoute,
+}
+
+const ApiPublicDocsRouteWithChildren = ApiPublicDocsRoute._addFileChildren(
+  ApiPublicDocsRouteChildren,
+)
+
 interface ApiPublicMailRouteChildren {
   ApiPublicMailConnectRoute: typeof ApiPublicMailConnectRoute
   ApiPublicMailSearchRoute: typeof ApiPublicMailSearchRoute
@@ -1052,6 +1145,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicChatMessagesRoute: ApiPublicChatMessagesRoute,
   ApiPublicChatVersionsRoute: ApiPublicChatVersionsRoute,
   ApiPublicChatsRoute: ApiPublicChatsRouteWithChildren,
+  ApiPublicDocsRoute: ApiPublicDocsRouteWithChildren,
   ApiPublicGoalsRoute: ApiPublicGoalsRoute,
   ApiPublicHomeRoute: ApiPublicHomeRoute,
   ApiPublicMailRoute: ApiPublicMailRouteWithChildren,
@@ -1064,6 +1158,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicPlanPreviewRoute: ApiPublicPlanPreviewRoute,
   ApiPublicProposalsConfirmRoute: ApiPublicProposalsConfirmRoute,
   ApiPublicProposalsDismissRoute: ApiPublicProposalsDismissRoute,
+  ApiPublicOauthGoogleDocsAppReturnRoute:
+    ApiPublicOauthGoogleDocsAppReturnRoute,
+  ApiPublicOauthGoogleDocsReturnRoute: ApiPublicOauthGoogleDocsReturnRoute,
   ApiPublicOauthGoogleMailAppReturnRoute:
     ApiPublicOauthGoogleMailAppReturnRoute,
   ApiPublicOauthGoogleMailReturnRoute: ApiPublicOauthGoogleMailReturnRoute,

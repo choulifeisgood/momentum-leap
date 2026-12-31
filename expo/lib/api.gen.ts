@@ -35,6 +35,18 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface CompleteDocsConnectInput {
+  code: string;
+}
+export interface CompleteDocsConnectOutput {
+  ok: boolean;
+  part: "drive" | "docs" | "__unknown__";
+}
+/** Finishes the caller's Drive or Docs connection with the one-time code from consent. */
+export function completeDocsConnect(input: CompleteDocsConnectInput): Promise<CompleteDocsConnectOutput> {
+  return api.put<CompleteDocsConnectOutput>(`/api/public/docs`, input).then((data) => _knownEnums(data, {"props":{"part":{"enum":["drive","docs"]}}}) as CompleteDocsConnectOutput);
+}
+
 export interface CompleteMailConnectInput {
   code: string;
 }
@@ -129,6 +141,14 @@ export function deleteChat(input: DeleteChatInput): Promise<DeleteChatOutput> {
   return api.delete<DeleteChatOutput>(`/api/public/chats/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface DisconnectDocsOutput {
+  ok: boolean;
+}
+/** Removes the caller's own Drive and Docs connections. */
+export function disconnectDocs(): Promise<DisconnectDocsOutput> {
+  return api.delete<DisconnectDocsOutput>(`/api/public/docs`);
+}
+
 export interface DisconnectMailOutput {
   ok: boolean;
 }
@@ -210,6 +230,21 @@ export interface GetChatOutput {
 export function getChat(input: GetChatInput): Promise<GetChatOutput> {
   const { id, ...rest } = input;
   return api.get<GetChatOutput>(`/api/public/chats/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetDocsStatusOutput {
+  drive: {
+    configured: boolean;
+    connected: boolean;
+  };
+  docs: {
+    configured: boolean;
+    connected: boolean;
+  };
+}
+/** Whether Drive search and Docs reading are set up for this app and whether the caller has connected each with their own account. */
+export function getDocsStatus(): Promise<GetDocsStatusOutput> {
+  return api.get<GetDocsStatusOutput>(`/api/public/docs`);
 }
 
 export interface GetHomeInput {
@@ -422,6 +457,27 @@ export function previewPlan(input: PreviewPlanInput): Promise<PreviewPlanOutput>
   return api.post<PreviewPlanOutput>(`/api/public/plan/preview`, input);
 }
 
+export interface ReadDocInput {
+  id: string;
+}
+export interface ReadDocOutput {
+  state: "ok" | "setup" | "none" | "reconnect" | "error" | "__unknown__";
+  part: "drive" | "docs" | "__unknown__" | null;
+  document: {
+    id: string;
+    title: string;
+    modified: string;
+    owner: string;
+    link: string;
+    excerpt: string;
+    truncated: boolean;
+  } | null;
+}
+/** The text of one Google Doc the caller chose, bounded, for review before anything is used. */
+export function readDoc(input: ReadDocInput): Promise<ReadDocOutput> {
+  return api.put<ReadDocOutput>(`/api/public/docs/search`, input).then((data) => _knownEnums(data, {"props":{"state":{"enum":["ok","setup","none","reconnect","error"]},"part":{"anyOf":{"string":{"enum":["drive","docs"]}}}}}) as ReadDocOutput);
+}
+
 export interface ReadMailMessageInput {
   id: string;
 }
@@ -460,6 +516,25 @@ export interface RescheduleMissedOutput {
 /** Moves the missed tasks the person approved, checking each slot again. */
 export function rescheduleMissed(input: RescheduleMissedInput): Promise<RescheduleMissedOutput> {
   return api.post<RescheduleMissedOutput>(`/api/public/missed`, input);
+}
+
+export interface SearchDocsInput {
+  query: string;
+}
+export interface SearchDocsOutput {
+  state: "ok" | "setup" | "none" | "reconnect" | "error" | "__unknown__";
+  part: "drive" | "docs" | "__unknown__" | null;
+  results: {
+    id: string;
+    title: string;
+    modified: string;
+    owner: string;
+    link: string;
+  }[];
+}
+/** A name search the caller typed, in their own Drive, for Google Docs only. Returns at most five documents with title, owner and date. */
+export function searchDocs(input: SearchDocsInput): Promise<SearchDocsOutput> {
+  return api.post<SearchDocsOutput>(`/api/public/docs/search`, input).then((data) => _knownEnums(data, {"props":{"state":{"enum":["ok","setup","none","reconnect","error"]},"part":{"anyOf":{"string":{"enum":["drive","docs"]}}}}}) as SearchDocsOutput);
 }
 
 export interface SearchMailInput {
@@ -539,6 +614,17 @@ export interface SetAiOptInOutput {
 /** The person's own choice to let the language model process their messages. Changes nothing else. */
 export function setAiOptIn(input: SetAiOptInInput): Promise<SetAiOptInOutput> {
   return api.patch<SetAiOptInOutput>(`/api/public/ai-access`, input);
+}
+
+export interface StartDocsConnectInput {
+  part: "drive" | "docs";
+}
+export interface StartDocsConnectOutput {
+  authorizationUrl: string;
+}
+/** Starts read-only consent for Drive search or Docs reading and returns the Google address to open. */
+export function startDocsConnect(input: StartDocsConnectInput): Promise<StartDocsConnectOutput> {
+  return api.post<StartDocsConnectOutput>(`/api/public/docs`, input);
 }
 
 export interface StartMailConnectOutput {

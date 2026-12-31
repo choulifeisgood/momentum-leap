@@ -7,6 +7,8 @@ import { getGmailStatus } from "@/lib/gmail.functions";
 import { getBridgeStatus } from "@/lib/bridge.functions";
 import { toast } from "sonner";
 import { GmailPanel, gmailStateLabel } from "@/components/GmailPanel";
+import { GoogleDocsPanel, docsStateLabel } from "@/components/GoogleDocsPanel";
+import { getDocsStatus } from "@/lib/gdocs.functions";
 import { PageContainer, PageHeader } from "@/components/AppShell";
 
 export const Route = createFileRoute("/_authenticated/connections")({
@@ -44,6 +46,8 @@ function ConnectionsPage() {
   const cal = useQuery({ queryKey: ["calendar-status"], queryFn: () => calFn() });
   const gmailFn = useServerFn(getGmailStatus);
   const gmail = useQuery({ queryKey: ["gmail-status"], queryFn: () => gmailFn() });
+  const gdocsFn = useServerFn(getDocsStatus);
+  const gdocs = useQuery({ queryKey: ["gdocs-status"], queryFn: () => gdocsFn() });
   const bridgeFn = useServerFn(getBridgeStatus);
   const bridge = useQuery({ queryKey: ["bridge-status"], queryFn: () => bridgeFn() });
   const mcpUrl = typeof window === "undefined" ? "/mcp" : new URL("/mcp", window.location.origin).toString();
@@ -65,6 +69,9 @@ function ConnectionsPage() {
         </Item>
         <Item name="Gmail" on={gmail.data?.connected === true} state={pending(gmail) ?? gmailStateLabel(gmail.data)}>
           <GmailPanel />
+        </Item>
+        <Item name="Google Docs" on={gdocs.data?.drive.connected === true && gdocs.data.docs.connected === true} state={pending(gdocs) ?? docsStateLabel(gdocs.data)}>
+          <GoogleDocsPanel />
         </Item>
         <Item name="Language model" on={ai.data?.available === true} state={pending(ai) ?? (ai.data?.available ? "Connected" : "Not connected")}>
           <p>

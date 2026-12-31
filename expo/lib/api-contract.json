@@ -3,6 +3,49 @@
   "unknownEnumValue": "__unknown__",
   "operations": [
     {
+      "name": "completeDocsConnect",
+      "method": "PUT",
+      "path": "/api/public/docs",
+      "file": "src/routes/api/public/docs.ts",
+      "summary": "Finishes the caller's Drive or Docs connection with the one-time code from consent.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "part": {
+            "type": "string",
+            "enum": [
+              "drive",
+              "docs"
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "part"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "completeMailConnect",
       "method": "PUT",
       "path": "/api/public/mail/connect",
@@ -397,6 +440,28 @@
       }
     },
     {
+      "name": "disconnectDocs",
+      "method": "DELETE",
+      "path": "/api/public/docs",
+      "file": "src/routes/api/public/docs.ts",
+      "summary": "Removes the caller's own Drive and Docs connections.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "disconnectMail",
       "method": "DELETE",
       "path": "/api/public/mail",
@@ -712,6 +777,58 @@
           "chat",
           "messages",
           "hasMore"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getDocsStatus",
+      "method": "GET",
+      "path": "/api/public/docs",
+      "file": "src/routes/api/public/docs.ts",
+      "summary": "Whether Drive search and Docs reading are set up for this app and whether the caller has connected each with their own account.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "drive": {
+            "type": "object",
+            "properties": {
+              "configured": {
+                "type": "boolean"
+              },
+              "connected": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "configured",
+              "connected"
+            ],
+            "additionalProperties": false
+          },
+          "docs": {
+            "type": "object",
+            "properties": {
+              "configured": {
+                "type": "boolean"
+              },
+              "connected": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "configured",
+              "connected"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "drive",
+          "docs"
         ],
         "additionalProperties": false
       }
@@ -1742,6 +1859,106 @@
       }
     },
     {
+      "name": "readDoc",
+      "method": "PUT",
+      "path": "/api/public/docs/search",
+      "file": "src/routes/api/public/docs.search.ts",
+      "summary": "The text of one Google Doc the caller chose, bounded, for review before anything is used.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "setup",
+              "none",
+              "reconnect",
+              "error"
+            ]
+          },
+          "part": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "drive",
+                  "docs"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "document": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "modified": {
+                    "type": "string"
+                  },
+                  "owner": {
+                    "type": "string"
+                  },
+                  "link": {
+                    "type": "string"
+                  },
+                  "excerpt": {
+                    "type": "string"
+                  },
+                  "truncated": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "title",
+                  "modified",
+                  "owner",
+                  "link",
+                  "excerpt",
+                  "truncated"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "part",
+          "document"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "readMailMessage",
       "method": "PUT",
       "path": "/api/public/mail/search",
@@ -1885,6 +2102,94 @@
         "required": [
           "moved",
           "skipped"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "searchDocs",
+      "method": "POST",
+      "path": "/api/public/docs/search",
+      "file": "src/routes/api/public/docs.search.ts",
+      "summary": "A name search the caller typed, in their own Drive, for Google Docs only. Returns at most five documents with title, owner and date.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 400
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "setup",
+              "none",
+              "reconnect",
+              "error"
+            ]
+          },
+          "part": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "drive",
+                  "docs"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "modified": {
+                  "type": "string"
+                },
+                "owner": {
+                  "type": "string"
+                },
+                "link": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "modified",
+                "owner",
+                "link"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "state",
+          "part",
+          "results"
         ],
         "additionalProperties": false
       }
@@ -2223,6 +2528,43 @@
       }
     },
     {
+      "name": "startDocsConnect",
+      "method": "POST",
+      "path": "/api/public/docs",
+      "file": "src/routes/api/public/docs.ts",
+      "summary": "Starts read-only consent for Drive search or Docs reading and returns the Google address to open.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "enum": [
+              "drive",
+              "docs"
+            ]
+          }
+        },
+        "required": [
+          "part"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "authorizationUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "authorizationUrl"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "startMailConnect",
       "method": "POST",
       "path": "/api/public/mail/connect",
@@ -2525,6 +2867,8 @@
     "src/lib/coachContext.server.ts": "sha256:33e6e2de12f9f2b0e288f0efda0814c6adce4c8ad1430a48606e8ea9bb1cf56d",
     "src/lib/environment.server.ts": "sha256:2845a9171a96724836a90a69839844f0367412f06929c90ca7dd8238e42e9505",
     "src/lib/environment.ts": "sha256:1de17e35b240d93b010ed057817671871de8ee916d06295c5dd81dafe6843cf8",
+    "src/lib/gdocs.server.ts": "sha256:f5a48b361129ea334bdd5a556150d63322807672744b20c6a85d3f5978e8d512",
+    "src/lib/gdocs.ts": "sha256:fbc686ce8e210a5134e898ac6ce5a8d62b8587eea7d91793152e38be572135a8",
     "src/lib/gmail.server.ts": "sha256:6e9d38166a1f5c96813097e8e5506b8e3570031a988ef56c765151b8aa7af98e",
     "src/lib/gmail.ts": "sha256:50038a83ca9e6b80d65d05d8440ae70b58d054b87f6107cb877b7042c95f8ca0",
     "src/lib/offlineCoach.ts": "sha256:6cfbc4f2b4907113f68a10a6791184dabed1cafa8c3d22874787a49d32f6359a",
@@ -2545,12 +2889,16 @@
     "src/routes/api/public/chat-versions.ts": "sha256:d19d05421586e2d2518f142cf5e62b0976208f8c523221328b9f302930afd781",
     "src/routes/api/public/chats.$id.ts": "sha256:65a85aa1ae4e988617595bb5132d05094a76aea78c3aaa864d38d2846ccf4fba",
     "src/routes/api/public/chats.ts": "sha256:51e769298b377ec05a61fbb9a0533e79ae4157c012c310b2bd7acf0f6b7c2be0",
+    "src/routes/api/public/docs.search.ts": "sha256:e8bc2a4db86de1bd88857b791f89bfa2ad26258ae61e8c31f8b0ccf17f217fe9",
+    "src/routes/api/public/docs.ts": "sha256:f87b8d17a5c39d892955541e9f17397141b2ea9cbb06d1db43a0430860906dfe",
     "src/routes/api/public/goals.ts": "sha256:47c0858a5a230d8652786ceea1fbed1bf96212db987aeae4618251384cd9b24a",
     "src/routes/api/public/home.ts": "sha256:40b21c1a39e43e6e5babc916357f1ffaac2e82bcad66d1b7cbc3f39bf55c0388",
     "src/routes/api/public/mail.connect.ts": "sha256:330c2ad5decd78e92cc0de3761e5a0064417f0182fb027a07fb8a060b76e6d47",
     "src/routes/api/public/mail.search.ts": "sha256:00ed39fa750b8ef72d2efa55d31ba22d125e4e7e6292a2d810b0d2dbbd2a2480",
     "src/routes/api/public/mail.ts": "sha256:a8ffe6a03f757d5ba2697593f0c69c0c901c2cea4ddd1e4622ed2e5d9579145a",
     "src/routes/api/public/missed.ts": "sha256:1b0cc2caf0d03bd3f74cce582fb77510f96909e4a9927f3d94b967518deb685a",
+    "src/routes/api/public/oauth/google-docs.app-return.ts": "sha256:26ebd752152bec808cfbafdffeb7704543aa9acfe7d78a1ec04a8d0d81732e63",
+    "src/routes/api/public/oauth/google-docs.return.ts": "sha256:e009c8f6d2146e7c5a20887115644e75f09a6067352f1305bbbb167ac4f4f735",
     "src/routes/api/public/oauth/google-mail.app-return.ts": "sha256:59522941fbe984bf9a2e4bae52fb570883f47fa1eac3b071aef334b692648dd9",
     "src/routes/api/public/oauth/google-mail.return.ts": "sha256:1cf9aa7f808760d63ff966eeb2011c85f505023ddb7da67f5f21a512683d7156",
     "src/routes/api/public/plan.confirm.ts": "sha256:bf6b234f48e4f5a95a11aeb909361cec767c3b70accc468cca6c52e673eff0af",
