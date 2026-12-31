@@ -1,0 +1,2 @@
+alter table public.conversation_messages add column if not exists revision_count integer not null default 0;
+update public.conversation_messages set revision_count = jsonb_array_length(meta->'revisions') where jsonb_typeof(meta->'revisions') = 'array' and jsonb_array_length(meta->'revisions') > 0;

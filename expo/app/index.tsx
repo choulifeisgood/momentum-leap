@@ -9,6 +9,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HistoryDrawer } from "@/components/silicon/HistoryDrawer";
 import { Icon } from "@/components/silicon/Icon";
 import { Markdown } from "@/components/silicon/Markdown";
+import { ReplyVersions } from "@/components/silicon/ReplyVersions";
+import { versionTime } from "@/lib/replyVersions";
 import { ProposalCard, type Proposal } from "@/components/silicon/ProposalCard";
 import { Sheet, SheetRow } from "@/components/silicon/Sheet";
 import { getChat, getHome, listChats, sendChatMessage, type GetChatOutput, type GetHomeOutput } from "@/lib/api.gen";
@@ -50,6 +52,7 @@ export default function Chat() {
   const [version, setVersion] = useState(0);
   const [home, setHome] = useState<GetHomeOutput | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  const [limitNote, setLimitNote] = useState<string | null>(null);
   const newId = useRef<string | null>(null);
   const openSeq = useRef(0);
   const list = useRef<FlatList<Item>>(null);
@@ -109,7 +112,7 @@ export default function Chat() {
           return;
         }
         setTitle(res?.chat.title ?? "");
-        setItems([...stored, ...waiting.map((p): Item => ({ id: p.clientMessageId, role: "user", content: p.text, proposals: [], citations: [], mode: null, createdAt: p.at, local: "failed" }))]);
+        setItems([...stored, ...waiting.map((p): Item => ({ id: p.clientMessageId, role: "user", content: p.text, proposals: [], citations: [], mode: null, revisions: 0, retryLimitReached: false, createdAt: p.at, local: "failed" }))]);
         setPhase("ready");
         void AsyncStorage.setItem(lastKey(userId), id);
       } catch {
@@ -177,7 +180,7 @@ export default function Chat() {
     const at = new Date().toISOString();
     impact();
     // The text is kept exactly as written.
-    setItems((prev) => [...prev, { id: clientMessageId, role: "user", content: text, proposals: [], citations: [], mode: null, createdAt: at, local: "sending" }]);
+    setItems((prev) => [...prev, { id: clientMessageId, role: "user", content: text, proposals: [], citations: [], mode: null, revisions: 0, retryLimitReached: false, createdAt: at, local: "sending" }]);
     setDraft("");
     void addPending(userId, { conversationId, clientMessageId, text, at }).then(() => deliver(conversationId, clientMessageId, text));
   };
@@ -358,12 +361,26 @@ export default function Chat() {
                 ) : null}
               </View>
             ) : (
+              <ReplyVersions messageId={item.id} revisions={item.revisions ?? 0}>
+                {(v) => (
               <View className="gap-item">
-                <Markdown text={item.content} />
-                {item.proposals.map((p) => (
+                {v.earlier ? (
+                  <View className="gap-inline">
+                    <Text className="text-[13px] leading-[18px] text-muted-foreground">
+                      Earlier reply · {versionTime(v.at)} · read only
+                    </Text>
+                    {/* Shown exactly as stored: every space and line break kept. */}
+                    <Text selectable className="text-[17px] leading-[25px] text-foreground">
+                      {v.earlier.content}
+                    </Text>
+                  </View>
+                ) : (
+                  <Markdown text={item.content} />
+                )}
+                {(v.earlier ? [] : item.proposals).map((p) => (
                   <ProposalCard key={p.id} messageId={item.id} proposal={p} onChange={(next) => patchProposal(item.id, next)} />
                 ))}
-                {item.citations.length > 0 ? (
+                {!v.earlier && item.citations.length > 0 ? (
                   <View className="gap-inline">
                     {item.citations.map((ct) => (
                       <Text key={ct.id} className="text-[13px] leading-[18px] text-muted-foreground">
@@ -377,7 +394,7 @@ export default function Chat() {
                     accessibilityRole="button"
                     accessibilityLabel="Copy reply"
                     onPress={async () => {
-                      await Clipboard.setStringAsync(item.content);
+                      await Clipboard.setStringAsync(v.earlier ? v.earlier.content : item.content);
                       setCopied(item.id);
                     }}
                     className="min-h-[44px] min-w-[44px] flex-row items-center justify-center gap-inline rounded-full px-stack active:bg-secondary"
@@ -385,23 +402,37 @@ export default function Chat() {
                     <Icon name={copied === item.id ? "checkmark" : "doc.on.doc"} size={17} color={c.mutedForeground} />
                     {copied === item.id ? <Text className="text-[13px] text-muted-foreground">Copied</Text> : null}
                   </Pressable>
-                  {index === items.length - 1 && items[index - 1]?.role === "user" ? (
+                  {!v.earlier && index === items.length - 1 && items[index - 1]?.role === "user" ? (
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel="Retry reply"
                       disabled={busy}
                       onPress={() => {
                         const prev = items[index - 1];
-                        if (prev) retry(prev, item.id);
+                        if (item.retryLimitReached) setLimitNote(item.id);
+                        else if (prev) retry(prev, item.id);
                       }}
                       className="min-h-[44px] min-w-[44px] items-center justify-center rounded-full active:bg-secondary"
                     >
                       <Icon name="arrow.clockwise" size={17} color={c.mutedForeground} />
                     </Pressable>
                   ) : null}
-                  {item.mode === "offline" ? <Text className="text-[13px] text-muted-foreground">Offline reply</Text> : null}
+                  {v.control}
+                  {(v.earlier ? v.earlier.mode : item.mode) === "offline" ? <Text className="text-[13px] text-muted-foreground">Offline reply</Text> : null}
                 </View>
+                {limitNote === item.id && !v.earlier ? (
+                  <Text accessibilityRole="alert" className="text-[13px] leading-[18px] text-muted-foreground">
+                    No new answer was requested: this reply already keeps the most earlier versions it can hold. Send a new message instead.
+                  </Text>
+                ) : null}
+                {v.failed ? (
+                  <Text accessibilityRole="alert" className="text-[13px] leading-[18px] text-destructive">
+                    The earlier reply couldn't be loaded. The current one is still shown; try again.
+                  </Text>
+                ) : null}
               </View>
+                )}
+              </ReplyVersions>
             )
           }
         />

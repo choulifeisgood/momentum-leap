@@ -201,6 +201,8 @@ export interface GetChatOutput {
     }[];
     mode: string | null;
     createdAt: string;
+    revisions: number;
+    retryLimitReached: boolean;
   }[];
   hasMore: boolean;
 }
@@ -265,6 +267,22 @@ export interface GetRemindersOutput {
 /** Reminder preferences and the next timed blocks, each with one short technique. The phone schedules them locally. */
 export function getReminders(input: GetRemindersInput): Promise<GetRemindersOutput> {
   return api.get<GetRemindersOutput>(`/api/public/reminders` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface GetReplyVersionsInput {
+  id: string;
+}
+export interface GetReplyVersionsOutput {
+  earlier: {
+    content: string;
+    mode: string | null;
+    writtenAt: string | null;
+  }[];
+  currentAt: string | null;
+}
+/** Earlier answers kept for one reply of the signed-in person, oldest first. Text only: no cards or actions. */
+export function getReplyVersions(input: GetReplyVersionsInput): Promise<GetReplyVersionsOutput> {
+  return api.get<GetReplyVersionsOutput>(`/api/public/chat-versions` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface GetTaskInput {
@@ -500,6 +518,8 @@ export interface SendChatMessageOutput {
     }[];
     mode: string | null;
     createdAt: string;
+    revisions: number;
+    retryLimitReached: boolean;
   };
 }
 /** Stores the message exactly as written and returns the reply. Ids come from the phone, so a retry never duplicates. */

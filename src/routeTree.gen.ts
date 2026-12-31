@@ -36,6 +36,7 @@ import { Route as AuthenticatedTrashRouteImport } from './routes/_authenticated/
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as ApiPublicAiAccessRouteImport } from './routes/api/public/ai-access'
 import { Route as ApiPublicChatMessagesRouteImport } from './routes/api/public/chat-messages'
+import { Route as ApiPublicChatVersionsRouteImport } from './routes/api/public/chat-versions'
 import { Route as ApiPublicChatsRouteImport } from './routes/api/public/chats'
 import { Route as ApiPublicGoalsRouteImport } from './routes/api/public/goals'
 import { Route as ApiPublicHomeRouteImport } from './routes/api/public/home'
@@ -193,6 +194,11 @@ const ApiPublicChatMessagesRoute = ApiPublicChatMessagesRouteImport.update({
   path: '/api/public/chat-messages',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicChatVersionsRoute = ApiPublicChatVersionsRouteImport.update({
+  id: '/api/public/chat-versions',
+  path: '/api/public/chat-versions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicChatsRoute = ApiPublicChatsRouteImport.update({
   id: '/api/public/chats',
   path: '/api/public/chats',
@@ -321,6 +327,7 @@ export interface FileRoutesByFullPath {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/ai-access': typeof ApiPublicAiAccessRoute
   '/api/public/chat-messages': typeof ApiPublicChatMessagesRoute
+  '/api/public/chat-versions': typeof ApiPublicChatVersionsRoute
   '/api/public/chats': typeof ApiPublicChatsRouteWithChildren
   '/api/public/goals': typeof ApiPublicGoalsRoute
   '/api/public/home': typeof ApiPublicHomeRoute
@@ -368,6 +375,7 @@ export interface FileRoutesByTo {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/ai-access': typeof ApiPublicAiAccessRoute
   '/api/public/chat-messages': typeof ApiPublicChatMessagesRoute
+  '/api/public/chat-versions': typeof ApiPublicChatVersionsRoute
   '/api/public/chats': typeof ApiPublicChatsRouteWithChildren
   '/api/public/goals': typeof ApiPublicGoalsRoute
   '/api/public/home': typeof ApiPublicHomeRoute
@@ -417,6 +425,7 @@ export interface FileRoutesById {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/ai-access': typeof ApiPublicAiAccessRoute
   '/api/public/chat-messages': typeof ApiPublicChatMessagesRoute
+  '/api/public/chat-versions': typeof ApiPublicChatVersionsRoute
   '/api/public/chats': typeof ApiPublicChatsRouteWithChildren
   '/api/public/goals': typeof ApiPublicGoalsRoute
   '/api/public/home': typeof ApiPublicHomeRoute
@@ -466,6 +475,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/api/public/ai-access'
     | '/api/public/chat-messages'
+    | '/api/public/chat-versions'
     | '/api/public/chats'
     | '/api/public/goals'
     | '/api/public/home'
@@ -513,6 +523,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/api/public/ai-access'
     | '/api/public/chat-messages'
+    | '/api/public/chat-versions'
     | '/api/public/chats'
     | '/api/public/goals'
     | '/api/public/home'
@@ -561,6 +572,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/api/public/ai-access'
     | '/api/public/chat-messages'
+    | '/api/public/chat-versions'
     | '/api/public/chats'
     | '/api/public/goals'
     | '/api/public/home'
@@ -592,6 +604,7 @@ export interface RootRouteChildren {
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicAiAccessRoute: typeof ApiPublicAiAccessRoute
   ApiPublicChatMessagesRoute: typeof ApiPublicChatMessagesRoute
+  ApiPublicChatVersionsRoute: typeof ApiPublicChatVersionsRoute
   ApiPublicChatsRoute: typeof ApiPublicChatsRouteWithChildren
   ApiPublicGoalsRoute: typeof ApiPublicGoalsRoute
   ApiPublicHomeRoute: typeof ApiPublicHomeRoute
@@ -798,6 +811,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/chat-messages'
       fullPath: '/api/public/chat-messages'
       preLoaderRoute: typeof ApiPublicChatMessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/chat-versions': {
+      id: '/api/public/chat-versions'
+      path: '/api/public/chat-versions'
+      fullPath: '/api/public/chat-versions'
+      preLoaderRoute: typeof ApiPublicChatVersionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/chats': {
@@ -1030,6 +1050,7 @@ const rootRouteChildren: RootRouteChildren = {
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicAiAccessRoute: ApiPublicAiAccessRoute,
   ApiPublicChatMessagesRoute: ApiPublicChatMessagesRoute,
+  ApiPublicChatVersionsRoute: ApiPublicChatVersionsRoute,
   ApiPublicChatsRoute: ApiPublicChatsRouteWithChildren,
   ApiPublicGoalsRoute: ApiPublicGoalsRoute,
   ApiPublicHomeRoute: ApiPublicHomeRoute,

@@ -194,7 +194,7 @@ export async function sendCoachMessageImpl(context: Ctx, data: { conversationId:
           return {
             conversationId,
             title,
-            message: { id: next.id, role: "assistant", content: next.content, proposals: asProposals(next.proposals), citations: (Array.isArray(next.citations) ? next.citations : []) as Citation[], mode: (next.mode as CoachMode | null) ?? null, created_at: next.created_at },
+            message: { id: next.id, role: "assistant", content: next.content, proposals: asProposals(next.proposals), citations: (Array.isArray(next.citations) ? next.citations : []) as Citation[], mode: (next.mode as CoachMode | null) ?? null, created_at: next.created_at, revisions: revisionsOf(next.meta).length },
           };
         }
         replacing = next;
@@ -296,12 +296,12 @@ export async function sendCoachMessageImpl(context: Ctx, data: { conversationId:
       const nextMeta = withRevision(replacing.meta, meta, { content: replacing.content, mode: replacing.mode, citations: replacing.citations, at: new Date().toISOString() });
       const { data: updated, error: updErr } = await sb
         .from("conversation_messages")
-        .update({ content: reply, proposals: toJson(merged), citations: toJson(citations), mode, meta: toJson(nextMeta) })
+        .update({ content: reply, proposals: toJson(merged), citations: toJson(citations), mode, meta: toJson(nextMeta), revision_count: revisionsOf(nextMeta).length })
         .eq("id", replacing.id)
         .select("id")
         .maybeSingle();
       if (updErr || !updated) throw new Error("Could not save the reply.");
-      return { conversationId, title, message: { id: replacing.id, role: "assistant", content: reply, proposals: merged, citations, mode, created_at: replacing.created_at } };
+      return { conversationId, title, message: { id: replacing.id, role: "assistant", content: reply, proposals: merged, citations, mode, created_at: replacing.created_at, revisions: revisionsOf(nextMeta).length } };
     }
     const { data: saved, error: saveErr } = await sb
       .from("conversation_messages")

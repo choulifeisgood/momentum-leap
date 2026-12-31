@@ -46,3 +46,34 @@ export function revisionsOf(meta: unknown): ReplyRevision[] {
 export function withRevision(oldMeta: unknown, nextMeta: Record<string, unknown>, prior: ReplyRevision): Record<string, unknown> {
   return { ...nextMeta, revisions: [...revisionsOf(oldMeta), prior] };
 }
+
+/** One earlier answer as shown to its owner: exact text, never cards or actions. */
+export type ReplyVersion = { content: string; mode: string | null; writtenAt: string | null };
+
+const isoOrNull = (v: unknown): string | null => (typeof v === "string" && !Number.isNaN(Date.parse(v)) ? v : null);
+
+/**
+ * Earlier answers oldest first, text untouched. A revision records when it was replaced, so the
+ * first answer was written when the reply was created and each later one when the one before it was replaced.
+ */
+export function versionList(meta: unknown, createdAt: string | null): { earlier: ReplyVersion[]; currentAt: string | null } {
+  const raw = revisionsOf(meta).filter((r) => r && typeof r === "object" && typeof (r as ReplyRevision).content === "string");
+  const earlier = raw.map((r, i): ReplyVersion => ({
+    content: r.content,
+    mode: typeof r.mode === "string" ? r.mode : null,
+    writtenAt: i === 0 ? isoOrNull(createdAt) : isoOrNull(raw[i - 1]?.at),
+  }));
+  return { earlier, currentAt: raw.length ? isoOrNull(raw[raw.length - 1]?.at) : isoOrNull(createdAt) };
+}
+
+/** A row the signed-in person cannot read comes back as nothing, never as someone else's text. */
+export function versionsFromRow(row: { meta: unknown; created_at: string } | null | undefined) {
+  return row ? versionList(row.meta, row.created_at) : null;
+}
+
+export const retryLimitReached = (revisionCount: number) => revisionCount >= MAX_REVISIONS;
+
+/** Position among versions, 1-based; the last position is the current answer. */
+export function stepVersion(position: number, total: number, by: -1 | 1): number {
+  return Math.min(Math.max(position + by, 1), Math.max(total, 1));
+}

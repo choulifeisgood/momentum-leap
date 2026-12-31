@@ -682,6 +682,12 @@
                 },
                 "createdAt": {
                   "type": "string"
+                },
+                "revisions": {
+                  "type": "number"
+                },
+                "retryLimitReached": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -691,7 +697,9 @@
                 "proposals",
                 "citations",
                 "mode",
-                "createdAt"
+                "createdAt",
+                "revisions",
+                "retryLimitReached"
               ],
               "additionalProperties": false
             }
@@ -960,6 +968,86 @@
         "required": [
           "settings",
           "items"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getReplyVersions",
+      "method": "GET",
+      "path": "/api/public/chat-versions",
+      "file": "src/routes/api/public/chat-versions.ts",
+      "summary": "Earlier answers kept for one reply of the signed-in person, oldest first. Text only: no cards or actions.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "earlier": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "content": {
+                  "type": "string"
+                },
+                "mode": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "writtenAt": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "content",
+                "mode",
+                "writtenAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "currentAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "earlier",
+          "currentAt"
         ],
         "additionalProperties": false
       }
@@ -2052,6 +2140,12 @@
               },
               "createdAt": {
                 "type": "string"
+              },
+              "revisions": {
+                "type": "number"
+              },
+              "retryLimitReached": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -2061,7 +2155,9 @@
               "proposals",
               "citations",
               "mode",
-              "createdAt"
+              "createdAt",
+              "revisions",
+              "retryLimitReached"
             ],
             "additionalProperties": false
           }
@@ -2422,10 +2518,10 @@
     "src/lib/aiGate.ts": "sha256:b6dd45cbba1bf8192418327d80030edda9ca59ac1722a542ee5be001aaaacb33",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
-    "src/lib/api-schemas/silicon.ts": "sha256:4534b68b5ff2410786569562a7cc237c4dfbc7761083482a01bd3828740d065f",
+    "src/lib/api-schemas/silicon.ts": "sha256:fb81f30235cbd82a9183c43921a763178f89bdc7a2c0dfa6abc9411ffcfba3d7",
     "src/lib/appUserConnections.server.ts": "sha256:ef37f8a981f3a3184b30cad3adda8f6c069bad45602013a748fca34910a82577",
     "src/lib/calendar.server.ts": "sha256:5ab92c26822b7d099a3d32068d7028d1ec35c22f998c98e95575d0193ffdda6a",
-    "src/lib/coach.server.ts": "sha256:9c217d1609ed38469a071b5ca971c1c8e18e798eb05c3956c26fb89d86ac368e",
+    "src/lib/coach.server.ts": "sha256:43a948dea832a121b6fd6896ef5856844a66315fd69014ae685b5dcbb2e4b63b",
     "src/lib/coachContext.server.ts": "sha256:33e6e2de12f9f2b0e288f0efda0814c6adce4c8ad1430a48606e8ea9bb1cf56d",
     "src/lib/environment.server.ts": "sha256:2845a9171a96724836a90a69839844f0367412f06929c90ca7dd8238e42e9505",
     "src/lib/environment.ts": "sha256:1de17e35b240d93b010ed057817671871de8ee916d06295c5dd81dafe6843cf8",
@@ -2437,7 +2533,7 @@
     "src/lib/planDay.ts": "sha256:07844f0166c4c06484d7d0fbc7245704b73b400b937c37d756833c10372a7914",
     "src/lib/playbook.ts": "sha256:8788a3c94887ea2dece54ea11e4961aac672e168e9c49656ef69e2f7f28ea206",
     "src/lib/proposals.ts": "sha256:f872d742e38ccec0e160f4263c37225932bf7b5f28c78ab8c6fa74d7d3f27d7e",
-    "src/lib/replyRevision.ts": "sha256:ca0acc7c4f184b5c0f9ae9047b342b5564946fa6c48f1ed8228db731c784d8b7",
+    "src/lib/replyRevision.ts": "sha256:e79771598b7de0555e3889c51e3b280e3b413f6148c92332322d2b42b700fad5",
     "src/lib/schedule.ts": "sha256:1dc9a48f4ba00cbe5b32857e0b4f8dbd55eb21d89b6ad1fc73796d6ec888f581",
     "src/lib/selector.ts": "sha256:7c3128c6f0b8dcea09173474c4ba3f1b4b4f89f8b567d1795404f80945060188",
     "src/lib/studio.server.ts": "sha256:43a72315c353f0644ae6bd986bac310e4ff8259d526f6a4afbcecfdf22947e17",
@@ -2446,7 +2542,8 @@
     "src/router.tsx": "sha256:72b68964d3f55ba4f7dcf2a04aad9d97d7c61fabad13aec1d298f1e39ee59fcc",
     "src/routes/api/public/ai-access.ts": "sha256:a86197a1dce1209a4a764ab689f9ac20b5a954651a34b575450e7ae9d8eaa6b5",
     "src/routes/api/public/chat-messages.ts": "sha256:eb836f61e4e108d1dc8ab39c102a95f08edccda3132af183da9c6e2b9f6e25d3",
-    "src/routes/api/public/chats.$id.ts": "sha256:b269fe7b706b5813eac603a902619fac01a2c3b3230b157ad6f388dac443f0eb",
+    "src/routes/api/public/chat-versions.ts": "sha256:d19d05421586e2d2518f142cf5e62b0976208f8c523221328b9f302930afd781",
+    "src/routes/api/public/chats.$id.ts": "sha256:65a85aa1ae4e988617595bb5132d05094a76aea78c3aaa864d38d2846ccf4fba",
     "src/routes/api/public/chats.ts": "sha256:51e769298b377ec05a61fbb9a0533e79ae4157c012c310b2bd7acf0f6b7c2be0",
     "src/routes/api/public/goals.ts": "sha256:47c0858a5a230d8652786ceea1fbed1bf96212db987aeae4618251384cd9b24a",
     "src/routes/api/public/home.ts": "sha256:40b21c1a39e43e6e5babc916357f1ffaac2e82bcad66d1b7cbc3f39bf55c0388",

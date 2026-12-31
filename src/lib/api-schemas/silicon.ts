@@ -1,3 +1,4 @@
+import { retryLimitReached } from "@/lib/replyRevision";
 // Schemas for the phone app's operations. These are the contract installed builds depend on: change additively.
 import { z } from "zod/v4";
 
@@ -39,6 +40,9 @@ export const Message = z.object({
   citations: z.array(Citation),
   mode: z.string().nullable(),
   createdAt: z.string(),
+  // Earlier answers kept for this reply, and whether it can still be asked again.
+  revisions: z.number(),
+  retryLimitReached: z.boolean(),
 });
 
 export const Task = z.object({
@@ -103,7 +107,7 @@ export function toCitation(c: Record<string, unknown>) {
   };
 }
 
-export function toMessage(m: { id: string; role: string; content: string; proposals: unknown; citations: unknown; mode: string | null; created_at: string }) {
+export function toMessage(m: { id: string; role: string; content: string; proposals: unknown; citations: unknown; mode: string | null; created_at: string; revisions?: number | undefined; revision_count?: number | null | undefined }) {
   return {
     id: m.id,
     role: m.role,
@@ -112,5 +116,7 @@ export function toMessage(m: { id: string; role: string; content: string; propos
     citations: (Array.isArray(m.citations) ? (m.citations as Record<string, unknown>[]) : []).map(toCitation),
     mode: m.mode,
     createdAt: m.created_at,
+    revisions: m.revisions ?? m.revision_count ?? 0,
+    retryLimitReached: retryLimitReached(m.revisions ?? m.revision_count ?? 0),
   };
 }

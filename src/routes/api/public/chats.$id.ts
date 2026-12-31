@@ -18,7 +18,7 @@ export const Route = createFileRoute("/api/public/chats/$id")({
           const { data: c, error } = await supabase.from("conversations").select("id,title,pinned,last_message_at").eq("id", input.id).maybeSingle();
           if (error) throw error;
           if (!c) throw apiError(404, "Conversation not found");
-          let q = supabase.from("conversation_messages").select("id,role,content,proposals,citations,mode,created_at").eq("conversation_id", input.id);
+          let q = supabase.from("conversation_messages").select("id,role,content,proposals,citations,mode,created_at,revision_count").eq("conversation_id", input.id);
           if (input.before) q = q.lt("created_at", input.before);
           const page = await q.order("created_at", { ascending: false }).order("id", { ascending: false }).limit(PAGE + 1);
           if (page.error) throw page.error;

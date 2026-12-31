@@ -36,6 +36,13 @@
       "when": 1798600117993,
       "tag": "0004_remote_ai_opt_in",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798680617777,
+      "tag": "0005_reply_revision_count",
+      "breakpoints": true
     }
   ]
 }

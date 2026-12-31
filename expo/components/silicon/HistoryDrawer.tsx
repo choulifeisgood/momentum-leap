@@ -1,10 +1,11 @@
+import { exportReply } from "@/lib/replyVersions";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, Share, Text, TextInput, View, useWindowDimensions } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { deleteChat, getChat, listChats, updateChat, type ListChatsOutput } from "@/lib/api.gen";
+import { deleteChat, getChat, getReplyVersions, listChats, updateChat, type ListChatsOutput } from "@/lib/api.gen";
 import { tempo } from "@/lib/motion";
 import { signOut } from "@/lib/supabase-auth";
 import { useThemeColors } from "@/lib/theme";
@@ -79,8 +80,21 @@ export function HistoryDrawer({ open, onClose, activeId, email, version, onPick,
 
   const exportChat = async (chat: ChatRow) => {
     try {
-      const res = await getChat({ id: chat.id });
-      const text = res.messages.map((m) => `${m.role === "user" ? "You" : "Silicon AI"}:\n${m.content}`).join("\n\n");
+      // Every page of the conversation, oldest first; a failed page stops the export before anything is shared.
+      let all = (await getChat({ id: chat.id }));
+      let messages = all.messages;
+      while (all.hasMore && messages[0]) {
+        all = await getChat({ id: chat.id, before: messages[0].createdAt });
+        if (all.messages.length === 0) break;
+        messages = [...all.messages, ...messages];
+      }
+      // Earlier answers kept by Retry are part of the record: include them exactly as written.
+      const parts: string[] = [];
+      for (const m of messages) {
+        const earlier = m.role !== "user" && (m.revisions ?? 0) > 0 ? (await getReplyVersions({ id: m.id })).earlier : [];
+        parts.push(`${m.role === "user" ? "You" : "Silicon AI"}:\n${exportReply(m.content, earlier)}`);
+      }
+      const text = parts.join("\n\n");
       closeMenu();
       await Share.share({ title: chat.title, message: `${chat.title}\n\n${text}` });
     } catch {

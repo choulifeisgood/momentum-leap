@@ -7,6 +7,8 @@ import remarkGfm from "remark-gfm";
 import { ArrowDown, BookOpen, Check, CloudOff, Copy, RotateCcw, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getCoachHome, sendCoachMessage } from "@/lib/coach.functions";
+import { ReplyVersionControl, useReplyVersions, versionTime } from "@/components/coach/ReplyVersions";
+import { MAX_REVISIONS, retryLimitReached } from "@/lib/replyRevision";
 import type { Citation, CoachMessage, Proposal } from "@/lib/coachTypes";
 import { useAuth } from "@/lib/auth";
 import { browserTz } from "@/lib/schedule";
@@ -78,12 +80,12 @@ function CoachPage() {
   const load = useCallback(async (id: string) => {
     setLoading(true);
     setLoadError(false);
-    type RawMessage = { id: string; role: string; content: string; proposals: unknown; citations: unknown; mode: string | null; created_at: string };
+    type RawMessage = { id: string; role: string; content: string; proposals: unknown; citations: unknown; mode: string | null; created_at: string; revision_count: number };
     const data: RawMessage[] = [];
     let offset = 0;
     for (;;) {
       const page = await supabase.from("conversation_messages")
-        .select("id,role,content,proposals,citations,mode,created_at")
+        .select("id,role,content,proposals,citations,mode,created_at,revision_count")
         .eq("conversation_id", id).order("created_at").order("id").range(offset, offset + 199);
       if (page.error) {
         setLoading(false);
@@ -104,6 +106,7 @@ function CoachPage() {
         citations: Array.isArray(m.citations) ? (m.citations as unknown as Citation[]) : [],
         mode: m.mode === "ai" || m.mode === "offline" ? m.mode : null,
         created_at: m.created_at,
+        revisions: m.revision_count,
       }),
     );
     // Messages that never reached the server are kept on this device and offered for retry.
@@ -452,9 +455,12 @@ function AssistantMessage({
   onRetry?: () => void;
 }) {
   const [copied, setCopied] = useState(false);
+  const [limitNote, setLimitNote] = useState(false);
+  const v = useReplyVersions(msg.id, msg.revisions ?? 0);
+  const shownMode = v.earlier ? v.earlier.mode : msg.mode;
   return (
     <div className="space-y-3">
-      {msg.mode === "offline" && (
+      {shownMode === "offline" && (
         <p className="inline-flex items-start gap-1.5 rounded-md border border-border bg-muted px-2 py-1 text-xs text-muted-foreground">
           <CloudOff className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           {aiConfigured
@@ -462,6 +468,18 @@ function AssistantMessage({
             : "Offline reply: the language model is not in use for your account, so this was built with fixed rules from your own data. Settings shows why."}
         </p>
       )}
+      {v.earlier ? (
+        <div>
+          <p className="mb-2 text-xs text-muted-foreground">
+            Earlier reply {v.position} of {v.total} · {versionTime(v.at)} · read only.{" "}
+            <button type="button" className="font-medium text-primary underline-offset-2 hover:underline" onClick={() => void v.go("current")}>
+              Back to current
+            </button>
+          </p>
+          {/* Shown exactly as stored: every space and line break kept. */}
+          <div className="whitespace-pre-wrap break-words text-[15px] leading-7 text-foreground">{v.earlier.content}</div>
+        </div>
+      ) : (
       <div className="prose-chat">
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
@@ -470,8 +488,9 @@ function AssistantMessage({
           {msg.content}
         </ReactMarkdown>
       </div>
+      )}
 
-      {msg.proposals.length > 0 && (
+      {!v.earlier && msg.proposals.length > 0 && (
         <div className="space-y-2">
           {msg.proposals.map((p) => (
             <ProposalCard key={p.id} messageId={msg.id} proposal={p} calendarConnected={calendarConnected} onChange={onProposal} />
@@ -479,7 +498,7 @@ function AssistantMessage({
         </div>
       )}
 
-      {msg.citations.length > 0 && (
+      {!v.earlier && msg.citations.length > 0 && (
         <div className="space-y-1">
           <p className="text-xs font-medium text-muted-foreground">Sources</p>
           {msg.citations.map((cite) =>
@@ -514,7 +533,7 @@ function AssistantMessage({
           className="grid h-11 w-11 place-items-center rounded-lg hover:bg-accent hover:text-foreground md:h-8 md:w-8"
           onClick={async () => {
             try {
-              await navigator.clipboard.writeText(msg.content);
+              await navigator.clipboard.writeText(v.earlier ? v.earlier.content : msg.content);
               setCopied(true);
               window.setTimeout(() => setCopied(false), 1500);
             } catch {
@@ -524,12 +543,21 @@ function AssistantMessage({
         >
           {copied ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
         </button>
-        {onRetry && (
-          <button type="button" title="Try again" aria-label="Try again" className="grid h-11 w-11 place-items-center rounded-lg hover:bg-accent hover:text-foreground md:h-8 md:w-8" onClick={onRetry}>
+        {onRetry && !v.earlier && (
+          <button type="button" title="Try again" aria-label="Try again" className="grid h-11 w-11 place-items-center rounded-lg hover:bg-accent hover:text-foreground md:h-8 md:w-8" onClick={() => (retryLimitReached(msg.revisions ?? 0) ? setLimitNote(true) : onRetry())}>
             <RotateCcw className="h-4 w-4" />
           </button>
         )}
+        <ReplyVersionControl v={v} />
       </div>
+      {limitNote && !v.earlier && (
+        <p role="status" className="text-xs text-muted-foreground">
+          No new answer was requested: this reply already keeps {MAX_REVISIONS} earlier versions, the most it can hold. Send a new message instead.
+        </p>
+      )}
+      {v.status === "error" && (
+        <p role="alert" className="text-xs text-destructive">The earlier reply couldn't be loaded. The current one is still shown; try again.</p>
+      )}
     </div>
   );
 }

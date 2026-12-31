@@ -138,6 +138,7 @@ export type Database = {
           meta: Json | null
           mode: string | null
           proposals: NonNullable<Json>
+          revision_count: number
           role: string
           user_id: string
         }
@@ -151,6 +152,7 @@ export type Database = {
           meta?: Json | null
           mode?: string | null
           proposals?: NonNullable<Json>
+          revision_count?: number
           role: string
           user_id?: string
         }
@@ -163,6 +165,7 @@ export type Database = {
           meta?: Json | null
           mode?: string | null
           proposals?: NonNullable<Json>
+          revision_count?: number
           role?: string
           user_id?: string
         }

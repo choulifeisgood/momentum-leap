@@ -46,6 +46,8 @@ export type CoachMessage = {
   citations: Citation[];
   mode: CoachMode | null;
   created_at: string;
+  /** How many earlier answers this reply keeps. */
+  revisions?: number;
 };
 
 export type AiStatus = {
