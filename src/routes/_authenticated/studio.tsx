@@ -21,6 +21,7 @@ import {
 } from "@/lib/studio.functions";
 import { parseTags, splitSections, type ImportSection } from "@/lib/playbook";
 import { PageContainer, PageHeader } from "@/components/AppShell";
+import { TeachWorkspace } from "@/components/studio/TeachWorkspace";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -43,10 +44,10 @@ import {
 export const Route = createFileRoute("/_authenticated/studio")({
   head: () => ({
     meta: [
-      { title: "Studio — Silicon AI" },
+      { title: "Teach Silicon AI" },
       { name: "description", content: "Founder-only area for teaching, testing and releasing Silicon AI methods." },
       { name: "robots", content: "noindex" },
-      { property: "og:title", content: "Studio — Silicon AI" },
+      { property: "og:title", content: "Teach Silicon AI" },
       { property: "og:description", content: "Founder-only area for teaching, testing and releasing Silicon AI methods." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -148,7 +149,7 @@ function StudioPage() {
   if (studio.isError || !studio.data?.editor) {
     return (
       <PageContainer>
-        <PageHeader title="Studio" description="This area is only for the Silicon AI founder and authorised editors." />
+        <PageHeader title="Teach Silicon AI" description="This area is only for the Silicon AI founder and authorised editors." />
         <p className="text-sm text-muted-foreground">
           Your account doesn't have access, and nothing here can be changed from it. Your own methods live in your{" "}
           <Link to="/playbook" className="font-medium text-primary">
@@ -189,12 +190,20 @@ function StudioPage() {
 
   return (
     <PageContainer>
-      <PageHeader
-        title="Studio"
-        description={active ? `Release ${active.version} is live in this environment with ${active.metrics.lessons} method(s).` : "No release is live. Chat uses built-in rules and each person's own Playbook."}
-      />
+      <TeachWorkspace />
+
+      <details className="group mx-auto mt-12 w-full max-w-3xl rounded-xl border border-border">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring">
+          <span>Advanced: structured methods, cases, unseen tests, import and releases</span>
+          <span aria-hidden className="text-muted-foreground group-open:hidden">Show</span>
+          <span aria-hidden className="hidden text-muted-foreground group-open:inline">Hide</span>
+        </summary>
+        <div className="border-t border-border p-4">
+      <p className="mb-2 text-sm font-medium">
+        {active ? `Method release ${active.version} is live in this environment with ${active.metrics.lessons} method(s).` : "No method release is live."}
+      </p>
       <p className="mb-6 max-w-3xl text-sm text-muted-foreground">
-        You are in {environment}. Releases affect only this environment; a preview release does not change the published app. Drafts stay private to editors. Customer conversations, mail and Playbooks are never copied in.
+        You are in {environment}. Releases affect only this environment; a preview release does not change the published app. Drafts stay private to editors. Customer conversations, mail and Playbooks are never copied in. Methods are picked per message and work alongside the guidance above.
       </p>
 
       <Tabs defaultValue="lessons">
@@ -395,6 +404,8 @@ function StudioPage() {
           </section>
         </TabsContent>
       </Tabs>
+        </div>
+      </details>
 
       <Dialog open={!!draft} onOpenChange={(v) => !v && setDraft(null)}>
         <DialogContent className="max-h-[92dvh] w-[calc(100vw-1rem)] max-w-2xl overflow-y-auto">

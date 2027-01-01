@@ -14,7 +14,7 @@ import { versionTime } from "@/lib/replyVersions";
 import { mergeOlder, stillCurrent, type Target } from "@/lib/chatPages";
 import { ProposalCard, type Proposal } from "@/components/silicon/ProposalCard";
 import { Sheet, SheetRow } from "@/components/silicon/Sheet";
-import { getChat, getHome, listChats, sendChatMessage, type GetChatOutput, type GetHomeOutput } from "@/lib/api.gen";
+import { getChat, getHome, getTeachAccess, listChats, sendChatMessage, type GetChatOutput, type GetHomeOutput } from "@/lib/api.gen";
 import { impact } from "@/lib/haptics";
 import { addPending, readOutbox, removePending } from "@/lib/outbox";
 import { useSession } from "@/lib/supabase-auth";
@@ -52,6 +52,7 @@ export default function Chat() {
   const [tools, setTools] = useState(false);
   const [version, setVersion] = useState(0);
   const [home, setHome] = useState<GetHomeOutput | null>(null);
+  const [canTeach, setCanTeach] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
   const [limitNote, setLimitNote] = useState<string | null>(null);
   // Where the page before the oldest message shown starts; null when the whole conversation is loaded.
@@ -194,6 +195,19 @@ export default function Chat() {
       .then(setHome)
       .catch(() => setHome(null));
   }, [userId, version]);
+
+  // Asked once per account; the answer only shows a link, and the server checks again on every save.
+  useEffect(() => {
+    setCanTeach(false);
+    if (!userId) return;
+    let live = true;
+    getTeachAccess()
+      .then((r) => live && setCanTeach(r.editor))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [userId]);
 
   // Text handed over from Plan day or a shared link lands as an unsent draft.
   useEffect(() => {
@@ -504,6 +518,7 @@ export default function Chat() {
         version={version}
         onPick={(id) => void open(id)}
         onNew={startNew}
+        canTeach={canTeach}
         onDeleted={(id) => {
           if (id === chatId) startNew();
         }}
@@ -522,7 +537,7 @@ export default function Chat() {
           }}
         />
         <SheetRow
-          label="Schedule"
+          label="Schedule and goals"
           detail="Start, pause and finish today's blocks"
           onPress={() => {
             setTools(false);
@@ -530,28 +545,23 @@ export default function Chat() {
           }}
         />
         <SheetRow
-          label="Goals"
+          label="Connect accounts"
+          detail="Use an email or a Google Doc, after you review it"
           onPress={() => {
             setTools(false);
-            router.push("/goals");
+            router.push("/connections");
           }}
         />
-        <SheetRow
-          label="Use an email"
-          detail="Search your own Gmail or paste text, then review it first"
-          onPress={() => {
-            setTools(false);
-            router.push("/mail");
-          }}
-        />
-        <SheetRow
-          label="Use a Google Doc"
-          detail="Find one of your own documents by name, then review it first"
-          onPress={() => {
-            setTools(false);
-            router.push("/docs");
-          }}
-        />
+        {canTeach ? (
+          <SheetRow
+            label="Teach Silicon AI"
+            detail="Save a rule, correction or example as a draft"
+            onPress={() => {
+              setTools(false);
+              router.push("/teach");
+            }}
+          />
+        ) : null}
       </Sheet>
     </KeyboardAvoidingView>
   );

@@ -2,6 +2,7 @@
 // the same approved methods, without exposing drafts or the studio tables.
 import { currentEnvironment } from "@/lib/environment.server";
 import { selectMethod, type SelectorModel } from "@/lib/selector";
+import { BUILT_IN_ONLY, parseSnapshot, type ActiveGuidance } from "@/lib/guidance";
 
 export type ReleaseLesson = {
   id: string;
@@ -39,5 +40,18 @@ export async function activeMethod(message: string): Promise<ActiveMethod | null
   } catch (e) {
     console.error("[studio] could not read the active release", e);
     return null;
+  }
+}
+
+/** The founder guidance live in this environment. Falls back to the built-in defaults; drafts are never read here. */
+export async function activeGuidance(): Promise<ActiveGuidance> {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin.from("studio_guidance").select("version,snapshot").eq("is_active", true).eq("environment", currentEnvironment()).maybeSingle();
+    if (error || !data) return BUILT_IN_ONLY;
+    return { version: data.version, snapshot: parseSnapshot(data.snapshot) };
+  } catch {
+    console.error("[studio] could not read the live guidance");
+    return BUILT_IN_ONLY;
   }
 }

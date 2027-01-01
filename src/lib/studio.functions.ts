@@ -6,6 +6,8 @@ import type { Database, Json } from "@/integrations/supabase/types";
 import { evaluateSelector, selectMethod, SELECTOR_SYSTEM, trainSelector, unseenCases, promotionGap, type Evaluation, type LabelledCase } from "@/lib/selector";
 import { currentEnvironment } from "@/lib/environment.server";
 import { lessonText, type ReleaseLesson, type ReleaseSnapshot } from "@/lib/studio.server";
+import { saveTeachNoteImpl } from "@/lib/teach.server";
+import { BUILT_IN_GUIDANCE_VERSION, guidanceText, parseSnapshot, snapshotFromNotes } from "@/lib/guidance";
 
 type Sb = SupabaseClient<Database>;
 const Uuid = z.string().uuid();
@@ -265,4 +267,108 @@ export const exportStudio = createServerFn({ method: "POST" })
       approved_lessons: c.lessons,
       labelled_cases: (cases ?? []).filter((x) => x.expected_lesson_id == null || c.lessons.some((l) => l.id === x.expected_lesson_id)),
     };
+  });
+
+// --- Teach: plain-English founder guidance ----------------------------------
+
+export type TeachNote = { id: string; body: string; example: string; source: string; status: "draft" | "applied"; updated_at: string };
+export type TeachVersion = { id: string; version: number; note: string; is_active: boolean; activated_at: string | null; created_at: string; notes: number };
+export type TeachData = {
+  editor: boolean;
+  environment: "preview" | "published";
+  builtIn: number;
+  notes: TeachNote[];
+  versions: TeachVersion[];
+  /** What chat reads right now in this environment. */
+  liveText: string;
+  /** What chat would read after Apply update. */
+  previewText: string;
+  changed: boolean;
+};
+
+async function teachNotes(sb: Sb): Promise<TeachNote[]> {
+  const { data, error } = await sb.from("studio_guidance_notes").select("id,body,example,source,status,updated_at").neq("status", "archived").order("created_at", { ascending: true }).limit(200);
+  if (error) throw new Error("Could not load the notes.");
+  return (data ?? []) as TeachNote[];
+}
+
+export const getTeach = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<TeachData> => {
+    const sb = context.supabase;
+    const environment = currentEnvironment();
+    const none = guidanceText(snapshotFromNotes([]));
+    if (!(await isEditor(sb))) return { editor: false, environment, builtIn: BUILT_IN_GUIDANCE_VERSION, notes: [], versions: [], liveText: "", previewText: "", changed: false };
+    const [notes, versionsRes] = await Promise.all([
+      teachNotes(sb),
+      sb.from("studio_guidance").select("id,version,note,snapshot,is_active,activated_at,created_at").eq("environment", environment).order("version", { ascending: false }).limit(30),
+    ]);
+    if (versionsRes.error) throw new Error("Could not load the versions.");
+    const rows = versionsRes.data ?? [];
+    const live = rows.find((r) => r.is_active);
+    const liveText = live ? guidanceText(parseSnapshot(live.snapshot)) : none;
+    const previewText = guidanceText(snapshotFromNotes(notes));
+    return {
+      editor: true,
+      environment,
+      builtIn: BUILT_IN_GUIDANCE_VERSION,
+      notes,
+      versions: rows.map((r) => ({ id: r.id, version: r.version, note: r.note, is_active: r.is_active, activated_at: r.activated_at, created_at: r.created_at, notes: parseSnapshot(r.snapshot).notes.length })),
+      liveText,
+      previewText,
+      changed: previewText !== liveText,
+    };
+  });
+
+const TeachNoteInput = z.object({ id: Uuid.optional(), body: z.string().trim().min(1).max(6000), example: z.string().trim().max(3000).default(""), source: z.string().trim().max(400).default("") });
+
+export const saveTeachNote = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => TeachNoteInput.parse(i))
+  .handler(async ({ data, context }) => saveTeachNoteImpl(context.supabase, context.userId, data));
+
+/** Removing a note keeps the row (archived) so earlier versions and history stay intact. */
+export const removeTeachNote = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => z.object({ id: Uuid }).parse(i))
+  .handler(async ({ data, context }): Promise<{ ok: true }> => {
+    await assertEditor(context.supabase);
+    const { data: upd, error } = await context.supabase.from("studio_guidance_notes").update({ status: "archived", updated_at: new Date().toISOString() }).eq("id", data.id).select("id").maybeSingle();
+    if (error || !upd) throw new Error("Could not remove the note.");
+    return { ok: true };
+  });
+
+export const applyGuidance = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => z.object({ note: z.string().max(400).default("") }).parse(i))
+  .handler(async ({ data, context }): Promise<{ ok: true; version: number; environment: string } | { ok: false; message: string }> => {
+    const sb = context.supabase;
+    await assertEditor(sb);
+    const environment = currentEnvironment();
+    const notes = await teachNotes(sb);
+    const snapshot = snapshotFromNotes(notes);
+    const { data: live } = await sb.from("studio_guidance").select("snapshot").eq("is_active", true).eq("environment", environment).maybeSingle();
+    const liveText = guidanceText(live ? parseSnapshot(live.snapshot) : snapshotFromNotes([]));
+    if (guidanceText(snapshot) === liveText) return { ok: false, message: "Nothing has changed since the live version, so no update was applied." };
+    const { data: version, error } = await sb.rpc("apply_studio_guidance", {
+      env: environment,
+      change_note: data.note,
+      guidance: snapshot as unknown as NonNullable<Json>,
+      note_ids: notes.filter((n) => n.status === "draft").map((n) => n.id),
+    });
+    if (error || typeof version !== "number") return { ok: false, message: "The update could not be applied. The previous version is still live." };
+    return { ok: true, version, environment };
+  });
+
+export const activateGuidance = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => z.object({ id: Uuid, on: z.boolean() }).parse(i))
+  .handler(async ({ data, context }): Promise<{ ok: true }> => {
+    const sb = context.supabase;
+    await assertEditor(sb);
+    const { data: target } = await sb.from("studio_guidance").select("environment").eq("id", data.id).maybeSingle();
+    if (target?.environment !== currentEnvironment()) throw new Error("That version belongs to another environment.");
+    const { error } = await sb.rpc("activate_studio_guidance", { guidance_id: data.id, turn_on: data.on });
+    if (error) throw new Error("Could not switch versions. The previous version is still live.");
+    return { ok: true };
   });

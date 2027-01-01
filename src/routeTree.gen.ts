@@ -27,6 +27,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedFeedbackRouteImport } from './routes/_authenticated/feedback'
 import { Route as AuthenticatedGoalsRouteImport } from './routes/_authenticated/goals'
 import { Route as AuthenticatedIntentionsRouteImport } from './routes/_authenticated/intentions'
+import { Route as AuthenticatedPlanRouteImport } from './routes/_authenticated/plan'
 import { Route as AuthenticatedPlannerRouteImport } from './routes/_authenticated/planner'
 import { Route as AuthenticatedPlaybookRouteImport } from './routes/_authenticated/playbook'
 import { Route as AuthenticatedProgressRouteImport } from './routes/_authenticated/progress'
@@ -47,6 +48,7 @@ import { Route as ApiPublicMailRouteImport } from './routes/api/public/mail'
 import { Route as ApiPublicMissedRouteImport } from './routes/api/public/missed'
 import { Route as ApiPublicRemindersRouteImport } from './routes/api/public/reminders'
 import { Route as ApiPublicTasksRouteImport } from './routes/api/public/tasks'
+import { Route as ApiPublicTeachRouteImport } from './routes/api/public/teach'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as OauthGoogleCalendarReturnRouteImport } from './routes/oauth/google-calendar.return'
 import { Route as ApiPublicChatsIdRouteImport } from './routes/api/public/chats.$id'
@@ -155,6 +157,11 @@ const AuthenticatedIntentionsRoute = AuthenticatedIntentionsRouteImport.update({
   path: '/intentions',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPlanRoute = AuthenticatedPlanRouteImport.update({
+  id: '/plan',
+  path: '/plan',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPlannerRoute = AuthenticatedPlannerRouteImport.update({
   id: '/planner',
   path: '/planner',
@@ -253,6 +260,11 @@ const ApiPublicRemindersRoute = ApiPublicRemindersRouteImport.update({
 const ApiPublicTasksRoute = ApiPublicTasksRouteImport.update({
   id: '/api/public/tasks',
   path: '/api/public/tasks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTeachRoute = ApiPublicTeachRouteImport.update({
+  id: '/api/public/teach',
+  path: '/api/public/teach',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
@@ -356,6 +368,7 @@ export interface FileRoutesByFullPath {
   '/feedback': typeof AuthenticatedFeedbackRoute
   '/goals': typeof AuthenticatedGoalsRoute
   '/intentions': typeof AuthenticatedIntentionsRoute
+  '/plan': typeof AuthenticatedPlanRoute
   '/planner': typeof AuthenticatedPlannerRoute
   '/playbook': typeof AuthenticatedPlaybookRoute
   '/progress': typeof AuthenticatedProgressRoute
@@ -376,6 +389,7 @@ export interface FileRoutesByFullPath {
   '/api/public/missed': typeof ApiPublicMissedRoute
   '/api/public/reminders': typeof ApiPublicRemindersRoute
   '/api/public/tasks': typeof ApiPublicTasksRouteWithChildren
+  '/api/public/teach': typeof ApiPublicTeachRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/oauth/google-calendar/return': typeof OauthGoogleCalendarReturnRoute
   '/api/public/chats/$id': typeof ApiPublicChatsIdRoute
@@ -410,6 +424,7 @@ export interface FileRoutesByTo {
   '/feedback': typeof AuthenticatedFeedbackRoute
   '/goals': typeof AuthenticatedGoalsRoute
   '/intentions': typeof AuthenticatedIntentionsRoute
+  '/plan': typeof AuthenticatedPlanRoute
   '/planner': typeof AuthenticatedPlannerRoute
   '/playbook': typeof AuthenticatedPlaybookRoute
   '/progress': typeof AuthenticatedProgressRoute
@@ -430,6 +445,7 @@ export interface FileRoutesByTo {
   '/api/public/missed': typeof ApiPublicMissedRoute
   '/api/public/reminders': typeof ApiPublicRemindersRoute
   '/api/public/tasks': typeof ApiPublicTasksRouteWithChildren
+  '/api/public/teach': typeof ApiPublicTeachRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/oauth/google-calendar/return': typeof OauthGoogleCalendarReturnRoute
   '/api/public/chats/$id': typeof ApiPublicChatsIdRoute
@@ -466,6 +482,7 @@ export interface FileRoutesById {
   '/_authenticated/feedback': typeof AuthenticatedFeedbackRoute
   '/_authenticated/goals': typeof AuthenticatedGoalsRoute
   '/_authenticated/intentions': typeof AuthenticatedIntentionsRoute
+  '/_authenticated/plan': typeof AuthenticatedPlanRoute
   '/_authenticated/planner': typeof AuthenticatedPlannerRoute
   '/_authenticated/playbook': typeof AuthenticatedPlaybookRoute
   '/_authenticated/progress': typeof AuthenticatedProgressRoute
@@ -486,6 +503,7 @@ export interface FileRoutesById {
   '/api/public/missed': typeof ApiPublicMissedRoute
   '/api/public/reminders': typeof ApiPublicRemindersRoute
   '/api/public/tasks': typeof ApiPublicTasksRouteWithChildren
+  '/api/public/teach': typeof ApiPublicTeachRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/oauth/google-calendar/return': typeof OauthGoogleCalendarReturnRoute
   '/api/public/chats/$id': typeof ApiPublicChatsIdRoute
@@ -522,6 +540,7 @@ export interface FileRouteTypes {
     | '/feedback'
     | '/goals'
     | '/intentions'
+    | '/plan'
     | '/planner'
     | '/playbook'
     | '/progress'
@@ -542,6 +561,7 @@ export interface FileRouteTypes {
     | '/api/public/missed'
     | '/api/public/reminders'
     | '/api/public/tasks'
+    | '/api/public/teach'
     | '/api/public/version'
     | '/oauth/google-calendar/return'
     | '/api/public/chats/$id'
@@ -576,6 +596,7 @@ export interface FileRouteTypes {
     | '/feedback'
     | '/goals'
     | '/intentions'
+    | '/plan'
     | '/planner'
     | '/playbook'
     | '/progress'
@@ -596,6 +617,7 @@ export interface FileRouteTypes {
     | '/api/public/missed'
     | '/api/public/reminders'
     | '/api/public/tasks'
+    | '/api/public/teach'
     | '/api/public/version'
     | '/oauth/google-calendar/return'
     | '/api/public/chats/$id'
@@ -631,6 +653,7 @@ export interface FileRouteTypes {
     | '/_authenticated/feedback'
     | '/_authenticated/goals'
     | '/_authenticated/intentions'
+    | '/_authenticated/plan'
     | '/_authenticated/planner'
     | '/_authenticated/playbook'
     | '/_authenticated/progress'
@@ -651,6 +674,7 @@ export interface FileRouteTypes {
     | '/api/public/missed'
     | '/api/public/reminders'
     | '/api/public/tasks'
+    | '/api/public/teach'
     | '/api/public/version'
     | '/oauth/google-calendar/return'
     | '/api/public/chats/$id'
@@ -689,6 +713,7 @@ export interface RootRouteChildren {
   ApiPublicMissedRoute: typeof ApiPublicMissedRoute
   ApiPublicRemindersRoute: typeof ApiPublicRemindersRoute
   ApiPublicTasksRoute: typeof ApiPublicTasksRouteWithChildren
+  ApiPublicTeachRoute: typeof ApiPublicTeachRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   OauthGoogleCalendarReturnRoute: typeof OauthGoogleCalendarReturnRoute
   ApiPublicPlanConfirmRoute: typeof ApiPublicPlanConfirmRoute
@@ -827,6 +852,13 @@ declare module '@tanstack/react-router' {
       path: '/intentions'
       fullPath: '/intentions'
       preLoaderRoute: typeof AuthenticatedIntentionsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/plan': {
+      id: '/_authenticated/plan'
+      path: '/plan'
+      fullPath: '/plan'
+      preLoaderRoute: typeof AuthenticatedPlanRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/planner': {
@@ -969,6 +1001,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTasksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/teach': {
+      id: '/api/public/teach'
+      path: '/api/public/teach'
+      fullPath: '/api/public/teach'
+      preLoaderRoute: typeof ApiPublicTeachRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/version': {
       id: '/api/public/version'
       path: '/api/public/version'
@@ -1088,6 +1127,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedFeedbackRoute: typeof AuthenticatedFeedbackRoute
   AuthenticatedGoalsRoute: typeof AuthenticatedGoalsRoute
   AuthenticatedIntentionsRoute: typeof AuthenticatedIntentionsRoute
+  AuthenticatedPlanRoute: typeof AuthenticatedPlanRoute
   AuthenticatedPlannerRoute: typeof AuthenticatedPlannerRoute
   AuthenticatedPlaybookRoute: typeof AuthenticatedPlaybookRoute
   AuthenticatedProgressRoute: typeof AuthenticatedProgressRoute
@@ -1109,6 +1149,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFeedbackRoute: AuthenticatedFeedbackRoute,
   AuthenticatedGoalsRoute: AuthenticatedGoalsRoute,
   AuthenticatedIntentionsRoute: AuthenticatedIntentionsRoute,
+  AuthenticatedPlanRoute: AuthenticatedPlanRoute,
   AuthenticatedPlannerRoute: AuthenticatedPlannerRoute,
   AuthenticatedPlaybookRoute: AuthenticatedPlaybookRoute,
   AuthenticatedProgressRoute: AuthenticatedProgressRoute,
@@ -1194,6 +1235,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMissedRoute: ApiPublicMissedRoute,
   ApiPublicRemindersRoute: ApiPublicRemindersRoute,
   ApiPublicTasksRoute: ApiPublicTasksRouteWithChildren,
+  ApiPublicTeachRoute: ApiPublicTeachRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   OauthGoogleCalendarReturnRoute: OauthGoogleCalendarReturnRoute,
   ApiPublicPlanConfirmRoute: ApiPublicPlanConfirmRoute,

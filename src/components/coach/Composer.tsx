@@ -1,11 +1,11 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
-import { ArrowUp, CalendarClock, GitCompareArrows, ListPlus, Loader2, Mic, Plus, RotateCcw, Square, Target, X } from "lucide-react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { ArrowUp, CalendarClock, GitCompareArrows, GraduationCap, Plug, ListPlus, Loader2, Mic, Plus, RotateCcw, Square, Target, X } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useDictation } from "@/lib/useDictation";
 import { cn } from "@/lib/utils";
 
 export type ComposerHandle = { focus: () => void };
-export type ComposerAction = "plan" | "replan" | "capture" | "goal" | "decide";
+export type ComposerAction = "plan" | "replan" | "capture" | "goal" | "decide" | "connect" | "teach";
 
 const ACTIONS: Array<{ id: ComposerAction; label: string; icon: typeof Plus }> = [
   { id: "plan", label: "Plan day", icon: CalendarClock },
@@ -29,8 +29,10 @@ export const Composer = forwardRef<
     onAction: (a: ComposerAction) => void;
     busy: boolean;
     aiAvailable: boolean;
+    /** Shown only to the verified founder or an authorised editor. */
+    canTeach?: boolean;
   }
->(function Composer({ value, onChange, onSend, onStop, onAction, busy, aiAvailable }, ref) {
+>(function Composer({ value, onChange, onSend, onStop, onAction, busy, aiAvailable, canTeach }, ref) {
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const valueRef = useRef(value);
   valueRef.current = value;
@@ -115,6 +117,15 @@ export const Composer = forwardRef<
                     <a.icon className="mr-2 h-4 w-4" /> {a.label}
                   </DropdownMenuItem>
                 ))}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="min-h-11 md:min-h-9" onSelect={() => onAction("connect")}>
+                  <Plug className="mr-2 h-4 w-4" /> Connect accounts
+                </DropdownMenuItem>
+                {canTeach && (
+                  <DropdownMenuItem className="min-h-11 md:min-h-9" onSelect={() => onAction("teach")}>
+                    <GraduationCap className="mr-2 h-4 w-4" /> Teach Silicon AI
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
             <textarea

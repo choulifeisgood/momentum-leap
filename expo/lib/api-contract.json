@@ -1337,6 +1337,32 @@
       }
     },
     {
+      "name": "getTeachAccess",
+      "method": "GET",
+      "path": "/api/public/teach",
+      "file": "src/routes/api/public/teach.ts",
+      "summary": "Whether the signed-in person is the founder or an authorised editor. Returns no teaching content.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "editor": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "editor"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listChats",
       "method": "GET",
       "path": "/api/public/chats",
@@ -2144,6 +2170,46 @@
       }
     },
     {
+      "name": "saveTeachDraft",
+      "method": "POST",
+      "path": "/api/public/teach",
+      "file": "src/routes/api/public/teach.ts",
+      "summary": "Founder or editor only: saves a plain-English note as a draft. Drafts reach chat only after Apply update on the website.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 6000
+          },
+          "example": {
+            "default": "",
+            "type": "string",
+            "maxLength": 3000
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "searchDocs",
       "method": "POST",
       "path": "/api/public/docs/search",
@@ -2901,7 +2967,7 @@
     "src/lib/appUserConnections.server.ts": "sha256:ef37f8a981f3a3184b30cad3adda8f6c069bad45602013a748fca34910a82577",
     "src/lib/calendar.server.ts": "sha256:5ab92c26822b7d099a3d32068d7028d1ec35c22f998c98e95575d0193ffdda6a",
     "src/lib/chatCursor.ts": "sha256:d944532e13d1138c22f0f3d9b2f96df98c0c0f1670244b894ea93ac86a3016a7",
-    "src/lib/coach.server.ts": "sha256:285effbdf25b805f770c2bc5891a94ee0c66c5cb0de400af3057efe378e95dcb",
+    "src/lib/coach.server.ts": "sha256:c26237d747101e8429254523cede761859498e8638201431f129eecc6c116dd7",
     "src/lib/coachContext.server.ts": "sha256:33e6e2de12f9f2b0e288f0efda0814c6adce4c8ad1430a48606e8ea9bb1cf56d",
     "src/lib/environment.server.ts": "sha256:2845a9171a96724836a90a69839844f0367412f06929c90ca7dd8238e42e9505",
     "src/lib/environment.ts": "sha256:1de17e35b240d93b010ed057817671871de8ee916d06295c5dd81dafe6843cf8",
@@ -2909,6 +2975,7 @@
     "src/lib/gdocs.ts": "sha256:fbc686ce8e210a5134e898ac6ce5a8d62b8587eea7d91793152e38be572135a8",
     "src/lib/gmail.server.ts": "sha256:6e9d38166a1f5c96813097e8e5506b8e3570031a988ef56c765151b8aa7af98e",
     "src/lib/gmail.ts": "sha256:50038a83ca9e6b80d65d05d8440ae70b58d054b87f6107cb877b7042c95f8ca0",
+    "src/lib/guidance.ts": "sha256:82abcdf8ada89d0501c1bc644422b20b03de8495fc7b30c97e2c8befefd03776",
     "src/lib/offlineCoach.ts": "sha256:6cfbc4f2b4907113f68a10a6791184dabed1cafa8c3d22874787a49d32f6359a",
     "src/lib/phoneTasks.server.ts": "sha256:74db30f4d20280fdc25e0dccc1f7086eae0a8b5d9bd6ea310f541a22d5ed59c6",
     "src/lib/planDay.server.ts": "sha256:2f8e85277a520138ae896075f3849af3c00cb4b5d4887bf22320f52cf855c8dd",
@@ -2918,9 +2985,10 @@
     "src/lib/replyRevision.ts": "sha256:e79771598b7de0555e3889c51e3b280e3b413f6148c92332322d2b42b700fad5",
     "src/lib/schedule.ts": "sha256:1dc9a48f4ba00cbe5b32857e0b4f8dbd55eb21d89b6ad1fc73796d6ec888f581",
     "src/lib/selector.ts": "sha256:7c3128c6f0b8dcea09173474c4ba3f1b4b4f89f8b567d1795404f80945060188",
-    "src/lib/studio.server.ts": "sha256:43a72315c353f0644ae6bd986bac310e4ff8259d526f6a4afbcecfdf22947e17",
+    "src/lib/studio.server.ts": "sha256:807317a01a0cbec4a27e2ca8af60998cecc1be015c753b0cbc76a736363277f2",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/lib/taskTracking.ts": "sha256:71e48dabed159629bb04771362da31cb2e92fe3d3404cfc26cc9a4650c181241",
+    "src/lib/teach.server.ts": "sha256:636da2703607611392df02832ca00239e9198475de15ef55657482b0133febbb",
     "src/router.tsx": "sha256:72b68964d3f55ba4f7dcf2a04aad9d97d7c61fabad13aec1d298f1e39ee59fcc",
     "src/routes/api/public/ai-access.ts": "sha256:a86197a1dce1209a4a764ab689f9ac20b5a954651a34b575450e7ae9d8eaa6b5",
     "src/routes/api/public/chat-messages.ts": "sha256:eb836f61e4e108d1dc8ab39c102a95f08edccda3132af183da9c6e2b9f6e25d3",
@@ -2946,6 +3014,7 @@
     "src/routes/api/public/reminders.ts": "sha256:0d506e2e9997ee048d22d1d1a5bc80e159476616676b0a83d777fb8874514879",
     "src/routes/api/public/tasks.$id.ts": "sha256:e59c55a3b7c59ee377f009b62ecdcd70e5bc56219ed0f470285b7cc96ff113c0",
     "src/routes/api/public/tasks.ts": "sha256:62ded97ed7e25a68102a39b176618bc5a7d07a714777c40fa0dcb5d85537ba13",
+    "src/routes/api/public/teach.ts": "sha256:d06043db32a0e9b5f2ca5148e005c3ed6b33c5373f2e7083b304b56c881b817d",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
     "src/start.ts": "sha256:14a377e6b881f57c252819c5c5d254f89d8c916f0090837224df4a8d5a0f608e"
   }

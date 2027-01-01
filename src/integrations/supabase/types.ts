@@ -612,6 +612,77 @@ export type Database = {
           },
         ]
       }
+      studio_guidance: {
+        Row: {
+          activated_at: string | null
+          created_at: string
+          created_by: string
+          environment: string
+          id: string
+          is_active: boolean
+          note: string
+          snapshot: NonNullable<Json>
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          activated_at?: string | null
+          created_at?: string
+          created_by: string
+          environment: string
+          id?: string
+          is_active?: boolean
+          note?: string
+          snapshot: NonNullable<Json>
+          version: number
+        }
+        Update: {
+          activated_at?: string | null
+          created_at?: string
+          created_by?: string
+          environment?: string
+          id?: string
+          is_active?: boolean
+          note?: string
+          snapshot?: NonNullable<Json>
+          version?: number
+        }
+        Relationships: []
+      }
+      studio_guidance_notes: {
+        Row: {
+          body: string
+          created_at: string
+          created_by: string
+          example: string
+          id: string
+          source: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          created_by: string
+          example?: string
+          id?: string
+          source?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          created_by?: string
+          example?: string
+          id?: string
+          source?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       studio_lessons: {
         Row: {
           abstain_when: string
@@ -857,9 +928,22 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      activate_studio_guidance: {
+        Args: { guidance_id: string; turn_on: boolean }
+        Returns: undefined
+      }
       activate_studio_release: {
         Args: { event_action: string; release_id: string; turn_on: boolean }
         Returns: undefined
+      }
+      apply_studio_guidance: {
+        Args: {
+          change_note: string
+          env: string
+          guidance: Json
+          note_ids: string[]
+        }
+        Returns: number
       }
       has_role: {
         Args: {

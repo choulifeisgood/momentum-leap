@@ -348,6 +348,17 @@ export function getTask(input: GetTaskInput): Promise<GetTaskOutput> {
   return api.get<GetTaskOutput>(`/api/public/tasks/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface GetTeachAccessInput {
+  [k: string]: never | undefined;
+}
+export interface GetTeachAccessOutput {
+  editor: boolean;
+}
+/** Whether the signed-in person is the founder or an authorised editor. Returns no teaching content. */
+export function getTeachAccess(input: GetTeachAccessInput = {}): Promise<GetTeachAccessOutput> {
+  return api.get<GetTeachAccessOutput>(`/api/public/teach` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface ListChatsInput {
   q?: string;
   offset?: string;
@@ -523,6 +534,18 @@ export interface RescheduleMissedOutput {
 /** Moves the missed tasks the person approved, checking each slot again. */
 export function rescheduleMissed(input: RescheduleMissedInput): Promise<RescheduleMissedOutput> {
   return api.post<RescheduleMissedOutput>(`/api/public/missed`, input);
+}
+
+export interface SaveTeachDraftInput {
+  body: string;
+  example?: string;
+}
+export interface SaveTeachDraftOutput {
+  id: string;
+}
+/** Founder or editor only: saves a plain-English note as a draft. Drafts reach chat only after Apply update on the website. */
+export function saveTeachDraft(input: SaveTeachDraftInput): Promise<SaveTeachDraftOutput> {
+  return api.post<SaveTeachDraftOutput>(`/api/public/teach`, input);
 }
 
 export interface SearchDocsInput {

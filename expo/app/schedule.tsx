@@ -91,7 +91,7 @@ export default function Schedule() {
       <FlatList
         data={tasks ?? []}
         keyExtractor={(t) => t.id}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: insets.bottom + 96, width: "100%", maxWidth: 768, alignSelf: "center" }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: insets.bottom + 152, width: "100%", maxWidth: 768, alignSelf: "center" }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -172,6 +172,9 @@ export default function Schedule() {
       <View style={{ position: "absolute", left: 0, right: 0, bottom: insets.bottom + 12 }} className="items-center px-margin" pointerEvents="box-none">
         <Pressable accessibilityRole="button" accessibilityLabel="Plan day" onPress={() => router.push("/plan")} className="min-h-[50px] w-full max-w-[420px] items-center justify-center rounded-full bg-foreground active:opacity-80">
           <Text className="text-[17px] font-semibold text-background">Plan day</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Goals" onPress={() => router.push("/goals")} className="mt-[8px] min-h-[44px] w-full max-w-[420px] items-center justify-center rounded-full bg-secondary active:opacity-80">
+          <Text className="text-[17px] text-foreground">Goals</Text>
         </Pressable>
       </View>
     </View>

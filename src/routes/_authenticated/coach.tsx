@@ -7,6 +7,7 @@ import remarkGfm from "remark-gfm";
 import { ArrowDown, BookOpen, Check, CloudOff, Copy, RotateCcw, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getCoachHome, sendCoachMessage } from "@/lib/coach.functions";
+import { getStudioAccess } from "@/lib/studio.functions";
 import { ReplyVersionControl, useReplyVersions, versionTime } from "@/components/coach/ReplyVersions";
 import { MAX_REVISIONS, retryLimitReached } from "@/lib/replyRevision";
 import type { Citation, CoachMessage, Proposal } from "@/lib/coachTypes";
@@ -45,6 +46,9 @@ function CoachPage() {
   const { user } = useAuth();
   const userId = user!.id;
   const navigate = useNavigate();
+  // Same cached answer the account menu uses; the server decides, and /studio checks again.
+  const accessFn = useServerFn(getStudioAccess);
+  const canTeach = useQuery({ queryKey: ["studio-access", user?.id], enabled: !!user?.id, queryFn: () => accessFn(), staleTime: 5 * 60_000, retry: false }).data?.editor === true;
   const qc = useQueryClient();
   const sendFn = useServerFn(sendCoachMessage);
   const homeFn = useServerFn(getCoachHome);
@@ -296,6 +300,8 @@ function CoachPage() {
 
   const onAction = (a: ComposerAction) => {
     if (a === "plan") setPlanOpen(true);
+    else if (a === "connect") void navigate({ to: "/connections" });
+    else if (a === "teach") void navigate({ to: "/studio" });
     else if (a === "replan") void send("Reschedule what I missed");
     else {
       setInput(a === "capture" ? "Add tasks:\n" : a === "goal" ? "My goal is " : "Help me decide between ");
@@ -315,7 +321,7 @@ function CoachPage() {
   const lastAssistantId = [...messages].reverse().find((m) => m.role === "assistant")?.id;
   const empty = messages.length === 0 && !loading && !busy && !loadError && !reopening;
   const composer = (
-    <Composer ref={composerRef} value={input} onChange={setInput} onSend={submit} onStop={stop} onAction={onAction} busy={busy} aiAvailable={aiAvailable} />
+    <Composer ref={composerRef} value={input} onChange={setInput} onSend={submit} onStop={stop} onAction={onAction} busy={busy} aiAvailable={aiAvailable} canTeach={canTeach} />
   );
 
   if (empty) {

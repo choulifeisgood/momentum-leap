@@ -2,13 +2,13 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ChevronsUpDown, FlaskConical, LogOut, Menu, MoreHorizontal, PanelLeft, Search, Settings, SquarePen, X } from "lucide-react";
+import { ChevronsUpDown, GraduationCap, LogOut, Menu, PanelLeft, Search, Settings, SquarePen, X } from "lucide-react";
 import { CommandPalette } from "@/components/CommandPalette";
 import { CheckInModal } from "@/components/CheckInModal";
 import { ChatHistory } from "@/components/ChatHistory";
 import { NudgeBanner } from "@/components/NudgeBanner";
 import { LogoMark } from "@/components/Logo";
-import { MORE_NAV, PRIMARY_NAV } from "@/components/nav";
+import { MORE_NAV, PLAN_NAV, PRIMARY_NAV } from "@/components/nav";
 import { useAuth } from "@/lib/auth";
 import { hasCapture, launch } from "@/lib/capture";
 import { getStudioAccess } from "@/lib/studio.functions";
@@ -36,38 +36,6 @@ const row = (compact: boolean, active = false) =>
     compact ? "h-10 w-10 justify-center" : "min-h-11 w-full px-2.5 md:min-h-9",
     active ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground" : "text-sidebar-foreground hover:bg-sidebar-accent/70",
   );
-
-function MoreMenu({ compact, path, onNavigate }: { compact: boolean; path: string; onNavigate?: () => void }) {
-  const navigate = useNavigate();
-  const inMore = MORE_NAV.some((i) => isActive(path, i.to));
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button type="button" title="More" aria-label="More tools" className={row(compact, inMore)}>
-          <MoreHorizontal className="h-4 w-4 shrink-0" />
-          {!compact && <span className="flex-1 text-left">More</span>}
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent side="right" align="start" className="w-52">
-        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">More tools</DropdownMenuLabel>
-        {MORE_NAV.map((item) => {
-          const Icon = item.icon;
-          return (
-            <DropdownMenuItem
-              key={item.to}
-              onSelect={() => {
-                onNavigate?.();
-                navigate({ to: item.to });
-              }}
-            >
-              <Icon className="mr-2 h-4 w-4" /> {item.label}
-            </DropdownMenuItem>
-          );
-        })}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
 
 function SidebarBody({ compact, onNavigate, onToggle, editor }: { compact: boolean; onNavigate?: () => void; onToggle?: () => void; editor: boolean }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
@@ -127,20 +95,15 @@ function SidebarBody({ compact, onNavigate, onToggle, editor }: { compact: boole
       <nav aria-label="Main" className={cn("mt-3 shrink-0 space-y-0.5", compact ? "flex flex-col items-center" : "px-2")}>
         {PRIMARY_NAV.map((item) => {
           const Icon = item.icon;
+          // Plan stays highlighted on every page that lives under it.
+          const active = item.to === "/plan" ? isActive(path, "/plan") || [...PLAN_NAV, ...MORE_NAV].some((i) => isActive(path, i.to)) : isActive(path, item.to);
           return (
-            <Link key={item.to} to={item.to} onClick={onNavigate} title={item.label} className={row(compact, isActive(path, item.to))}>
+            <Link key={item.to} to={item.to} onClick={onNavigate} title={item.label} aria-current={active ? "page" : undefined} className={row(compact, active)}>
               <Icon className="h-4 w-4 shrink-0" />
               {!compact && item.label}
             </Link>
           );
         })}
-        {editor && (
-          <Link to="/studio" onClick={onNavigate} title="Studio" className={row(compact, isActive(path, "/studio"))}>
-            <FlaskConical className="h-4 w-4 shrink-0" />
-            {!compact && "Studio"}
-          </Link>
-        )}
-        <MoreMenu compact={compact} path={path} {...(onNavigate ? { onNavigate } : {})} />
       </nav>
 
       {compact ? <div className="flex-1" /> : <ChatHistory search={search} {...(onNavigate ? { onNavigate } : {})} />}
@@ -162,6 +125,13 @@ function SidebarBody({ compact, onNavigate, onToggle, editor }: { compact: boole
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="start" className="w-56">
             <DropdownMenuLabel className="truncate text-xs font-normal text-muted-foreground">{email}</DropdownMenuLabel>
+            {editor && (
+              <DropdownMenuItem asChild>
+                <Link to="/studio" onClick={onNavigate}>
+                  <GraduationCap className="mr-2 h-4 w-4" /> Teach Silicon AI
+                </Link>
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem asChild>
               <Link to="/settings" onClick={onNavigate}>
                 <Settings className="mr-2 h-4 w-4" /> Settings

@@ -28,9 +28,11 @@ type Props = {
   onNew: () => void;
   onDeleted: (id: string) => void;
   onRenamed: (id: string, title: string) => void;
+  /** True only when the server says this account is the founder or an authorised editor. */
+  canTeach?: boolean;
 };
 
-export function HistoryDrawer({ open, onClose, activeId, email, version, onPick, onNew, onDeleted, onRenamed }: Props) {
+export function HistoryDrawer({ open, onClose, activeId, email, version, onPick, onNew, onDeleted, onRenamed, canTeach }: Props) {
   const insets = useSafeAreaInsets();
   const c = useThemeColors();
   const { width } = useWindowDimensions();
@@ -96,7 +98,7 @@ export function HistoryDrawer({ open, onClose, activeId, email, version, onPick,
     setNote(null);
   };
 
-  const go = (path: "/schedule" | "/goals" | "/settings" | "/plan") => {
+  const go = (path: "/schedule" | "/connections" | "/settings" | "/teach") => {
     onClose();
     router.push(path);
   };
@@ -125,10 +127,11 @@ export function HistoryDrawer({ open, onClose, activeId, email, version, onPick,
     }
   };
 
-  const nav: Array<{ label: string; path: "/schedule" | "/goals" | "/settings"; icon: "calendar" | "flag" | "gearshape" }> = [
-    { label: "Schedule", path: "/schedule", icon: "calendar" },
-    { label: "Goals", path: "/goals", icon: "flag" },
+  const nav: Array<{ label: string; path: "/schedule" | "/connections" | "/settings" | "/teach"; icon: "calendar" | "link" | "gearshape" | "lightbulb" }> = [
+    { label: "Plan", path: "/schedule", icon: "calendar" },
+    { label: "Connections", path: "/connections", icon: "link" },
     { label: "Settings", path: "/settings", icon: "gearshape" },
+    ...(canTeach ? [{ label: "Teach Silicon AI", path: "/teach" as const, icon: "lightbulb" as const }] : []),
   ];
 
   return (
