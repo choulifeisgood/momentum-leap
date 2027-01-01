@@ -13,3 +13,5 @@
 - [ ] Assistant bridge goes live once the owner turns on assistant sign-in and publishes
 - [x] Phone: retry rewrites the one reply in place (earlier answers kept in its revisions, saved cards never reopened); pause is stored and holds through reload
 - [ ] Real-device check of the phone app (notifications, dictation, keyboard, Gmail sign-in sheet)
+- [x] Simplified navigation (Chat, Plan, Connections, Settings) on web and phone; Teach Silicon AI workspace with versioned founder guidance, preview, apply and rollback; existing Studio under Advanced
+- [ ] Founder-side Teach flow (save, apply, roll back) exercised signed in as the founder — needs the founder account; no test role was granted
