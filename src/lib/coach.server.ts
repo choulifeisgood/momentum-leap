@@ -17,7 +17,7 @@ import {
 } from "@/lib/schedule";
 import { AI_MODEL, aiAccess, aiJSONResult, aiStatus } from "@/lib/ai.server";
 import { activeGuidance, activeMethod } from "@/lib/studio.server";
-import { GUIDANCE_RULE, guidanceBlock, offlineGuidanceLine } from "@/lib/guidance";
+import { GUIDANCE_RULE, guidanceBlock } from "@/lib/guidance";
 import { excerpt, loadCoachContext, matchPlaybook, type CoachContext } from "@/lib/coachContext.server";
 import { offlineCoach, type WeekStats } from "@/lib/offlineCoach";
 import { createCalendarEvent } from "@/lib/calendar.server";
@@ -118,14 +118,12 @@ function contextBlock(ctx: CoachContext, snippets: PlaybookSnippet[]) {
       ? ctx.calendar.ok
         ? {
             connected: true,
-            events: ctx.calendar.events
-              .slice(0, 40)
-              .map((e) => ({
-                title: e.summary,
-                start_local: localDateTime(e.start, ctx.tz),
-                end_local: localDateTime(e.end, ctx.tz),
-                all_day: e.allDay,
-              })),
+            events: ctx.calendar.events.slice(0, 40).map((e) => ({
+              title: e.summary,
+              start_local: localDateTime(e.start, ctx.tz),
+              end_local: localDateTime(e.end, ctx.tz),
+              all_day: e.allDay,
+            })),
           }
         : { connected: true, unavailable: true }
       : { connected: false },
@@ -207,15 +205,13 @@ export async function sendCoachMessageImpl(
     .eq("conversation_id", conversationId)
     .order("created_at", { ascending: false })
     .limit(14);
-  const { error: userErr } = await sb
-    .from("conversation_messages")
-    .insert({
-      id: data.clientMessageId,
-      conversation_id: conversationId,
-      user_id: userId,
-      role: "user",
-      content: data.message,
-    });
+  const { error: userErr } = await sb.from("conversation_messages").insert({
+    id: data.clientMessageId,
+    conversation_id: conversationId,
+    user_id: userId,
+    role: "user",
+    content: data.message,
+  });
   if (userErr && userErr.code !== "23505") throw new Error("Could not save your message.");
 
   // A message that is already stored may already have its reply. There is one reply per message:
@@ -375,8 +371,7 @@ export async function sendCoachMessageImpl(
       const why = method.lesson.why.trim();
       reply += `\n\n**Method — ${method.lesson.title}:** ${(method.lesson.action.trim() || method.lesson.principle.trim()).slice(0, 700)}${why ? `\n\n**Why it works:** ${why.slice(0, 400)}` : ""}`;
     }
-    // Local coaching has no model to read the guidance, so the founder note that fits is quoted as written.
-    reply += offlineGuidanceLine(guidance, data.message);
+    // Keep raw founder notes private when a model cannot apply them.
   }
 
   // 5. Conflict-checked cards

@@ -35,6 +35,8 @@ export function TeachWorkspace() {
   const run = useServerFn(rehearseGuidance);
   const checkAI = useServerFn(getAiStatus);
   const model = useQuery({ queryKey: ["studio-model-status"], queryFn: () => checkAI(), retry: false });
+  const [ideal, setIdeal] = useState("");
+  const [pairs, setPairs] = useState<Array<{ question: string; answer: string }>>([]);
   const [situation, setSituation] = useState("");
   const rehearsal = useMutation({ mutationFn: (data: { text: string; situation: string }) => run({ data }) });
   const loadFn = useServerFn(getTeach);
@@ -124,7 +126,10 @@ export function TeachWorkspace() {
       }
       parts.push(await f.text());
     }
-    if (parts.length) setBody((b) => [b.trim(), ...parts].filter(Boolean).join("\n\n").slice(0, 6000));
+    const merged = [body.trim(), ...parts].filter(Boolean).join("\n\n");
+    if (merged.length > 6000)
+      return void toast.error("This would exceed 6,000 characters. Split it into notes. Nothing was added.");
+    if (parts.length) setBody(merged);
   };
 
   if (teach.isPending)
@@ -179,7 +184,7 @@ export function TeachWorkspace() {
             : model.isError
               ? "Gemini status unavailable."
               : (model.data?.reason ?? "Checking Gemini availability…")}{" "}
-          Rules-based replies can only match keywords. Applying notes does not train model weights.
+          Rules-based replies do not use your free-form notes. Applying notes does not train model weights.
         </p>
         {incomplete.length > 0 && (
           <p role="alert" className="mt-2 font-medium">
@@ -219,6 +224,16 @@ export function TeachWorkspace() {
             ref={areaRef}
             value={body}
             maxLength={6000}
+            onPaste={(e) => {
+              const el = e.currentTarget;
+              if (
+                body.length - (el.selectionEnd - el.selectionStart) + e.clipboardData.getData("text/plain").length >
+                6000
+              ) {
+                e.preventDefault();
+                toast.error("Paste up to 6,000 characters per note. Nothing was cut or saved.");
+              }
+            }}
             rows={5}
             onChange={(e) => setBody(e.target.value)}
             onKeyDown={(e) => {
@@ -390,6 +405,84 @@ export function TeachWorkspace() {
             Save your correction as a draft and try it again. Apply only when satisfied.
           </p>
         </div>
+        <details className="mt-4 rounded-xl border p-3">
+          <summary className="cursor-pointer text-sm font-medium">
+            Prepare Gemini training examples · {pairs.length}
+          </summary>
+          <p className="my-2 text-sm text-muted-foreground">
+            Enter a fictional situation above and your ideal reply below. Examples stay in this tab until you leave.
+            Download before closing. Only these pairs go into the file. No customer records, private messages or account
+            data are pulled in.
+          </p>
+          <Textarea
+            aria-label="Ideal response"
+            value={ideal}
+            onChange={(e) => setIdeal(e.target.value)}
+            placeholder="Write the complete answer you would want Silicon AI to give."
+          />
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!situation.trim() || !ideal.trim()}
+              onClick={() => {
+                setPairs((prev) => [
+                  ...prev.filter((p) => p.question !== situation.trim()),
+                  { question: situation.trim(), answer: ideal.trim() },
+                ]);
+                setIdeal("");
+                setSituation("");
+              }}
+            >
+              Save example in this tab
+            </Button>
+            <Button
+              type="button"
+              disabled={!pairs.length}
+              onClick={() => {
+                const jsonl =
+                  pairs
+                    .map((p) =>
+                      JSON.stringify({
+                        contents: [
+                          { role: "user", parts: [{ text: p.question }] },
+                          { role: "model", parts: [{ text: p.answer }] },
+                        ],
+                      }),
+                    )
+                    .join("\n") + "\n";
+                const url = URL.createObjectURL(new Blob([jsonl], { type: "application/x-ndjson" }));
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "silicon-examples.jsonl";
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 3000);
+              }}
+            >
+              Download JSONL
+            </Button>
+          </div>
+          {pairs.map((p) => (
+            <div key={p.question} className="mt-2 flex items-center gap-2 text-sm">
+              <button
+                type="button"
+                className="min-w-0 flex-1 truncate text-left underline"
+                onClick={() => {
+                  setSituation(p.question);
+                  setIdeal(p.answer);
+                }}
+              >
+                {p.question}
+              </button>
+              <button type="button" onClick={() => setPairs((prev) => prev.filter((x) => x !== p))}>
+                Remove
+              </button>
+            </div>
+          ))}
+          <p className="mt-2 text-xs text-muted-foreground">
+            A training job is separate and may cost money. Downloading never starts a job.
+          </p>
+        </details>
         <details className="mt-4">
           <summary className="cursor-pointer text-sm">
             Exact guidance · {d.previewText.length} / 12,000 characters

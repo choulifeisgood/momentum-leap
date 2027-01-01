@@ -3,8 +3,8 @@
 // This is instruction text. It does not retrain or fine-tune any model.
 
 export const BUILT_IN_GUIDANCE_VERSION = 1;
-export const MAX_NOTE = 4000;
-export const MAX_EXAMPLE = 2000;
+export const MAX_NOTE = 6000;
+export const MAX_EXAMPLE = 3000;
 export const MAX_NOTES = 60;
 export const MAX_BLOCK = 12000;
 
@@ -41,7 +41,10 @@ export type GuidanceSnapshot = { builtIn: number; notes: GuidanceNote[] };
 /** version null: no founder version is live here, so only the built-in defaults apply. */
 export type ActiveGuidance = { version: number | null; snapshot: GuidanceSnapshot };
 
-export const BUILT_IN_ONLY: ActiveGuidance = { version: null, snapshot: { builtIn: BUILT_IN_GUIDANCE_VERSION, notes: [] } };
+export const BUILT_IN_ONLY: ActiveGuidance = {
+  version: null,
+  snapshot: { builtIn: BUILT_IN_GUIDANCE_VERSION, notes: [] },
+};
 
 /** The one sentence the system prompt carries so guidance can never outrank the product's rules. */
 export const GUIDANCE_RULE =
@@ -51,16 +54,20 @@ const BLOCK_TAGS = /<\/?\s*(founder_guidance|method|context|playbook|message|sys
 
 /** Exact words kept; only control characters and prompt-section tags are removed. */
 export function cleanGuidanceText(text: string, max: number): string {
-  return text
-    .replace(/\r\n?/g, "\n")
-    // eslint-disable-next-line no-control-regex
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200D\uFEFF]/g, "")
-    .replace(BLOCK_TAGS, "")
-    .trim()
-    .slice(0, max);
+  return (
+    text
+      .replace(/\r\n?/g, "\n")
+      // eslint-disable-next-line no-control-regex
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200D\uFEFF]/g, "")
+      .replace(BLOCK_TAGS, "")
+      .trim()
+      .slice(0, max)
+  );
 }
 
-export function snapshotFromNotes(notes: ReadonlyArray<{ id: string; body: string; example?: string | null }>): GuidanceSnapshot {
+export function snapshotFromNotes(
+  notes: ReadonlyArray<{ id: string; body: string; example?: string | null }>,
+): GuidanceSnapshot {
   const out: GuidanceNote[] = [];
   for (const n of notes) {
     const body = cleanGuidanceText(n.body, MAX_NOTE);
@@ -73,12 +80,17 @@ export function snapshotFromNotes(notes: ReadonlyArray<{ id: string; body: strin
 
 /** Stored snapshots are read defensively: anything malformed falls back to the built-in defaults. */
 export function parseSnapshot(raw: unknown): GuidanceSnapshot {
-  const notes = raw && typeof raw === "object" && Array.isArray((raw as { notes?: unknown }).notes) ? ((raw as { notes: unknown[] }).notes as unknown[]) : [];
+  const notes =
+    raw && typeof raw === "object" && Array.isArray((raw as { notes?: unknown }).notes)
+      ? ((raw as { notes: unknown[] }).notes as unknown[])
+      : [];
   return snapshotFromNotes(
     notes.flatMap((n) => {
       if (!n || typeof n !== "object") return [];
       const r = n as Record<string, unknown>;
-      return typeof r["id"] === "string" && typeof r["body"] === "string" ? [{ id: r["id"], body: r["body"], example: typeof r["example"] === "string" ? r["example"] : "" }] : [];
+      return typeof r["id"] === "string" && typeof r["body"] === "string"
+        ? [{ id: r["id"], body: r["body"], example: typeof r["example"] === "string" ? r["example"] : "" }]
+        : [];
     }),
   );
 }
@@ -86,7 +98,8 @@ export function parseSnapshot(raw: unknown): GuidanceSnapshot {
 /** The text chat receives, and exactly what the founder sees in the preview. */
 export function guidanceText(snapshot: GuidanceSnapshot): string {
   const parts: string[] = [];
-  for (const section of BUILT_IN_GUIDANCE) parts.push(`${section.title} (built-in)\n${section.points.map((p) => `- ${p}`).join("\n")}`);
+  for (const section of BUILT_IN_GUIDANCE)
+    parts.push(`${section.title} (built-in)\n${section.points.map((p) => `- ${p}`).join("\n")}`);
   if (snapshot.notes.length) {
     parts.push(
       `Founder guidance\n${snapshot.notes.map((n, i) => `${i + 1}. ${n.body}${n.example ? `\n   Example: ${n.example}` : ""}`).join("\n")}`,
@@ -96,7 +109,9 @@ export function guidanceText(snapshot: GuidanceSnapshot): string {
 }
 
 export function guidanceLabel(active: ActiveGuidance): string {
-  return active.version == null ? `Built-in guidance ${active.snapshot.builtIn}` : `Founder guidance v${active.version}`;
+  return active.version == null
+    ? `Built-in guidance ${active.snapshot.builtIn}`
+    : `Founder guidance v${active.version}`;
 }
 
 /** The block added to the model request. */
@@ -104,7 +119,11 @@ export function guidanceBlock(active: ActiveGuidance): string {
   return `<founder_guidance version="${active.version ?? `built-in-${active.snapshot.builtIn}`}">\n${guidanceText(active.snapshot)}\n</founder_guidance>\n`;
 }
 
-const STOP = new Set("about after again always because before being between could every first from have into just more most much must never only other should some than that their them then there these they this those through very what when where which while will with would your".split(" "));
+const STOP = new Set(
+  "about after again always because before being between could every first from have into just more most much must never only other should some than that their them then there these they this those through very what when where which while will with would your".split(
+    " ",
+  ),
+);
 const tokens = (s: string) => new Set((s.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) ?? []).filter((t) => !STOP.has(t)));
 
 /** The founder note that speaks to this message, for local coaching. Null when none clearly does. */
