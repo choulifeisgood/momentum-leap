@@ -13,6 +13,8 @@ import { MAX_REVISIONS, retryLimitReached } from "@/lib/replyRevision";
 import type { Citation, CoachMessage, Proposal } from "@/lib/coachTypes";
 import { useAuth } from "@/lib/auth";
 import { browserTz } from "@/lib/schedule";
+import { BriefDialog, briefKey, checkedLabel, type BriefData } from "@/components/context/BriefDialog";
+import { briefMe, getContextSettings } from "@/lib/context.functions";
 import { Composer, type ComposerAction, type ComposerHandle } from "@/components/coach/Composer";
 import { PlanDayDialog } from "@/components/coach/PlanDayDialog";
 import { MailComposeDialog } from "@/components/google/MailComposeDialog";
@@ -66,6 +68,12 @@ function CoachPage() {
   const [planOpen, setPlanOpen] = useState(false);
   const [mailOpen, setMailOpen] = useState(false);
   const [eventOpen, setEventOpen] = useState(false);
+  const [briefOpen, setBriefOpen] = useState(false);
+  const ctxFn = useServerFn(getContextSettings);
+  const briefFn = useServerFn(briefMe);
+  const ctx = useQuery({ queryKey: ["context-settings"], queryFn: () => ctxFn(), staleTime: 5 * 60_000, retry: false });
+  // Only when the person switched on "Refresh when I open chat": built once on opening, never on a timer or on window focus.
+  const autoBrief = useQuery({ queryKey: briefKey(userId), queryFn: () => briefFn({ data: { tz } }) as Promise<BriefData>, enabled: ctx.data?.autoRefresh === true, staleTime: 60_000, retry: false, refetchOnWindowFocus: false, refetchOnReconnect: false });
   const [reopening, setReopening] = useState(() => launch.reopenLatest);
 
   const turnRef = useRef(0);
@@ -304,6 +312,7 @@ function CoachPage() {
 
   const onAction = (a: ComposerAction) => {
     if (a === "plan") setPlanOpen(true);
+    else if (a === "brief") setBriefOpen(true);
     else if (a === "email") setMailOpen(true);
     else if (a === "event") setEventOpen(true);
     else if (a === "connect") void navigate({ to: "/connections" });
@@ -327,7 +336,16 @@ function CoachPage() {
   const lastAssistantId = [...messages].reverse().find((m) => m.role === "assistant")?.id;
   const empty = messages.length === 0 && !loading && !busy && !loadError && !reopening;
   const composer = (
-    <Composer ref={composerRef} value={input} onChange={setInput} onSend={submit} onStop={stop} onAction={onAction} busy={busy} aiAvailable={aiAvailable} canTeach={canTeach} />
+    <>
+      {ctx.data?.autoRefresh && autoBrief.data ? (
+        <div className="mx-auto flex w-full max-w-[768px] justify-center px-3 pb-2">
+          <button type="button" onClick={() => setBriefOpen(true)} className="min-h-11 rounded-full border border-border px-3.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground md:min-h-9">
+            Your brief · {checkedLabel(autoBrief.data.brief.checkedAt)}
+          </button>
+        </div>
+      ) : null}
+      <Composer ref={composerRef} value={input} onChange={setInput} onSend={submit} onStop={stop} onAction={onAction} busy={busy} aiAvailable={aiAvailable} canTeach={canTeach} />
+    </>
   );
 
   if (empty) {
@@ -360,6 +378,16 @@ function CoachPage() {
       <PlanDayDialog open={planOpen} onOpenChange={setPlanOpen} />
       <MailComposeDialog open={mailOpen} onOpenChange={setMailOpen} />
       <CalendarEventDialog open={eventOpen} onOpenChange={setEventOpen} />
+      <BriefDialog
+        open={briefOpen}
+        onOpenChange={setBriefOpen}
+        userId={userId}
+        tz={tz}
+        onUse={(text) => {
+          setInput(text);
+          window.setTimeout(() => composerRef.current?.focus(), 50);
+        }}
+      />
       </>
     );
   }
@@ -434,11 +462,22 @@ function CoachPage() {
     <PlanDayDialog open={planOpen} onOpenChange={setPlanOpen} />
       <MailComposeDialog open={mailOpen} onOpenChange={setMailOpen} />
       <CalendarEventDialog open={eventOpen} onOpenChange={setEventOpen} />
+      <BriefDialog
+        open={briefOpen}
+        onOpenChange={setBriefOpen}
+        userId={userId}
+        tz={tz}
+        onUse={(text) => {
+          setInput(text);
+          window.setTimeout(() => composerRef.current?.focus(), 50);
+        }}
+      />
     </>
   );
 }
 
 const STARTERS: Array<{ label: string; action?: ComposerAction; text?: string }> = [
+  { label: "Brief me", action: "brief" },
   { label: "Plan my day", action: "plan" },
   { label: "Weigh a decision", action: "decide" },
   { label: "Replan what slipped", action: "replan" },

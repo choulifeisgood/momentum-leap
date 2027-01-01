@@ -103,13 +103,55 @@ export async function searchMail(userId: string, query: string): Promise<{ state
   if (!key) return { state: "none", results: [] };
   if (!(await accessFor(userId)).read) return { state: "reconnect", results: [] };
   if (!q) return { state: "ok", results: [] };
+  return summariesFor(userId, key, new URLSearchParams({ q, maxResults: String(MAX_RESULTS), fields: "messages/id" }), MAX_RESULTS);
+}
 
-  const list = await call(key, `/gmail/v1/users/me/messages?${new URLSearchParams({ q, maxResults: String(MAX_RESULTS), fields: "messages/id" })}`);
+export type MailLabel = { id: string; name: string };
+
+/** The person's own label names, so they can choose which ones a brief may look in. */
+export async function mailLabels(userId: string): Promise<{ state: MailState; labels: MailLabel[] }> {
+  if (!clientKey()) return { state: "setup", labels: [] };
+  const key = await keyFor(userId);
+  if (!key) return { state: "none", labels: [] };
+  if (!(await accessFor(userId)).read) return { state: "reconnect", labels: [] };
+  const res = await call(key, "/gmail/v1/users/me/labels?fields=labels(id,name,type)");
+  if (!res.ok) return { state: await failure(userId, res), labels: [] };
+  const all = ((await res.json()) as { labels?: Array<{ id?: string; name?: string; type?: string }> }).labels ?? [];
+  const hidden = new Set(["SPAM", "TRASH", "DRAFT", "CHAT", "UNREAD", "SENT"]);
+  const labels = all
+    .filter((l) => typeof l.id === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(l.id) && !hidden.has(l.id) && !l.id.startsWith("CATEGORY_"))
+    .map((l) => ({ id: String(l.id), name: String(l.name ?? l.id).replace(/[\u0000-\u001f\u007f]+/g, " ").slice(0, 80) }))
+    .sort((x, y) => Number(y.id === "INBOX") - Number(x.id === "INBOX") || x.name.localeCompare(y.name))
+    .slice(0, 100);
+  return { state: "ok", labels };
+}
+
+/** Sender, subject, date and preview of recent mail in chosen labels. Bodies are not opened and nothing is stored. */
+export async function recentMail(userId: string, opts: { labelIds: string[]; days: number; max: number }): Promise<{ state: MailState; results: MailSummary[] }> {
+  if (!clientKey()) return { state: "setup", results: [] };
+  const key = await keyFor(userId);
+  if (!key) return { state: "none", results: [] };
+  if (!(await accessFor(userId)).read) return { state: "reconnect", results: [] };
+  const max = Math.min(10, Math.max(1, opts.max));
+  const days = Math.min(30, Math.max(1, Math.trunc(opts.days) || 1));
+  const labels = opts.labelIds.filter((l) => /^[A-Za-z0-9_-]{1,80}$/.test(l)).slice(0, 5);
+  // One bounded list per label (Gmail treats several labelIds as "all of them"), read at the same time.
+  const lists = await Promise.all((labels.length ? labels : ["INBOX"]).map((l) => summariesFor(userId, key, new URLSearchParams({ q: `newer_than:${days}d`, labelIds: l, maxResults: String(max), fields: "messages/id" }), max)));
+  const ok = lists.filter((l) => l.state === "ok");
+  if (!ok.length) return { state: lists[0]?.state ?? "error", results: [] };
+  const seen = new Set<string>();
+  const results = ok.flatMap((l) => l.results).filter((m) => (seen.has(m.id) ? false : (seen.add(m.id), true)));
+  results.sort((x, y) => (Date.parse(y.date) || 0) - (Date.parse(x.date) || 0));
+  return { state: "ok", results: results.slice(0, max) };
+}
+
+async function summariesFor(userId: string, key: string, params: URLSearchParams, max: number): Promise<{ state: MailState; results: MailSummary[] }> {
+  const list = await call(key, `/gmail/v1/users/me/messages?${params}`);
   if (!list.ok) return { state: await failure(userId, list), results: [] };
   const ids = (((await list.json()) as { messages?: Array<{ id?: string }> }).messages ?? [])
     .map((m) => String(m.id ?? ""))
     .filter(validMessageId)
-    .slice(0, MAX_RESULTS);
+    .slice(0, max);
   if (!ids.length) return { state: "ok", results: [] };
 
   const boundary = `silicon_${ids.length}_${ids[0]}`;

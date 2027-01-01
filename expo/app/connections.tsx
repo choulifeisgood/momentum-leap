@@ -24,6 +24,8 @@ export default function Connections() {
       <Text className="pb-stack text-[15px] leading-[20px] text-muted-foreground">
         Each account is connected by you and only for your own sign-in. Reading is read-only. Sending an email or changing a calendar event happens only after you review the exact change and confirm it.
       </Text>
+      <Row label="Your brief" detail="Choose what Silicon AI may read, then get a brief when you ask" onPress={() => router.push("/brief")} />
+      <View className="h-hairline bg-border" />
       <Row label="Google Calendar" detail="See your events; add, move or cancel one after you confirm it" onPress={() => router.push("/calendar")} />
       <View className="h-hairline bg-border" />
       <Row label="Write an email" detail="Save a draft to your Gmail and send it after you confirm it" onPress={() => router.push("/compose")} />

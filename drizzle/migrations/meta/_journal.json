@@ -57,6 +57,20 @@
       "when": 1798766545601,
       "tag": "0007_connection_scopes",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798767513227,
+      "tag": "0008_personal_context",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798768061956,
+      "tag": "0009_personal_context_policy_speed",
+      "breakpoints": true
     }
   ]
 }

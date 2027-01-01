@@ -35,6 +35,65 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface BriefMeInput {
+  tz: string;
+}
+export interface BriefMeOutput {
+  checkedAt: string;
+  headline: string;
+  partial: boolean;
+  priorities: {
+    text: string;
+    why: string;
+    draft: string | null;
+    cites: {
+      label: string;
+      date: string | null;
+      link: string | null;
+    }[];
+  }[];
+  conflicts: {
+    text: string;
+    why: string;
+    draft: string | null;
+    cites: {
+      label: string;
+      date: string | null;
+      link: string | null;
+    }[];
+  }[];
+  commitments: {
+    text: string;
+    why: string;
+    draft: string | null;
+    cites: {
+      label: string;
+      date: string | null;
+      link: string | null;
+    }[];
+  }[];
+  nextSteps: {
+    text: string;
+    why: string;
+    draft: string | null;
+    cites: {
+      label: string;
+      date: string | null;
+      link: string | null;
+    }[];
+  }[];
+  sources: {
+    name: string;
+    status: string;
+    count: number;
+    note: string;
+  }[];
+}
+/** Builds the signed-in person's brief now from the sources they switched on. Read-only; nothing is stored or sent to a model. */
+export function briefMe(input: BriefMeInput): Promise<BriefMeOutput> {
+  return api.post<BriefMeOutput>(`/api/public/brief`, input);
+}
+
 export interface CancelCalendarEventInput {
   calendarId: string;
   eventId: string;
@@ -236,6 +295,24 @@ export interface GetAiAccessOutput {
 /** Whether the language model is in use for this person, and which condition keeps it off. */
 export function getAiAccess(input: GetAiAccessInput = {}): Promise<GetAiAccessOutput> {
   return api.get<GetAiAccessOutput>(`/api/public/ai-access` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface GetBriefSourcesInput {
+  [k: string]: never | undefined;
+}
+export interface GetBriefSourcesOutput {
+  sources: {
+    key: string;
+    name: string;
+    reads: string;
+    on: boolean;
+  }[];
+  autoRefresh: boolean;
+  lastCheckedAt: string | null;
+}
+/** Which of the signed-in person's own sources a brief may read. Reads nothing from those sources. */
+export function getBriefSources(input: GetBriefSourcesInput = {}): Promise<GetBriefSourcesOutput> {
+  return api.get<GetBriefSourcesOutput>(`/api/public/brief` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface GetChatInput {
@@ -849,6 +926,28 @@ export interface SetAiOptInOutput {
 /** The person's own choice to let the language model process their messages. Changes nothing else. */
 export function setAiOptIn(input: SetAiOptInInput): Promise<SetAiOptInOutput> {
   return api.patch<SetAiOptInOutput>(`/api/public/ai-access`, input);
+}
+
+export interface SetBriefSourcesInput {
+  /**
+   * @maxItems 10
+   */
+  on: string[];
+  autoRefresh: boolean;
+}
+export interface SetBriefSourcesOutput {
+  sources: {
+    key: string;
+    name: string;
+    reads: string;
+    on: boolean;
+  }[];
+  autoRefresh: boolean;
+  lastCheckedAt: string | null;
+}
+/** Switches sources on or off for the signed-in person's brief, and refresh-on-open. Labels and chosen documents are kept. */
+export function setBriefSources(input: SetBriefSourcesInput): Promise<SetBriefSourcesOutput> {
+  return api.put<SetBriefSourcesOutput>(`/api/public/brief`, input);
 }
 
 export interface StartDocsConnectInput {

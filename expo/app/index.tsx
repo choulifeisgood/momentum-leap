@@ -537,6 +537,14 @@ export default function Chat() {
           }}
         />
         <SheetRow
+          label="Brief me"
+          detail="Priorities, clashes and next steps from the sources you chose"
+          onPress={() => {
+            setTools(false);
+            router.push("/brief");
+          }}
+        />
+        <SheetRow
           label="Schedule and goals"
           detail="Start, pause and finish today's blocks"
           onPress={() => {

@@ -16,6 +16,7 @@ export const EXPORT_TABLES = [
   "conversations",
   "conversation_messages",
   "playbook_entries",
+  "context_imports",
   "user_roles",
 ] as const;
 export type AccountTable = (typeof EXPORT_TABLES)[number];
@@ -34,6 +35,8 @@ export const DELETE_ORDER: readonly string[] = [
   "feedback",
   "agent_actions",
   "playbook_entries",
+  "context_imports",
+  "context_settings",
   "app_user_connections",
   "user_roles",
   "profiles",

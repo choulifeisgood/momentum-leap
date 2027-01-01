@@ -1,13 +1,14 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
-import { ArrowUp, CalendarClock, CalendarPlus, GitCompareArrows, GraduationCap, Mail, Plug, ListPlus, Loader2, Mic, Plus, RotateCcw, Square, Target, X } from "lucide-react";
+import { ArrowUp, CalendarClock, CalendarPlus, GitCompareArrows, GraduationCap, Mail, Plug, ListPlus, Loader2, Mic, Plus, RotateCcw, Square, Target, X, Newspaper } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useDictation } from "@/lib/useDictation";
 import { cn } from "@/lib/utils";
 
 export type ComposerHandle = { focus: () => void };
-export type ComposerAction = "plan" | "replan" | "capture" | "goal" | "decide" | "connect" | "teach" | "email" | "event";
+export type ComposerAction = "plan" | "replan" | "capture" | "goal" | "decide" | "connect" | "teach" | "email" | "event" | "brief";
 
 const ACTIONS: Array<{ id: ComposerAction; label: string; icon: typeof Plus }> = [
+  { id: "brief", label: "Brief me", icon: Newspaper },
   { id: "plan", label: "Plan day", icon: CalendarClock },
   { id: "replan", label: "Replan missed work", icon: RotateCcw },
   { id: "capture", label: "Capture tasks", icon: ListPlus },

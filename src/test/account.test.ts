@@ -118,7 +118,7 @@ describe("account deletion", () => {
 
   it("stops at the first failed step, says so, keeps the sign-in, and a retry finishes", async () => {
     const { o, log } = ops({ outcomes: 1 });
-    await expect(runAccountDeletion(o)).rejects.toThrow(/stopped part-way: 4 of 15 .* delete again/);
+    await expect(runAccountDeletion(o)).rejects.toThrow(/stopped part-way: 4 of 17 .* delete again/);
     expect(log).not.toContain("user");
     expect(log).not.toContain("rows:strategic_areas");
     await runAccountDeletion(o);

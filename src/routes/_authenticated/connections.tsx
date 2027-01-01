@@ -10,6 +10,7 @@ import { GmailPanel, gmailStateLabel } from "@/components/GmailPanel";
 import { GoogleDocsPanel, docsStateLabel } from "@/components/GoogleDocsPanel";
 import { getDocsStatus } from "@/lib/gdocs.functions";
 import { PageContainer, PageHeader } from "@/components/AppShell";
+import { ContextPanel } from "@/components/context/ContextPanel";
 
 export const Route = createFileRoute("/_authenticated/connections")({
   head: () => ({
@@ -29,7 +30,7 @@ function Item({ name, state, on, children }: { name: string; state: string; on: 
   return (
     <li className="grid gap-1 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-6">
       <div className="min-w-0">
-        <h2 className="text-base font-semibold">{name}</h2>
+        <h3 className="text-base font-semibold">{name}</h3>
         <div className="mt-1 text-sm text-muted-foreground">{children}</div>
       </div>
       <p className="flex items-center gap-2 text-sm font-medium">
@@ -56,8 +57,11 @@ function ConnectionsPage() {
 
   return (
     <PageContainer>
-      <PageHeader title="Connections" description="What Silicon AI can reach right now. Each status is checked live, not assumed." />
-      <ul className="divide-y divide-border border-y border-border">
+      <PageHeader title="Connections" description="Your permissions, in one place: what Silicon AI may read for your brief, and which accounts are connected. Each status is checked live, not assumed." />
+      <ContextPanel />
+      <h2 className="mt-10 text-lg font-semibold">Connected accounts</h2>
+      <p className="mt-1 text-sm text-muted-foreground">Connecting an account is separate from using it in your brief. Disconnecting here revokes Silicon AI's access to that account.</p>
+      <ul className="mt-4 divide-y divide-border border-y border-border">
         <Item name="Google Calendar" on={cal.data?.connected === true} state={pending(cal) ?? (cal.data?.connected ? "Connected" : "Not connected")}>
           <p>Your own account. Silicon AI reads your calendars to plan around real busy time and to show your events. It adds, moves or cancels an event only when you review that exact change and confirm it, checks for clashes first, and emails guests only if you tick that.</p>
           <Link to="/calendar" className="mt-1 inline-flex min-h-11 items-center font-medium text-primary md:min-h-0">

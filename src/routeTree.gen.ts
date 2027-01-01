@@ -38,6 +38,7 @@ import { Route as AuthenticatedTasksRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedTrashRouteImport } from './routes/_authenticated/trash'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as ApiPublicAiAccessRouteImport } from './routes/api/public/ai-access'
+import { Route as ApiPublicBriefRouteImport } from './routes/api/public/brief'
 import { Route as ApiPublicCalendarRouteImport } from './routes/api/public/calendar'
 import { Route as ApiPublicChatMessagesRouteImport } from './routes/api/public/chat-messages'
 import { Route as ApiPublicChatVersionsRouteImport } from './routes/api/public/chat-versions'
@@ -213,6 +214,11 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
 const ApiPublicAiAccessRoute = ApiPublicAiAccessRouteImport.update({
   id: '/api/public/ai-access',
   path: '/api/public/ai-access',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicBriefRoute = ApiPublicBriefRouteImport.update({
+  id: '/api/public/brief',
+  path: '/api/public/brief',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicCalendarRoute = ApiPublicCalendarRouteImport.update({
@@ -397,6 +403,7 @@ export interface FileRoutesByFullPath {
   '/trash': typeof AuthenticatedTrashRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/ai-access': typeof ApiPublicAiAccessRoute
+  '/api/public/brief': typeof ApiPublicBriefRoute
   '/api/public/calendar': typeof ApiPublicCalendarRouteWithChildren
   '/api/public/chat-messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chat-versions': typeof ApiPublicChatVersionsRoute
@@ -456,6 +463,7 @@ export interface FileRoutesByTo {
   '/trash': typeof AuthenticatedTrashRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/ai-access': typeof ApiPublicAiAccessRoute
+  '/api/public/brief': typeof ApiPublicBriefRoute
   '/api/public/calendar': typeof ApiPublicCalendarRouteWithChildren
   '/api/public/chat-messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chat-versions': typeof ApiPublicChatVersionsRoute
@@ -517,6 +525,7 @@ export interface FileRoutesById {
   '/_authenticated/trash': typeof AuthenticatedTrashRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/ai-access': typeof ApiPublicAiAccessRoute
+  '/api/public/brief': typeof ApiPublicBriefRoute
   '/api/public/calendar': typeof ApiPublicCalendarRouteWithChildren
   '/api/public/chat-messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chat-versions': typeof ApiPublicChatVersionsRoute
@@ -578,6 +587,7 @@ export interface FileRouteTypes {
     | '/trash'
     | '/.lovable/oauth/consent'
     | '/api/public/ai-access'
+    | '/api/public/brief'
     | '/api/public/calendar'
     | '/api/public/chat-messages'
     | '/api/public/chat-versions'
@@ -637,6 +647,7 @@ export interface FileRouteTypes {
     | '/trash'
     | '/.lovable/oauth/consent'
     | '/api/public/ai-access'
+    | '/api/public/brief'
     | '/api/public/calendar'
     | '/api/public/chat-messages'
     | '/api/public/chat-versions'
@@ -697,6 +708,7 @@ export interface FileRouteTypes {
     | '/_authenticated/trash'
     | '/.lovable/oauth/consent'
     | '/api/public/ai-access'
+    | '/api/public/brief'
     | '/api/public/calendar'
     | '/api/public/chat-messages'
     | '/api/public/chat-versions'
@@ -739,6 +751,7 @@ export interface RootRouteChildren {
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicAiAccessRoute: typeof ApiPublicAiAccessRoute
+  ApiPublicBriefRoute: typeof ApiPublicBriefRoute
   ApiPublicCalendarRoute: typeof ApiPublicCalendarRouteWithChildren
   ApiPublicChatMessagesRoute: typeof ApiPublicChatMessagesRoute
   ApiPublicChatVersionsRoute: typeof ApiPublicChatVersionsRoute
@@ -966,6 +979,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/ai-access'
       fullPath: '/api/public/ai-access'
       preLoaderRoute: typeof ApiPublicAiAccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/brief': {
+      id: '/api/public/brief'
+      path: '/api/public/brief'
+      fullPath: '/api/public/brief'
+      preLoaderRoute: typeof ApiPublicBriefRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/calendar': {
@@ -1296,6 +1316,7 @@ const rootRouteChildren: RootRouteChildren = {
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicAiAccessRoute: ApiPublicAiAccessRoute,
+  ApiPublicBriefRoute: ApiPublicBriefRoute,
   ApiPublicCalendarRoute: ApiPublicCalendarRouteWithChildren,
   ApiPublicChatMessagesRoute: ApiPublicChatMessagesRoute,
   ApiPublicChatVersionsRoute: ApiPublicChatVersionsRoute,

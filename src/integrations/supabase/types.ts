@@ -131,6 +131,80 @@ export type Database = {
         }
         Relationships: []
       }
+      context_imports: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          message_count: number
+          occurred_at: string | null
+          source: string
+          source_key: string
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          message_count?: number
+          occurred_at?: string | null
+          source: string
+          source_key: string
+          title: string
+          user_id?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          message_count?: number
+          occurred_at?: string | null
+          source?: string
+          source_key?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      context_settings: {
+        Row: {
+          auto_refresh: boolean
+          created_at: string
+          docs: NonNullable<Json>
+          gmail_days: number
+          gmail_labels: string[]
+          last_checked_at: string | null
+          sources: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auto_refresh?: boolean
+          created_at?: string
+          docs?: NonNullable<Json>
+          gmail_days?: number
+          gmail_labels?: string[]
+          last_checked_at?: string | null
+          sources?: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          auto_refresh?: boolean
+          created_at?: string
+          docs?: NonNullable<Json>
+          gmail_days?: number
+          gmail_labels?: string[]
+          last_checked_at?: string | null
+          sources?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       conversation_messages: {
         Row: {
           citations: NonNullable<Json>

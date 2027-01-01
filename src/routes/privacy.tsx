@@ -105,6 +105,15 @@ function PrivacyPage() {
             <li>
               <strong>Google Docs (read-only).</strong> File names and dates in your Drive are searched only when you type a document name; the one document you pick is opened for you to review. Silicon AI cannot edit, share or delete files.
             </li>
+            <li>
+              <strong>Your brief (optional, each source off until you switch it on).</strong> When you press Brief me, or open chat with refresh-on-open switched on, Silicon AI reads the sources you chose at that moment: calendar events until the end of tomorrow, the sender, subject, date and preview of up to 8 recent messages in the Gmail labels and day range you picked, the opening text of up to 3 documents you selected, your own recent chat messages, goals and tasks, and conversations you imported. It does not scan your accounts in the background. The brief is built with fixed rules on our server, is not sent to a language model, is not saved, and is not written to logs. We store only your choices and the time of the last check. If you put the brief in the message box and send it, that message is treated like any other chat message.
+            </li>
+            <li>
+              <strong>Imported conversations (one-time, your choice).</strong> A ChatGPT, Claude, WhatsApp or Messenger export you choose is read in your browser. Only the conversations you select are saved to your account, cut to 20,000 characters each, and only when you press Save. It is a one-time copy with no ongoing connection to those services. You can open, search, remove or clear them at any time in Connections.
+            </li>
+            <li>
+              <strong>Your context stays yours.</strong> Your choices, imports, mail, documents, calendar and chats are visible only to your own sign-in. They are never shown to other customers, never added to the founder's teaching material, and never used to train a model.
+            </li>
           </ul>
           <p>Mail and document text is not copied into your account unless you put it into a chat or a task yourself. For each connection, an encrypted access key is stored on the server so Silicon AI can reach that account on your behalf; it is removed when you disconnect.</p>
           <p>A read-only link for other assistants (such as ChatGPT, Claude or Grok) is built but not switched on. Until it is, no other assistant can read your data.</p>

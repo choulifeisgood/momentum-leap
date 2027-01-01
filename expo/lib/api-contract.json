@@ -3,6 +3,353 @@
   "unknownEnumValue": "__unknown__",
   "operations": [
     {
+      "name": "briefMe",
+      "method": "POST",
+      "path": "/api/public/brief",
+      "file": "src/routes/api/public/brief.ts",
+      "summary": "Builds the signed-in person's brief now from the sources they switched on. Read-only; nothing is stored or sent to a model.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "tz": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "tz"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "checkedAt": {
+            "type": "string"
+          },
+          "headline": {
+            "type": "string"
+          },
+          "partial": {
+            "type": "boolean"
+          },
+          "priorities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "why": {
+                  "type": "string"
+                },
+                "draft": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "cites": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "link": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "date",
+                      "link"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "text",
+                "why",
+                "draft",
+                "cites"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "conflicts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "why": {
+                  "type": "string"
+                },
+                "draft": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "cites": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "link": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "date",
+                      "link"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "text",
+                "why",
+                "draft",
+                "cites"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "commitments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "why": {
+                  "type": "string"
+                },
+                "draft": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "cites": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "link": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "date",
+                      "link"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "text",
+                "why",
+                "draft",
+                "cites"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextSteps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "why": {
+                  "type": "string"
+                },
+                "draft": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "cites": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "link": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "date",
+                      "link"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "text",
+                "why",
+                "draft",
+                "cites"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "number"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "status",
+                "count",
+                "note"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "checkedAt",
+          "headline",
+          "partial",
+          "priorities",
+          "conflicts",
+          "commitments",
+          "nextSteps",
+          "sources"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "cancelCalendarEvent",
       "method": "DELETE",
       "path": "/api/public/calendar/events",
@@ -824,6 +1171,71 @@
           "available",
           "reason",
           "optedIn"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getBriefSources",
+      "method": "GET",
+      "path": "/api/public/brief",
+      "file": "src/routes/api/public/brief.ts",
+      "summary": "Which of the signed-in person's own sources a brief may read. Reads nothing from those sources.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "reads": {
+                  "type": "string"
+                },
+                "on": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "key",
+                "name",
+                "reads",
+                "on"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "autoRefresh": {
+            "type": "boolean"
+          },
+          "lastCheckedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "sources",
+          "autoRefresh",
+          "lastCheckedAt"
         ],
         "additionalProperties": false
       }
@@ -3581,6 +3993,87 @@
       }
     },
     {
+      "name": "setBriefSources",
+      "method": "PUT",
+      "path": "/api/public/brief",
+      "file": "src/routes/api/public/brief.ts",
+      "summary": "Switches sources on or off for the signed-in person's brief, and refresh-on-open. Labels and chosen documents are kept.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "on": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 20
+            }
+          },
+          "autoRefresh": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on",
+          "autoRefresh"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "reads": {
+                  "type": "string"
+                },
+                "on": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "key",
+                "name",
+                "reads",
+                "on"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "autoRefresh": {
+            "type": "boolean"
+          },
+          "lastCheckedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "sources",
+          "autoRefresh",
+          "lastCheckedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "startDocsConnect",
       "method": "POST",
       "path": "/api/public/docs",
@@ -4086,17 +4579,20 @@
     "src/lib/api-schemas/calendar.ts": "sha256:2ccb4d5cf5029990ce01b1dd4b49daff377e7f15ae2f4966a90b12acb9b18ec3",
     "src/lib/api-schemas/silicon.ts": "sha256:fb81f30235cbd82a9183c43921a763178f89bdc7a2c0dfa6abc9411ffcfba3d7",
     "src/lib/appUserConnections.server.ts": "sha256:2ed210bfa5b2153ae770b000dbabb095f0f36b75a8c0d908a7ce74e1ed234685",
+    "src/lib/brief.server.ts": "sha256:8aebec8ef17c03c71123f69a1872887aa55b454c4dc278c749117e2693498ad6",
     "src/lib/calendar.server.ts": "sha256:5ab92c26822b7d099a3d32068d7028d1ec35c22f998c98e95575d0193ffdda6a",
     "src/lib/chatCursor.ts": "sha256:d944532e13d1138c22f0f3d9b2f96df98c0c0f1670244b894ea93ac86a3016a7",
     "src/lib/coach.server.ts": "sha256:c26237d747101e8429254523cede761859498e8638201431f129eecc6c116dd7",
     "src/lib/coachContext.server.ts": "sha256:33e6e2de12f9f2b0e288f0efda0814c6adce4c8ad1430a48606e8ea9bb1cf56d",
+    "src/lib/context.ts": "sha256:c678e6b6d00af9902fd116e35d3f30ba6393748b23e92a5de53242a9b19bff6a",
+    "src/lib/contextImport.ts": "sha256:da0a1ab1e9dc2927f7941f51561eb11c2376a491f000466e6f3c4d062658a121",
     "src/lib/environment.server.ts": "sha256:2845a9171a96724836a90a69839844f0367412f06929c90ca7dd8238e42e9505",
     "src/lib/environment.ts": "sha256:1de17e35b240d93b010ed057817671871de8ee916d06295c5dd81dafe6843cf8",
     "src/lib/gcal.server.ts": "sha256:aec1e285677db31f088a16205c34ede9fdcfb34dca93e0891e17ba74316abaeb",
     "src/lib/gcal.ts": "sha256:3b765a9f531c810b40596e3111e06437fa14febc85d3033fcaf38ab7007951fd",
     "src/lib/gdocs.server.ts": "sha256:57a4de05dedf05f655f2f041cd90e46a8517cfa07ac917fb1c63a7babf8fbdd1",
     "src/lib/gdocs.ts": "sha256:fbc686ce8e210a5134e898ac6ce5a8d62b8587eea7d91793152e38be572135a8",
-    "src/lib/gmail.server.ts": "sha256:d4ab94004b59cba810c48d20bde9a660674e5f70fc9411d2e9f133b0f2d75110",
+    "src/lib/gmail.server.ts": "sha256:5ddde4ee572c5a5e5b36e0354832145d0588e987e4018ec7779b61597ae8a590",
     "src/lib/gmail.ts": "sha256:39132a2254c0f9d52fe007f0f58723ed17d6680201affb90943d48a4ae3de5b9",
     "src/lib/gmailCompose.ts": "sha256:484248984a310e166c98644289daa462b16845fb7c9b04d58044e7ca7781815c",
     "src/lib/guidance.ts": "sha256:82abcdf8ada89d0501c1bc644422b20b03de8495fc7b30c97e2c8befefd03776",
@@ -4115,6 +4611,7 @@
     "src/lib/teach.server.ts": "sha256:636da2703607611392df02832ca00239e9198475de15ef55657482b0133febbb",
     "src/router.tsx": "sha256:72b68964d3f55ba4f7dcf2a04aad9d97d7c61fabad13aec1d298f1e39ee59fcc",
     "src/routes/api/public/ai-access.ts": "sha256:a86197a1dce1209a4a764ab689f9ac20b5a954651a34b575450e7ae9d8eaa6b5",
+    "src/routes/api/public/brief.ts": "sha256:b745187439c0b6b8cfe871d8cfc199a41c030c3abcd44668870244ca3dc10425",
     "src/routes/api/public/calendar.events.ts": "sha256:9e6aa59a136f70498366304a709af6cb6f01ae0907ed46929898d2408a587d08",
     "src/routes/api/public/calendar.ts": "sha256:b62293c972015cbac409b893a0187c41cc647ece92dc7b433ce701a25bd70ac4",
     "src/routes/api/public/chat-messages.ts": "sha256:eb836f61e4e108d1dc8ab39c102a95f08edccda3132af183da9c6e2b9f6e25d3",
