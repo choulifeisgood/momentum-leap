@@ -1,8 +1,9 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/Logo";
+import { BRIDGE_NEVER, BRIDGE_TOOLS } from "@/lib/bridge";
 
 type Details = { client?: { name?: string } | null; redirect_url?: string; redirect_to?: string } | null;
 type Result = { data: Details; error: { message: string } | null };
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/.lovable/oauth/consent")({
   head: () => ({
     meta: [
       { title: "Allow an assistant — Silicon AI" },
-      { name: "description", content: "Review which assistant is asking to read your Silicon AI goals and schedule." },
+      { name: "description", content: "Review which assistant is asking for read-only access to your Silicon AI goals, tasks and schedule." },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -57,6 +58,10 @@ function Consent() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const name = details?.client?.name ?? "An assistant";
+  const [email, setEmail] = useState<string | null>(null);
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data }) => setEmail(data.session?.user.email ?? null));
+  }, []);
 
   async function decide(approve: boolean) {
     setBusy(true);
@@ -75,11 +80,18 @@ function Consent() {
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 p-6">
       <Logo />
       <h1 className="text-xl font-semibold">Let {name} read your Silicon AI?</h1>
+      <p className="text-sm text-muted-foreground">{name} will act as you, with read-only access. If you allow it, it can:</p>
       <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-        <li>It can read your goals and your scheduled work.</li>
-        <li>It cannot read your chats, Playbook, mail or calendar.</li>
-        <li>It cannot add, change or delete anything.</li>
+        {BRIDGE_TOOLS.map((t) => (
+          <li key={t.name}>
+            <span className="text-foreground">{t.title}:</span> {t.reads}
+          </li>
+        ))}
       </ul>
+      <p className="text-sm text-muted-foreground">{BRIDGE_NEVER}</p>
+      <p className="text-sm text-muted-foreground">
+        Signed in as <span className="text-foreground">{email ?? "your account"}</span>. You can pause or disconnect this assistant at any time in Silicon AI under Connections.
+      </p>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <div className="flex flex-wrap gap-2">
         <Button disabled={busy} onClick={() => void decide(true)} className="min-h-11">Allow read-only access</Button>

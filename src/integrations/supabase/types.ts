@@ -502,6 +502,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          assistant_access_paused: boolean
           created_at: string
           display_name: string | null
           health_priorities: string[] | null
@@ -526,6 +527,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          assistant_access_paused?: boolean
           created_at?: string
           display_name?: string | null
           health_priorities?: string[] | null
@@ -549,6 +551,7 @@ export type Database = {
           working_hours?: Json | null
         }
         Update: {
+          assistant_access_paused?: boolean
           created_at?: string
           display_name?: string | null
           health_priorities?: string[] | null
@@ -1022,6 +1025,7 @@ export type Database = {
         }
         Returns: number
       }
+      approved_methods: { Args: { env: string }; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

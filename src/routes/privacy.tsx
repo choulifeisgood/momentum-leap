@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Logo } from "@/components/Logo";
+import { BRIDGE_NEVER } from "@/lib/bridge";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
@@ -116,7 +117,9 @@ function PrivacyPage() {
             </li>
           </ul>
           <p>Mail and document text is not copied into your account unless you put it into a chat or a task yourself. For each connection, an encrypted access key is stored on the server so Silicon AI can reach that account on your behalf; it is removed when you disconnect.</p>
-          <p>A read-only link for other assistants (such as ChatGPT, Claude or Grok) is built but not switched on. Until it is, no other assistant can read your data.</p>
+          <p>
+            <strong>Other assistants (optional, read-only).</strong> You can let an assistant such as ChatGPT or Claude read a limited part of your account. Each assistant signs in as you and you approve it on a Silicon AI page; there is no shared account and none is approved in advance. An approved assistant can read your goals, your tasks and scheduled blocks, free time worked out from those blocks, a brief built from your goals and tasks, and the short public part of an approved founder method. It can also prepare a plan preview and a link; the plan is saved only if you open it in Silicon AI and approve it. {BRIDGE_NEVER} What you share is then handled by that assistant under its own terms. In Connections you can pause all assistants or disconnect one; disconnecting ends its access immediately.
+          </p>
         </Section>
 
         <Section id="methods" title="Methods and training">
@@ -160,7 +163,12 @@ function PrivacyPage() {
           <Link to="/" className="inline-flex min-h-11 items-center">
             Silicon AI home
           </Link>
-          <p>Private beta.</p>
+          <p>
+            Private beta.{" "}
+            <Link to="/support" className="inline-flex min-h-11 items-center font-medium text-foreground underline-offset-2 hover:underline md:min-h-0">
+              Support
+            </Link>
+          </p>
         </div>
       </footer>
     </div>

@@ -1,14 +1,14 @@
 import { ToolError, defineTool } from "@lovable.dev/mcp-js";
-import { supabaseForUser } from "../supabase";
+import { READ_ONLY, caller } from "../access";
 
 export default defineTool({
   name: "list_goals",
   title: "List goals",
   description: "Read the signed-in person's Silicon AI goals: title, status, deadline and success measure. Read-only.",
   inputSchema: {},
-  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  annotations: READ_ONLY,
   handler: async (_input, ctx) => {
-    const { data, error } = await supabaseForUser(ctx)
+    const { data, error } = await (await caller(ctx)).sb
       .from("outcomes")
       .select("id,title,status,deadline,success_metric,created_at")
       .is("deleted_at", null)

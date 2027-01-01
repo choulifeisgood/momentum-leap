@@ -134,7 +134,7 @@ function Landing() {
             <li><span className="font-medium text-foreground">Chat, planning and scheduling</span> work without connecting anything, on the website and in the phone app, with the same account.</li>
             <li><span className="font-medium text-foreground">Google Calendar, Gmail and Google Docs</span> can each be connected with your own Google account. Gmail search and Docs are read-only and run only when you search. Sending an email or changing a calendar event is a separate step that happens only after you review the exact change and confirm it. The Connections page shows what is actually connected for you.</li>
             <li><span className="font-medium text-foreground">The Gemini language model is optional.</span> It is off until you turn it on and may be unavailable. Without it, replies come from fixed rules and your own data, and say so.</li>
-            <li><span className="font-medium text-foreground">Not switched on yet:</span> the read-only link for ChatGPT, Claude and Grok.</li>
+            <li><span className="font-medium text-foreground">ChatGPT, Claude and other assistants</span> can be given read-only access to your goals, tasks and schedule. Each one signs in as you and needs your approval, and you can pause or disconnect it in Connections. It cannot read your chats, mail or calendar, or change anything.</li>
           </ul>
         </div>
       </section>
@@ -146,6 +146,9 @@ function Landing() {
             Private beta. Not financial, legal or medical advice.{" "}
             <Link to="/privacy" className="inline-flex min-h-11 items-center font-medium text-foreground underline-offset-2 hover:underline md:min-h-0">
               Privacy
+            </Link>{" "}
+            <Link to="/support" className="inline-flex min-h-11 items-center font-medium text-foreground underline-offset-2 hover:underline md:min-h-0">
+              Support
             </Link>
           </p>
         </div>

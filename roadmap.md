@@ -8,9 +8,9 @@
 - Gaps: real Google/AI, physical-device keyboard and release activation were not exercised.
 - [x] Native phone app (expo/) sharing accounts, chat, schedule and planning
 - [x] Gmail, read-only per user: connect, disconnect, typed search, review, chat draft or task preview (web and phone); fixture-tested
-- [x] Read-only assistant bridge (goals, scheduled work) with sign-in approval page; built, not active
+- [x] Read-only assistant bridge with sign-in approval page; assistant sign-in is switched on; six tools; pause, disconnect and read-only check in Connections; public /support page
 - [ ] Gmail goes live once the owner links a Google client for the Gmail app-user connector
-- [ ] Assistant bridge goes live once the owner turns on assistant sign-in and publishes
+- [ ] Owner publishes so the live site serves the six tools and new pages; then connect ChatGPT and Claude once for real (approval, a tool call, disconnect) — not exercised with a real assistant
 - [x] Phone: retry rewrites the one reply in place (earlier answers kept in its revisions, saved cards never reopened); pause is stored and holds through reload
 - [ ] Real-device check of the phone app (notifications, dictation, keyboard, Gmail sign-in sheet)
 - [x] Simplified navigation (Chat, Plan, Connections, Settings) on web and phone; Teach Silicon AI workspace with versioned founder guidance, preview, apply and rollback; existing Studio under Advanced

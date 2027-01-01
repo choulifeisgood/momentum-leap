@@ -12,7 +12,7 @@
   "mcp": {
     "server": {
       "name": "high-efficient-working-ai",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "title": "Silicon AI"
     },
     "tools": [
@@ -22,6 +22,7 @@
         "description": "Read the signed-in person's Silicon AI goals: title, status, deadline and success measure. Read-only.",
         "annotations": {
           "readOnlyHint": true,
+          "destructiveHint": false,
           "idempotentHint": true,
           "openWorldHint": false
         },
@@ -39,6 +40,7 @@
         "description": "Read the signed-in person's scheduled Silicon AI work blocks for the coming days: title, status, start and end times. Read-only.",
         "annotations": {
           "readOnlyHint": true,
+          "destructiveHint": false,
           "idempotentHint": true,
           "openWorldHint": false
         },
@@ -52,6 +54,132 @@
               "description": "How many days ahead to include, starting now. Defaults to 7."
             }
           },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "find_focus_slots",
+        "title": "Find focus slots",
+        "description": "Find free stretches inside the signed-in person's working hours over the next days, worked out from their Silicon AI scheduled blocks only. Google Calendar events are not read, so a slot may still clash with an outside meeting. Read-only.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 7,
+              "description": "How many days to look at, starting today. Defaults to 2."
+            },
+            "minMinutes": {
+              "type": "integer",
+              "minimum": 15,
+              "maximum": 240,
+              "description": "Shortest slot worth returning, in minutes. Defaults to 60."
+            },
+            "timeZone": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "IANA time zone such as Europe/London. Defaults to the person's saved time zone."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_today_brief",
+        "title": "Today's brief",
+        "description": "Get today's prioritised brief for the signed-in person, built with fixed rules from their own Silicon AI goals and tasks only: missed work, near deadlines, untimed tasks, scheduled blocks and suggested next steps. Mail, documents, Google Calendar, chats and imports are never included. Read-only.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "timeZone": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "IANA time zone such as Europe/London. Defaults to the person's saved time zone."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "find_founder_method",
+        "title": "Find a founder method",
+        "description": "Look up the approved Silicon AI founder method that best fits a described situation, by keyword. Returns only the method's title, when it applies, when not to use it and what to do. Examples, ideal answers, sources and drafts are never returned, and none of the person's data is read. Read-only.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "situation": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 600,
+              "description": "The decision or situation in a sentence or two, for example: investor pushes for a lower valuation two days before close."
+            }
+          },
+          "required": [
+            "situation"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "prepare_plan",
+        "title": "Prepare a plan for approval",
+        "description": "Lay out tasks as a day plan for the signed-in person and return a preview plus a link that opens Silicon AI with the plan waiting, unsent, for them to edit and approve. This tool saves nothing, schedules nothing and sends nothing: the person must open the link and confirm in Silicon AI. The preview uses their working hours and Silicon AI blocks only; Google Calendar is not read here.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "tasks": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 2000,
+              "description": "One task per line or separated by semicolons, each with an optional duration, time or priority. Example: 'Write board update 90m high; Call Dana 14:00 30m; Lunch break 45m'."
+            },
+            "date": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "Day to plan, YYYY-MM-DD, today up to 7 days ahead. Defaults to today."
+            },
+            "timeZone": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "IANA time zone such as Europe/London. Defaults to the person's saved time zone."
+            }
+          },
+          "required": [
+            "tasks"
+          ],
           "additionalProperties": false,
           "$schema": "http://json-schema.org/draft-07/schema#"
         },

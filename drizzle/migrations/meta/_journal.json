@@ -71,6 +71,13 @@
       "when": 1798768061956,
       "tag": "0009_personal_context_policy_speed",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798770813990,
+      "tag": "0010_assistant_access",
+      "breakpoints": true
     }
   ]
 }

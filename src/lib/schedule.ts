@@ -194,3 +194,24 @@ export function browserTz(): string {
     return "UTC";
   }
 }
+
+/** Free stretches inside working hours over the coming days, at least `minMinutes` long, starting on a 15-minute mark. */
+export function focusSlots(opts: { now: number; tz: string; work: WorkHours; busy: Interval[]; days: number; minMinutes: number; max?: number }): Interval[] {
+  const busy = mergeBusy(opts.busy);
+  const need = Math.max(15, opts.minMinutes) * 60_000;
+  const out: Interval[] = [];
+  const today = localDate(opts.now, opts.tz);
+  for (let d = 0; d < Math.max(1, opts.days); d++) {
+    const date = addDays(today, d);
+    const dayEnd = zonedToUtc(date, opts.work.end, opts.tz);
+    let cursor = roundUp(Math.max(zonedToUtc(date, opts.work.start, opts.tz), opts.now));
+    for (const b of busy) {
+      if (b.end <= cursor) continue;
+      if (b.start >= dayEnd) break;
+      if (b.start - cursor >= need) out.push({ start: cursor, end: b.start });
+      cursor = roundUp(Math.max(cursor, b.end));
+    }
+    if (dayEnd - cursor >= need) out.push({ start: cursor, end: dayEnd });
+  }
+  return out.slice(0, opts.max ?? 20);
+}

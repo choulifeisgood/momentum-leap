@@ -10,6 +10,7 @@ import { GmailPanel, gmailStateLabel } from "@/components/GmailPanel";
 import { GoogleDocsPanel, docsStateLabel } from "@/components/GoogleDocsPanel";
 import { getDocsStatus } from "@/lib/gdocs.functions";
 import { PageContainer, PageHeader } from "@/components/AppShell";
+import { AssistantBridgePanel } from "@/components/AssistantBridgePanel";
 import { ContextPanel } from "@/components/context/ContextPanel";
 
 export const Route = createFileRoute("/_authenticated/connections")({
@@ -51,7 +52,6 @@ function ConnectionsPage() {
   const gdocs = useQuery({ queryKey: ["gdocs-status"], queryFn: () => gdocsFn() });
   const bridgeFn = useServerFn(getBridgeStatus);
   const bridge = useQuery({ queryKey: ["bridge-status"], queryFn: () => bridgeFn() });
-  const mcpUrl = typeof window === "undefined" ? "/mcp" : new URL("/mcp", window.location.origin).toString();
   const ai = useQuery({ queryKey: ["ai-status"], queryFn: () => aiFn() });
   const pending = (q: { isPending: boolean; isError: boolean }) => (q.isPending ? "Checking…" : q.isError ? "Couldn't check" : null);
 
@@ -82,21 +82,8 @@ function ConnectionsPage() {
             {ai.data?.model ?? "The model"}. {ai.data?.available ? "Replies come from the model." : "Replies use built-in rules and your own data, and are labelled offline."}
           </p>
         </Item>
-        <Item name="ChatGPT, Claude and Grok bridge" on={bridge.data?.active === true} state={pending(bridge) ?? (bridge.data?.active ? "Available" : "Not active")}>
-          {bridge.data?.active ? (
-            <>
-              <p>Read-only. An assistant you approve can read your goals and scheduled work, never your chats, Playbook, mail or calendar, and it cannot change anything. Each assistant asks you to sign in and approve first.</p>
-              <p className="mt-2">In your assistant, add a custom connector (remote MCP server) with this address, then sign in and approve when asked:</p>
-              <p className="mt-1 flex flex-wrap items-center gap-2">
-                <code className="break-all rounded bg-muted px-2 py-1 text-xs text-foreground">{mcpUrl}</code>
-                <button type="button" className="min-h-11 font-medium text-primary md:min-h-0" onClick={() => void navigator.clipboard.writeText(mcpUrl).then(() => toast.success("Address copied"))}>
-                  Copy
-                </button>
-              </p>
-            </>
-          ) : (
-            <p>Built but switched off. The read-only bridge for goals and scheduled work needs the app owner to turn on assistant sign-in and publish. Until then no outside assistant can sign in, and nothing from your account is reachable.</p>
-          )}
+        <Item name="ChatGPT, Claude and other assistants" on={bridge.data?.active === true && !bridge.data.paused} state={pending(bridge) ?? (!bridge.data?.active ? "Not active" : bridge.data.paused ? "Paused" : "Available")}>
+          <AssistantBridgePanel />
         </Item>
       </ul>
     </PageContainer>
