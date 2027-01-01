@@ -4584,7 +4584,7 @@
     "src/lib/chatCursor.ts": "sha256:d944532e13d1138c22f0f3d9b2f96df98c0c0f1670244b894ea93ac86a3016a7",
     "src/lib/coach.server.ts": "sha256:c26237d747101e8429254523cede761859498e8638201431f129eecc6c116dd7",
     "src/lib/coachContext.server.ts": "sha256:33e6e2de12f9f2b0e288f0efda0814c6adce4c8ad1430a48606e8ea9bb1cf56d",
-    "src/lib/context.ts": "sha256:c678e6b6d00af9902fd116e35d3f30ba6393748b23e92a5de53242a9b19bff6a",
+    "src/lib/context.ts": "sha256:8133c107e8b6fc803b1091e231d5ef670ecf7a4250fbc6b365a46381fce4ea2c",
     "src/lib/contextImport.ts": "sha256:da0a1ab1e9dc2927f7941f51561eb11c2376a491f000466e6f3c4d062658a121",
     "src/lib/environment.server.ts": "sha256:2845a9171a96724836a90a69839844f0367412f06929c90ca7dd8238e42e9505",
     "src/lib/environment.ts": "sha256:1de17e35b240d93b010ed057817671871de8ee916d06295c5dd81dafe6843cf8",
