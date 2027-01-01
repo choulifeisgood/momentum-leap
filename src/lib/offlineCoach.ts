@@ -51,7 +51,10 @@ export function parseCapture(message: string, ctx: Pick<CoachContext, "today" | 
         text = text.replace(at[0], "");
       }
     }
-    const title = text.replace(/\s+/g, " ").replace(/[\s,.:-]+$/, "").trim();
+    const title = text
+      .replace(/\s+/g, " ")
+      .replace(/[\s,.:-]+$/, "")
+      .trim();
     if (title.length < 2) continue;
     const p: RawProposal = { type: "task", title: title.charAt(0).toUpperCase() + title.slice(1), date };
     if (minutes) p.minutes = minutes;
@@ -61,8 +64,27 @@ export function parseCapture(message: string, ctx: Pick<CoachContext, "today" | 
   return out;
 }
 
-export function offlineCoach(message: string, ctx: CoachContext, snippets: PlaybookSnippet[], week: WeekStats | null): OfflineResult {
+export function offlineCoach(
+  message: string,
+  ctx: CoachContext,
+  snippets: PlaybookSnippet[],
+  week: WeekStats | null,
+): OfflineResult {
   const m = message.toLowerCase();
+  // A request for guidance is not consent to create a task.
+  const explicitAction =
+    /^(?:please\s+)?(?:add|schedule|create|remind|capture|book|plan my day|new task|set a reminder)\b/i.test(m.trim());
+  if (!explicitAction && /\b(?:lose weight|weight loss|losing weight|weight management)\b/i.test(m)) {
+    return {
+      reply:
+        "What would you like to improve most in your daily routine, and what usually gets in the way? I can help you plan a habit around your schedule. For a personal weight target, talk with a qualified healthcare professional.",
+      proposals: [],
+      cited: [],
+    };
+  }
+  if (!explicitAction && /^(?:hi|hello|hey|thanks|thank you)[!.,?\s]*$/i.test(m.trim())) {
+    return { reply: "What would you like to work on today?", proposals: [], cited: [] };
+  }
   const pending = ctx.todayTasks.filter((t) => open(t.status));
   const unscheduled = pending.filter((t) => !t.scheduled_start);
   // The user's own matching entry comes first; a built-in starter backs it up.
@@ -84,7 +106,15 @@ export function offlineCoach(message: string, ctx: CoachContext, snippets: Playb
     if (target) {
       return {
         reply: `**Next move:** spend 10 minutes on "${target.title}" — open it and do only the first visible step.\n\n**Why:** being stuck is usually a starting problem, not an effort problem. A step small enough to finish in ten minutes gets you moving, and you can decide what's next once you're in it.`,
-        proposals: [{ type: "task", title: `10-minute start: ${target.title}`, minutes: 10, timed: true, ...(target.outcome_id ? { outcome_id: target.outcome_id } : {}) }],
+        proposals: [
+          {
+            type: "task",
+            title: `10-minute start: ${target.title}`,
+            minutes: 10,
+            timed: true,
+            ...(target.outcome_id ? { outcome_id: target.outcome_id } : {}),
+          },
+        ],
         cited,
       };
     }
@@ -92,7 +122,17 @@ export function offlineCoach(message: string, ctx: CoachContext, snippets: Playb
       reply: goal
         ? `**Next move:** write down the smallest visible action that moves "${goal.title}" forward, then do ten minutes of it.\n\n**Why:** you have no tasks for today, so there is nothing concrete to start. One tiny step turns the goal into something you can act on.`
         : `**Next move:** tell me the one thing that matters most this week — a sentence is enough.\n\n**Why:** you have no active goal or tasks yet, so there's nothing to get unstuck on. Once I have it I'll turn it into a first ten-minute step.`,
-      proposals: goal ? [{ type: "task", title: `10-minute start: first step for ${goal.title}`, minutes: 10, timed: true, outcome_id: goal.id }] : [],
+      proposals: goal
+        ? [
+            {
+              type: "task",
+              title: `10-minute start: first step for ${goal.title}`,
+              minutes: 10,
+              timed: true,
+              outcome_id: goal.id,
+            },
+          ]
+        : [],
       cited,
     };
   }
@@ -121,7 +161,11 @@ export function offlineCoach(message: string, ctx: CoachContext, snippets: Playb
     };
   }
 
-  if (/\b(plan|replan|re-plan|reschedul\w*|organi[sz]e)\b|\bschedule (my|the|what|everything)\b|\bmy day\b|\bwhat i missed\b/.test(m)) {
+  if (
+    /\b(plan|replan|re-plan|reschedul\w*|organi[sz]e)\b|\bschedule (my|the|what|everything)\b|\bmy day\b|\bwhat i missed\b/.test(
+      m,
+    )
+  ) {
     const items = [...ctx.missed, ...unscheduled.filter((t) => !ctx.missed.some((x) => x.id === t.id))].slice(0, 6);
     if (items.length === 0) {
       const next = pending.find((t) => t.scheduled_start);
@@ -134,22 +178,58 @@ export function offlineCoach(message: string, ctx: CoachContext, snippets: Playb
       };
     }
     return {
-      reply: `Here's a plan for ${items.length} open task(s), each in the next free slot inside your working hours (${ctx.work.start}–${ctx.work.end}). ${calNote}\n\n**Next move:** save the first block and start it on time.\n\n**Why:** a task with a start time gets done far more often than one on a list. Edit any time before you save — nothing is saved until you confirm.`,
-      proposals: items.map((t) => ({ type: "task", title: t.title, minutes: t.estimated_minutes ?? 30, timed: true, task_id: t.id })),
+      reply: `Here's a plan for ${items.length} open task(s), each in the next free slot inside your working hours (${ctx.work.start}–${ctx.work.end}). ${calNote}\n\n**Next move:** save the first block and start it on time.\n\n**Why:** a task with a start time gets done far more often than one on a list. Edit any time before you save — tasks are added only after you confirm.`,
+      proposals: items.map((t) => ({
+        type: "task",
+        title: t.title,
+        minutes: t.estimated_minutes ?? 30,
+        timed: true,
+        task_id: t.id,
+      })),
       cited: cite("starter-timeboxing"),
     };
   }
 
-  if (/\b(decide|decision|choose|choosing|trade-?offs?|should (i|we)|negotiat\w*|delegat\w*|counter-?offer|term sheet|pricing)\b/.test(m)) {
-    const subject = message.replace(/\s+/g, " ").trim().replace(/^help me (decide|choose)( between)?\s*/i, "").slice(0, 80);
+  if (
+    /\b(decide|decision|choose|choosing|trade-?offs?|should (i|we)|negotiat\w*|delegat\w*|counter-?offer|term sheet|pricing)\b/.test(
+      m,
+    )
+  ) {
+    const subject = message
+      .replace(/\s+/g, " ")
+      .trim()
+      .replace(/^help me (decide|choose)( between)?\s*/i, "")
+      .slice(0, 80);
     return {
       reply: `I can't weigh this for you offline, so here is the fastest way to make it decidable.\n\n**Next move:** write a one-page decision memo — the options, what each costs in money and hours, what you give up by choosing it, and the one piece of evidence that would change your mind.\n\n**Why:** a decision stalls when the trade-off is still in your head. On paper, most of them come down to one number or one assumption you can check today.`,
-      proposals: [{ type: "task", title: `Decision memo${subject ? `: ${subject}` : ""}`, minutes: 25, timed: true }],
+      proposals: !explicitAction
+        ? []
+        : [{ type: "task", title: `Decision memo${subject ? `: ${subject}` : ""}`, minutes: 25, timed: true }],
       cited: cite("starter-premortem"),
     };
   }
 
-  const goalMatch = /^(?:my\s+)?(?:new\s+)?goal(?:\s+is)?\s*[:\-–]?\s*(?:to\s+)?(.{4,})$/i.exec(message.trim()) ?? /^i\s+want\s+to\s+(.{4,})$/i.exec(message.trim());
+  if (
+    !explicitAction &&
+    (/^(?:please\s+)?(?:help me|advise|tell me|explain|how|why|what|when|where|which|can |could |should |do you|i feel|i'm struggling)\b/i.test(
+      m.trim(),
+    ) ||
+      m.trim().endsWith("?"))
+  ) {
+    const focus = ctx.outcomes[0]?.title;
+    const question = focus
+      ? "Is this about your goal “" + focus + "”, or something else?"
+      : "What outcome do you want, and what is blocking it right now?";
+    return {
+      reply: "I can help structure a plan here, but I can’t give a full AI answer right now. " + question,
+      proposals: [],
+      cited: [],
+    };
+  }
+
+  const goalMatch =
+    /^(?:my\s+)?(?:new\s+)?goal(?:\s+is)?\s*[:\-–]?\s*(?:to\s+)?(.{4,})$/i.exec(message.trim()) ??
+    /^i\s+want\s+to\s+(.{4,})$/i.exec(message.trim());
   if (goalMatch?.[1]) {
     const title = goalMatch[1].replace(/[.!]+$/, "").trim();
     const goalTitle = title.charAt(0).toUpperCase() + title.slice(1);
@@ -157,7 +237,13 @@ export function offlineCoach(message: string, ctx: CoachContext, snippets: Playb
       reply: `I turned that into a goal and a first step.\n\n**Next move:** save the goal, then do the 10-minute first step today.\n\n**Why:** a goal only starts moving when it has one concrete action with a time attached. Edit either card before saving.`,
       proposals: [
         { type: "goal", title: goalTitle },
-        { type: "task", title: `Write the first three steps for: ${goalTitle}`, minutes: 10, timed: true, goal_index: 0 },
+        {
+          type: "task",
+          title: `Write the first three steps for: ${goalTitle}`,
+          minutes: 10,
+          timed: true,
+          goal_index: 0,
+        },
       ],
       cited: cite("starter-premortem"),
     };

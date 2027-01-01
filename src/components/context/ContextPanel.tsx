@@ -2,12 +2,38 @@ import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { clearPersonalContext, getContextSettings, listContextImports, listGmailLabels, readContextImport, removeContextImport, saveContextImports, saveContextSettings } from "@/lib/context.functions";
+import {
+  clearPersonalContext,
+  getContextSettings,
+  listContextImports,
+  listGmailLabels,
+  readContextImport,
+  removeContextImport,
+  saveContextImports,
+  saveContextSettings,
+} from "@/lib/context.functions";
 import { searchGoogleDocs } from "@/lib/gdocs.functions";
 import { LIMITS, SOURCE_INFO, SOURCE_KEYS, type ContextSettings, type SourceKey } from "@/lib/context";
-import { IMPORT_NAME, MAX_FILE_BYTES, MAX_PER_SAVE, parseExport, searchParsed, type ImportSource, type Parsed } from "@/lib/contextImport";
+import {
+  IMPORT_NAME,
+  MAX_FILE_BYTES,
+  MAX_PER_SAVE,
+  parseExport,
+  searchParsed,
+  type ImportSource,
+  type Parsed,
+} from "@/lib/contextImport";
 import { checkedLabel } from "@/components/context/BriefDialog";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -32,7 +58,13 @@ export function ContextPanel() {
   const clearFn = useServerFn(clearPersonalContext);
   const settings = useQuery({ queryKey: ["context-settings"], queryFn: () => getFn() as Promise<ContextSettings> });
   const s = settings.data;
-  const labels = useQuery({ queryKey: ["gmail-labels"], queryFn: () => labelsFn(), enabled: s?.sources.gmail === true, staleTime: 5 * 60_000, retry: false });
+  const labels = useQuery({
+    queryKey: ["gmail-labels"],
+    queryFn: () => labelsFn(),
+    enabled: s?.sources.gmail === true,
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
   const [docQuery, setDocQuery] = useState("");
   const [docResults, setDocResults] = useState<Doc[] | null>(null);
   const [docNote, setDocNote] = useState<string | null>(null);
@@ -42,7 +74,15 @@ export function ContextPanel() {
     const before = s;
     qc.setQueryData(["context-settings"], next);
     try {
-      const saved = await saveFn({ data: { sources: next.sources, gmailLabels: next.gmailLabels, gmailDays: next.gmailDays, docs: next.docs, autoRefresh: next.autoRefresh } });
+      const saved = await saveFn({
+        data: {
+          sources: next.sources,
+          gmailLabels: next.gmailLabels,
+          gmailDays: next.gmailDays,
+          docs: next.docs,
+          autoRefresh: next.autoRefresh,
+        },
+      });
       qc.setQueryData(["context-settings"], saved);
       void qc.invalidateQueries({ queryKey: ["brief"] });
     } catch {
@@ -55,7 +95,14 @@ export function ContextPanel() {
     setDocResults(null);
     try {
       const r = await docsFn({ data: { query: docQuery } });
-      if (r.state !== "ok") setDocNote(r.state === "reconnect" ? "Google Docs access needs renewing. Reconnect it below." : r.state === "error" ? "Google Drive couldn't be reached. Try again." : "Connect Google Docs below first, then search here.");
+      if (r.state !== "ok")
+        setDocNote(
+          r.state === "reconnect"
+            ? "Google Docs access needs renewing. Reconnect it below."
+            : r.state === "error"
+              ? "Google Drive couldn't be reached. Try again."
+              : "Connect Google Docs below first, then search here.",
+        );
       else setDocResults(r.results.map((d) => ({ id: d.id, title: d.title })));
     } catch {
       setDocNote("The search didn't finish. Try again.");
@@ -64,7 +111,11 @@ export function ContextPanel() {
   const clearAll = async () => {
     try {
       await clearFn({ data: { what: "all", confirmed: true } });
-      await Promise.all([qc.invalidateQueries({ queryKey: ["context-settings"] }), qc.invalidateQueries({ queryKey: ["context-imports"] }), qc.invalidateQueries({ queryKey: ["brief"] })]);
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["context-settings"] }),
+        qc.invalidateQueries({ queryKey: ["context-imports"] }),
+        qc.invalidateQueries({ queryKey: ["brief"] }),
+      ]);
       toast.success("Choices reset and imports removed");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Nothing was cleared. Try again.");
@@ -77,14 +128,25 @@ export function ContextPanel() {
         What your brief may read
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Everything is off until you switch it on. A brief is built only when you press Brief me in chat{s?.autoRefresh ? ", or when you open chat" : ""}. Silicon AI does not scan your accounts in the background, and a brief is not stored or sent to a language model.
+        Everything is off until you switch it on. A brief is built only when you press Brief me in chat
+        {s?.autoRefresh ? ", or when you open chat" : ""}. Silicon AI does not scan your accounts in the background, and
+        building a brief does not store it or send it to Gemini. You can separately choose to include summaries in chat
+        with Gemini.
       </p>
       {settings.isPending ? (
-        <div className="mt-4 h-40 animate-pulse rounded bg-muted motion-reduce:animate-none" role="status" aria-label="Loading your choices" />
+        <div
+          className="mt-4 h-40 animate-pulse rounded bg-muted motion-reduce:animate-none"
+          role="status"
+          aria-label="Loading your choices"
+        />
       ) : settings.isError || !s ? (
         <p className="mt-4 text-sm">
           Your choices couldn't be loaded.{" "}
-          <button type="button" className="min-h-11 font-medium text-primary md:min-h-0" onClick={() => void settings.refetch()}>
+          <button
+            type="button"
+            className="min-h-11 font-medium text-primary md:min-h-0"
+            onClick={() => void settings.refetch()}
+          >
             Try again
           </button>
         </p>
@@ -96,18 +158,30 @@ export function ContextPanel() {
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
                   <label htmlFor={`src-${k}`} className="min-w-0">
                     <span className="block text-sm font-medium">{SOURCE_INFO[k].name}</span>
-                    <span id={`src-${k}-about`} className="block text-sm text-muted-foreground">{SOURCE_INFO[k].reads}</span>
+                    <span id={`src-${k}-about`} className="block text-sm text-muted-foreground">
+                      {SOURCE_INFO[k].reads}
+                    </span>
                     <span className="block text-xs text-muted-foreground">{KIND[SOURCE_INFO[k].kind]}</span>
                   </label>
                   <span className="grid min-h-11 place-items-center">
-                    <Switch id={`src-${k}`} aria-label={SOURCE_INFO[k].name} aria-describedby={`src-${k}-about`} checked={s.sources[k]} onCheckedChange={(v) => void save({ ...s, sources: { ...s.sources, [k]: v } })} />
+                    <Switch
+                      id={`src-${k}`}
+                      aria-label={SOURCE_INFO[k].name}
+                      aria-describedby={`src-${k}-about`}
+                      checked={s.sources[k]}
+                      onCheckedChange={(v) => void save({ ...s, sources: { ...s.sources, [k]: v } })}
+                    />
                   </span>
                 </div>
                 {k === "gmail" && s.sources.gmail ? (
                   <div className="mt-3 space-y-3 text-sm">
                     <label className="flex flex-wrap items-center gap-2">
                       Look back
-                      <select className="h-11 rounded-md border border-input bg-background px-2 md:h-9" value={s.gmailDays} onChange={(e) => void save({ ...s, gmailDays: Number(e.target.value) })}>
+                      <select
+                        className="h-11 rounded-md border border-input bg-background px-2 md:h-9"
+                        value={s.gmailDays}
+                        onChange={(e) => void save({ ...s, gmailDays: Number(e.target.value) })}
+                      >
                         {DAYS.map((d) => (
                           <option key={d} value={d}>
                             {d === 1 ? "1 day" : `${d} days`}
@@ -119,13 +193,25 @@ export function ContextPanel() {
                       <p className="text-muted-foreground">Loading your labels…</p>
                     ) : labels.data?.state === "ok" ? (
                       <fieldset>
-                        <legend className="text-muted-foreground">Labels to look in (up to {LIMITS.labels}; Inbox if none is ticked)</legend>
+                        <legend className="text-muted-foreground">
+                          Labels to look in (up to {LIMITS.labels}; Inbox if none is ticked)
+                        </legend>
                         <div className="mt-1 flex max-h-44 flex-wrap gap-x-4 overflow-y-auto">
                           {labels.data.labels.map((l) => {
                             const on = s.gmailLabels.includes(l.id);
                             return (
                               <label key={l.id} className="flex min-h-11 items-center gap-2 md:min-h-8">
-                                <Checkbox checked={on} disabled={!on && s.gmailLabels.length >= LIMITS.labels} onCheckedChange={(v) => void save({ ...s, gmailLabels: v === true ? [...s.gmailLabels, l.id] : s.gmailLabels.filter((x) => x !== l.id) })} />
+                                <Checkbox
+                                  checked={on}
+                                  disabled={!on && s.gmailLabels.length >= LIMITS.labels}
+                                  onCheckedChange={(v) =>
+                                    void save({
+                                      ...s,
+                                      gmailLabels:
+                                        v === true ? [...s.gmailLabels, l.id] : s.gmailLabels.filter((x) => x !== l.id),
+                                    })
+                                  }
+                                />
                                 <span className="[overflow-wrap:anywhere]">{l.name}</span>
                               </label>
                             );
@@ -134,7 +220,11 @@ export function ContextPanel() {
                       </fieldset>
                     ) : (
                       <p className="text-muted-foreground">
-                        {labels.data?.state === "reconnect" ? "Gmail reading isn't allowed on your connection yet. Allow it under Gmail below." : labels.isError || labels.data?.state === "error" ? "Gmail couldn't be reached to list your labels." : "Gmail isn't connected. Connect it under Gmail below; until then this source is skipped."}
+                        {labels.data?.state === "reconnect"
+                          ? "Gmail reading isn't allowed on your connection yet. Allow it under Gmail below."
+                          : labels.isError || labels.data?.state === "error"
+                            ? "Gmail couldn't be reached to list your labels."
+                            : "Gmail isn't connected. Connect it under Gmail below; until then this source is skipped."}
                       </p>
                     )}
                   </div>
@@ -146,7 +236,11 @@ export function ContextPanel() {
                         {s.docs.map((d) => (
                           <li key={d.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
                             <span className="truncate">{d.title}</span>
-                            <button type="button" className="min-h-11 font-medium text-primary md:min-h-0" onClick={() => void save({ ...s, docs: s.docs.filter((x) => x.id !== d.id) })}>
+                            <button
+                              type="button"
+                              className="min-h-11 font-medium text-primary md:min-h-0"
+                              onClick={() => void save({ ...s, docs: s.docs.filter((x) => x.id !== d.id) })}
+                            >
                               Remove
                             </button>
                           </li>
@@ -163,7 +257,13 @@ export function ContextPanel() {
                           void findDocs();
                         }}
                       >
-                        <Input aria-label="Document name" placeholder="Document name" value={docQuery} onChange={(e) => setDocQuery(e.target.value)} maxLength={120} />
+                        <Input
+                          aria-label="Document name"
+                          placeholder="Document name"
+                          value={docQuery}
+                          onChange={(e) => setDocQuery(e.target.value)}
+                          maxLength={120}
+                        />
                         <Button type="submit" variant="outline" disabled={!docQuery.trim()}>
                           Find
                         </Button>
@@ -178,7 +278,12 @@ export function ContextPanel() {
                             .map((d) => (
                               <li key={d.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
                                 <span className="truncate">{d.title}</span>
-                                <button type="button" className="min-h-11 font-medium text-primary md:min-h-0" disabled={s.docs.length >= LIMITS.docs} onClick={() => void save({ ...s, docs: [...s.docs, d] })}>
+                                <button
+                                  type="button"
+                                  className="min-h-11 font-medium text-primary md:min-h-0"
+                                  disabled={s.docs.length >= LIMITS.docs}
+                                  onClick={() => void save({ ...s, docs: [...s.docs, d] })}
+                                >
                                   Add to brief
                                 </button>
                               </li>
@@ -195,15 +300,25 @@ export function ContextPanel() {
             <li className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 py-3">
               <label htmlFor="auto-refresh" className="min-w-0">
                 <span className="block text-sm font-medium">Refresh when I open chat</span>
-                <span className="block text-sm text-muted-foreground">Builds the brief once each time you open chat, while the app is open. Off means it is built only when you press Brief me.</span>
+                <span className="block text-sm text-muted-foreground">
+                  Builds the brief once each time you open chat, while the app is open. Off means it is built only when
+                  you press Brief me.
+                </span>
               </label>
               <span className="grid min-h-11 place-items-center">
-                <Switch id="auto-refresh" aria-label="Refresh when I open chat" checked={s.autoRefresh} onCheckedChange={(v) => void save({ ...s, autoRefresh: v })} />
+                <Switch
+                  id="auto-refresh"
+                  aria-label="Refresh when I open chat"
+                  checked={s.autoRefresh}
+                  onCheckedChange={(v) => void save({ ...s, autoRefresh: v })}
+                />
               </span>
             </li>
           </ul>
           <p className="mt-3 text-sm text-muted-foreground">
-            {checkedLabel(s.lastCheckedAt)}. Limits per brief: {LIMITS.mail} messages, {LIMITS.docs} documents, events until the end of tomorrow, {LIMITS.sourceTimeoutMs / 1000} seconds per source. To revoke Google access itself, disconnect that account below.
+            {checkedLabel(s.lastCheckedAt)}. Limits per brief: {LIMITS.mail} messages, {LIMITS.docs} documents, events
+            until the end of tomorrow, {LIMITS.sourceTimeoutMs / 1000} seconds per source. To revoke Google access
+            itself, disconnect that account below.
           </p>
         </>
       )}
@@ -219,7 +334,11 @@ export function ContextPanel() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Reset choices and remove all imports?</AlertDialogTitle>
-            <AlertDialogDescription>Every source is switched off, your chosen labels and documents are forgotten, and every imported conversation is deleted. Your Google connections, chats, goals and tasks are not touched. This can't be undone.</AlertDialogDescription>
+            <AlertDialogDescription>
+              Every source is switched off, your chosen labels and documents are forgotten, and every imported
+              conversation is deleted. Your Google connections, chats, goals and tasks are not touched. This can't be
+              undone.
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep everything</AlertDialogCancel>
@@ -275,7 +394,9 @@ function ImportPanel() {
     setPicked(new Set());
     setSource(null);
     if (file.size > MAX_FILE_BYTES) {
-      setNote(`That file is ${Math.round(file.size / 1024 / 1024)} MB. The largest this page can read is ${MAX_FILE_BYTES / 1024 / 1024} MB. Export a shorter period, or a single chat.`);
+      setNote(
+        `That file is ${Math.round(file.size / 1024 / 1024)} MB. The largest this page can read is ${MAX_FILE_BYTES / 1024 / 1024} MB. Export a shorter period, or a single chat.`,
+      );
       return;
     }
     setReading(true);
@@ -286,7 +407,10 @@ function ImportPanel() {
       const r = parseExport(file.name, text);
       setSource(r.source);
       setParsed(r.conversations);
-      setNote(r.problem ?? `${r.conversations.length} ${r.conversations.length === 1 ? "conversation" : "conversations"} read from your ${r.source ? IMPORT_NAME[r.source] : ""} file on this device${r.skipped > 0 ? `; ${r.skipped} empty or beyond the list limit were left out` : ""}. Nothing has been uploaded.`);
+      setNote(
+        r.problem ??
+          `${r.conversations.length} ${r.conversations.length === 1 ? "conversation" : "conversations"} read from your ${r.source ? IMPORT_NAME[r.source] : ""} file on this device${r.skipped > 0 ? `; ${r.skipped} empty or beyond the list limit were left out` : ""}. Nothing has been uploaded.`,
+      );
     } catch {
       setNote("The file couldn't be read. It may be too large for this browser's memory. Nothing was uploaded.");
     } finally {
@@ -307,13 +431,27 @@ function ImportPanel() {
     if (!items.length || saving) return;
     setSaving(true);
     try {
-      const r = await saveFn({ data: { confirmed: true, items: items.map((c) => ({ source: c.source, key: c.key, title: c.title, occurredAt: c.occurredAt, messageCount: c.messageCount, body: c.body })) } });
+      const r = await saveFn({
+        data: {
+          confirmed: true,
+          items: items.map((c) => ({
+            source: c.source,
+            key: c.key,
+            title: c.title,
+            occurredAt: c.occurredAt,
+            messageCount: c.messageCount,
+            body: c.body,
+          })),
+        },
+      });
       setParsed((prev) => prev.filter((c) => !picked.has(c.key)));
       setPicked(new Set());
       await qc.invalidateQueries({ queryKey: ["context-imports"] });
       toast.success(`${r.saved} ${r.saved === 1 ? "conversation" : "conversations"} saved to your account`);
     } catch (e) {
-      toast.error(e instanceof Error && e.message.length < 160 ? e.message : "Nothing was saved. Your selection is still here.");
+      toast.error(
+        e instanceof Error && e.message.length < 160 ? e.message : "Nothing was saved. Your selection is still here.",
+      );
     } finally {
       setSaving(false);
     }
@@ -342,10 +480,19 @@ function ImportPanel() {
     <div className="mt-8">
       <h3 className="text-base font-semibold">Import past conversations (one-time)</h3>
       <p className="mt-1 text-sm text-muted-foreground">
-        Choose a ChatGPT or Claude export (conversations.json), a WhatsApp chat export (.txt) or a Messenger message file (.json). The file is read on this device. You pick which conversations to keep; only those are saved to your account, and only when you press Save. This is a one-time copy, not a connection: nothing syncs afterwards.
+        Choose a ChatGPT or Claude export (conversations.json), a WhatsApp chat export (.txt) or a Messenger message
+        file (.json). The file is read on this device. You pick which conversations to keep; only those are saved to
+        your account, and only when you press Save. This is a one-time copy, not a connection: nothing syncs afterwards.
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <input ref={fileRef} id="context-file" type="file" accept=".json,.txt,application/json,text/plain" className="sr-only" onChange={(e) => void onFile(e.target.files?.[0])} />
+        <input
+          ref={fileRef}
+          id="context-file"
+          type="file"
+          accept=".json,.txt,application/json,text/plain"
+          className="sr-only"
+          onChange={(e) => void onFile(e.target.files?.[0])}
+        />
         <Button asChild variant="outline">
           <label htmlFor="context-file" className="cursor-pointer">
             {reading ? "Reading…" : "Choose a file"}
@@ -372,28 +519,52 @@ function ImportPanel() {
       {parsed.length ? (
         <div className="mt-3 rounded-lg border border-border p-3">
           <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-            <Input aria-label="Search this file" placeholder={`Search ${parsed.length} ${source ? IMPORT_NAME[source] : ""} conversations`} value={filter} onChange={(e) => setFilter(e.target.value)} />
+            <Input
+              aria-label="Search this file"
+              placeholder={`Search ${parsed.length} ${source ? IMPORT_NAME[source] : ""} conversations`}
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            />
             <Button disabled={!picked.size || saving} onClick={() => void saveSelected()}>
               {saving ? "Saving…" : `Save ${picked.size} selected`}
             </Button>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            {matches.length > SHOWN ? `Showing ${SHOWN} of ${matches.length}. Search to narrow the list.` : `${matches.length} shown.`} Up to {MAX_PER_SAVE} can be saved at a time; long conversations are cut to the first 20,000 characters.
+            {matches.length > SHOWN
+              ? `Showing ${SHOWN} of ${matches.length}. Search to narrow the list.`
+              : `${matches.length} shown.`}{" "}
+            Up to {MAX_PER_SAVE} can be saved at a time; long conversations are cut to the first 20,000 characters.
           </p>
           <ul className="mt-2 max-h-96 divide-y divide-border overflow-y-auto">
             {matches.slice(0, SHOWN).map((c) => (
               <li key={c.key} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 py-2">
                 <span className="grid min-h-11 place-items-center">
-                  <Checkbox aria-label={`Select ${c.title}`} checked={picked.has(c.key)} disabled={!picked.has(c.key) && picked.size >= MAX_PER_SAVE} onCheckedChange={(v) => toggle(c.key, v === true)} />
+                  <Checkbox
+                    aria-label={`Select ${c.title}`}
+                    checked={picked.has(c.key)}
+                    disabled={!picked.has(c.key) && picked.size >= MAX_PER_SAVE}
+                    onCheckedChange={(v) => toggle(c.key, v === true)}
+                  />
                 </span>
                 <div className="min-w-0 text-sm">
                   <p className="truncate font-medium">{c.title}</p>
                   <p className="text-xs text-muted-foreground">
-                    {c.occurredAt ? new Date(c.occurredAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "No date"} · {c.messageCount} messages{c.truncated ? " · will be cut" : ""}
+                    {c.occurredAt
+                      ? new Date(c.occurredAt).toLocaleDateString(undefined, {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })
+                      : "No date"}{" "}
+                    · {c.messageCount} messages{c.truncated ? " · will be cut" : ""}
                   </p>
                   <p className="line-clamp-2 text-muted-foreground [overflow-wrap:anywhere]">{c.body.slice(0, 200)}</p>
                   <div className="flex gap-4">
-                    <button type="button" className="min-h-11 font-medium text-primary md:min-h-0" onClick={() => setPreview({ title: c.title, body: c.body, truncated: c.truncated })}>
+                    <button
+                      type="button"
+                      className="min-h-11 font-medium text-primary md:min-h-0"
+                      onClick={() => setPreview({ title: c.title, body: c.body, truncated: c.truncated })}
+                    >
                       Preview
                     </button>
                     <button
@@ -433,30 +604,58 @@ function ImportPanel() {
         ) : null}
       </div>
       {saved.isPending ? (
-        <div className="mt-2 h-16 animate-pulse rounded bg-muted motion-reduce:animate-none" role="status" aria-label="Loading saved imports" />
+        <div
+          className="mt-2 h-16 animate-pulse rounded bg-muted motion-reduce:animate-none"
+          role="status"
+          aria-label="Loading saved imports"
+        />
       ) : saved.isError ? (
         <p className="mt-2 text-sm">
           Your saved imports couldn't be loaded.{" "}
-          <button type="button" className="min-h-11 font-medium text-primary md:min-h-0" onClick={() => void saved.refetch()}>
+          <button
+            type="button"
+            className="min-h-11 font-medium text-primary md:min-h-0"
+            onClick={() => void saved.refetch()}
+          >
             Try again
           </button>
         </p>
       ) : !saved.data.items.length ? (
-        <p className="mt-2 text-sm text-muted-foreground">{savedQ ? "No saved import matches that search." : "Nothing imported yet. Conversations you save will be listed here, and only you can see them."}</p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {savedQ
+            ? "No saved import matches that search."
+            : "Nothing imported yet. Conversations you save will be listed here, and only you can see them."}
+        </p>
       ) : (
         <ul className="mt-2 divide-y divide-border border-y border-border">
           {saved.data.items.map((r) => (
             <li key={r.id} className="py-2 text-sm">
               <p className="truncate font-medium">{r.title}</p>
               <p className="text-xs text-muted-foreground">
-                {IMPORT_NAME[r.source as ImportSource] ?? r.source} · {r.occurredAt ? new Date(r.occurredAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "No date"} · {r.messageCount} messages · saved {new Date(r.savedAt).toLocaleDateString()}
+                {IMPORT_NAME[r.source as ImportSource] ?? r.source} ·{" "}
+                {r.occurredAt
+                  ? new Date(r.occurredAt).toLocaleDateString(undefined, {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })
+                  : "No date"}{" "}
+                · {r.messageCount} messages · saved {new Date(r.savedAt).toLocaleDateString()}
               </p>
               <p className="line-clamp-2 text-muted-foreground [overflow-wrap:anywhere]">{r.preview}</p>
               <div className="flex gap-4">
-                <button type="button" className="min-h-11 font-medium text-primary md:min-h-0" onClick={() => void open(r.id)}>
+                <button
+                  type="button"
+                  className="min-h-11 font-medium text-primary md:min-h-0"
+                  onClick={() => void open(r.id)}
+                >
                   Open
                 </button>
-                <button type="button" className="min-h-11 font-medium text-primary md:min-h-0" onClick={() => void remove(r.id)}>
+                <button
+                  type="button"
+                  className="min-h-11 font-medium text-primary md:min-h-0"
+                  onClick={() => void remove(r.id)}
+                >
                   Remove
                 </button>
               </div>
@@ -474,7 +673,11 @@ function ImportPanel() {
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle className="[overflow-wrap:anywhere]">{preview?.title}</DialogTitle>
-            <DialogDescription>{preview?.truncated ? "Long conversation: only this first part would be saved." : "Exactly the text that is, or would be, saved."}</DialogDescription>
+            <DialogDescription>
+              {preview?.truncated
+                ? "Long conversation: only this first part would be saved."
+                : "Exactly the text that is, or would be, saved."}
+            </DialogDescription>
           </DialogHeader>
           <pre className="whitespace-pre-wrap text-sm [overflow-wrap:anywhere]">{preview?.body}</pre>
         </DialogContent>
@@ -483,7 +686,10 @@ function ImportPanel() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Remove all imported conversations?</AlertDialogTitle>
-            <AlertDialogDescription>Every conversation you imported is deleted from your account. Your source choices stay as they are. This can't be undone.</AlertDialogDescription>
+            <AlertDialogDescription>
+              Every conversation you imported is deleted from your account. Your source choices stay as they are. This
+              can't be undone.
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep them</AlertDialogCancel>

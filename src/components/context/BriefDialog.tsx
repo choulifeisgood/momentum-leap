@@ -4,7 +4,14 @@ import { useServerFn } from "@tanstack/react-start";
 import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { briefMe, saveContextSettings } from "@/lib/context.functions";
-import { anySourceOn, briefText, sourceStateText, type Brief, type BriefLine, type ContextSettings } from "@/lib/context";
+import {
+  anySourceOn,
+  briefText,
+  sourceStateText,
+  type Brief,
+  type BriefLine,
+  type ContextSettings,
+} from "@/lib/context";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
@@ -45,7 +52,11 @@ function Section({ title, lines, onUse }: { title: string; lines: BriefLine[]; o
               ))}
             </p>
             {l.draft ? (
-              <button type="button" className="mt-1 inline-flex min-h-11 items-center font-medium text-primary md:min-h-0" onClick={() => onUse(l.draft as string)}>
+              <button
+                type="button"
+                className="mt-1 inline-flex min-h-11 items-center font-medium text-primary md:min-h-0"
+                onClick={() => onUse(l.draft as string)}
+              >
                 Put this in the message box
               </button>
             ) : null}
@@ -57,11 +68,31 @@ function Section({ title, lines, onUse }: { title: string; lines: BriefLine[]; o
 }
 
 /** The brief is built when this opens or when Refresh is pressed. Nothing here is sent or saved until the person acts. */
-export function BriefDialog({ open, onOpenChange, userId, tz, onUse }: { open: boolean; onOpenChange: (o: boolean) => void; userId: string; tz: string; onUse: (text: string) => void }) {
+export function BriefDialog({
+  open,
+  onOpenChange,
+  userId,
+  tz,
+  onUse,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  userId: string;
+  tz: string;
+  onUse: (text: string) => void;
+}) {
   const qc = useQueryClient();
   const briefFn = useServerFn(briefMe);
   const saveFn = useServerFn(saveContextSettings);
-  const q = useQuery({ queryKey: briefKey(userId), queryFn: () => briefFn({ data: { tz } }) as Promise<BriefData>, enabled: open, staleTime: 60_000, retry: false, refetchOnWindowFocus: false, refetchOnReconnect: false });
+  const q = useQuery({
+    queryKey: briefKey(userId),
+    queryFn: () => briefFn({ data: { tz } }) as Promise<BriefData>,
+    enabled: open,
+    staleTime: 60_000,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
   const b = q.data?.brief;
   const settings = q.data?.settings;
   const use = (text: string) => {
@@ -71,7 +102,15 @@ export function BriefDialog({ open, onOpenChange, userId, tz, onUse }: { open: b
   const startSimple = async () => {
     if (!settings) return;
     try {
-      await saveFn({ data: { sources: { ...settings.sources, goals: true, tasks: true }, gmailLabels: settings.gmailLabels, gmailDays: settings.gmailDays, docs: settings.docs, autoRefresh: settings.autoRefresh } });
+      await saveFn({
+        data: {
+          sources: { ...settings.sources, goals: true, tasks: true },
+          gmailLabels: settings.gmailLabels,
+          gmailDays: settings.gmailDays,
+          docs: settings.docs,
+          autoRefresh: settings.autoRefresh,
+        },
+      });
       await qc.invalidateQueries({ queryKey: ["context-settings"] });
       await q.refetch();
     } catch {
@@ -85,7 +124,9 @@ export function BriefDialog({ open, onOpenChange, userId, tz, onUse }: { open: b
         <DialogHeader>
           <DialogTitle>Your brief</DialogTitle>
           <DialogDescription>
-            Built now from the sources you switched on, with fixed rules on Silicon AI's server. It is not sent to a language model and is not saved. Text from mail, documents and imports is shown as information only.
+            Built now from the sources you switched on, with fixed rules on Silicon AI's server. Building it does not
+            save it or send it to Gemini. You can separately include summaries in chat with Gemini. Text from mail,
+            documents and imports is shown as information only.
           </DialogDescription>
         </DialogHeader>
 
@@ -150,7 +191,10 @@ export function BriefDialog({ open, onOpenChange, userId, tz, onUse }: { open: b
                 </Link>
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground">Putting it in the message box does not send it. If you send it and have switched on the language model, that message goes to the model like any other.</p>
+            <p className="text-xs text-muted-foreground">
+              Putting it in the message box does not send it. If you send it and have switched on the language model,
+              that message goes to the model like any other.
+            </p>
           </div>
         )}
       </DialogContent>
