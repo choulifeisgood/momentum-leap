@@ -53,7 +53,7 @@ describe("brief", () => {
       {
         ...base(),
         tasks: [{ id: "m", title: "Send term sheet notes", start: null, end: null, minutes: 30, missed: true, done: false }],
-        goals: [{ id: "g", title: "Close seed round", deadline: "2027-03-04", priority: "high" }, { id: "far", title: "Hire CFO", deadline: "2027-06-01", priority: "medium" }],
+        goals: [{ id: "g", title: "Close seed round", deadline: "2027-03-04", priority: "critical" }, { id: "far", title: "Hire CFO", deadline: "2027-06-01", priority: "important" }],
         mail: [
           { from: "Dana <dana@example.com>", subject: "Please confirm the seed round numbers by Friday", date: "Mon, 1 Mar 2027 17:00:00 +0000", snippet: "", link: null },
           { from: "News", subject: "Weekly digest", date: "Mon, 1 Mar 2027 08:00:00 +0000", snippet: "Top stories", link: null },
@@ -101,7 +101,7 @@ describe("gathering a brief", () => {
     const d: BriefDeps = {
       now: () => NOW,
       timeoutMs: 40,
-      own: async () => (called.push("own"), { goals: [{ id: "g", title: "Close seed round", deadline: "2027-03-03", priority: "high" }], tasks: [{ id: "t", title: "Prep deck", start: null, end: null, minutes: 30, missed: false, done: false }] }),
+      own: async () => (called.push("own"), { goals: [{ id: "g", title: "Close seed round", deadline: "2027-03-03", priority: "critical" }], tasks: [{ id: "t", title: "Prep deck", start: null, end: null, minutes: 30, missed: false, done: false }] }),
       events: async () => (called.push("events"), { state: "ok", items: [ev("a", "Investor call", at(10), at(11))] }),
       mail: async (labels, days) => (called.push(`mail:${labels.join("+")}:${days}`), { state: "ok", items: [] }),
       doc: async (id) => (called.push(`doc:${id}`), { state: "ok", items: [{ title: "Memo", modified: "2027-03-01T00:00:00Z", excerpt: "Seed round notes", link: "https://docs.google.com/document/d/x/edit" }] }),

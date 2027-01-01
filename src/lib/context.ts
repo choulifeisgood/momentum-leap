@@ -190,7 +190,7 @@ export function buildBrief(input: BriefInput, sources: SourceReport[]): Brief {
     const d = daysUntil(g.deadline, today);
     if (d > 7) continue;
     const linked = input.tasks.some((t) => !t.done && overlap(tokens(g.title), t.title) > 0);
-    scored.push({ score: (d < 0 ? 90 : 70 - d * 3) + (g.priority === "high" ? 5 : 0), line: { text: `Goal "${safeText(g.title, 80)}" is ${d < 0 ? `${-d} day${d === -1 ? "" : "s"} past its deadline` : d === 0 ? "due today" : `due in ${d} day${d === 1 ? "" : "s"}`}.`, why: linked ? "There is work for it on today's list." : "Nothing on today's list clearly moves it.", cites: [{ source: "goals", label: safeText(g.title, 80), date: shortDate(g.deadline, tz), link: null }], draft: linked ? null : `My goal "${safeText(g.title, 80)}" is due ${g.deadline}. What is the smallest block I should schedule for it today?` } });
+    scored.push({ score: (d < 0 ? 90 : 70 - d * 3) + (g.priority === "critical" ? 5 : 0), line: { text: `Goal "${safeText(g.title, 80)}" is ${d < 0 ? `${-d} day${d === -1 ? "" : "s"} past its deadline` : d === 0 ? "due today" : `due in ${d} day${d === 1 ? "" : "s"}`}.`, why: linked ? "There is work for it on today's list." : "Nothing on today's list clearly moves it.", cites: [{ source: "goals", label: safeText(g.title, 80), date: shortDate(g.deadline, tz), link: null }], draft: linked ? null : `My goal "${safeText(g.title, 80)}" is due ${g.deadline}. What is the smallest block I should schedule for it today?` } });
   }
   const unplaced = input.tasks.filter((t) => !t.done && !t.missed && t.start == null);
   if (unplaced.length) scored.push({ score: 50, line: { text: `${unplaced.length} task${unplaced.length === 1 ? "" : "s"} for today ${unplaced.length === 1 ? "has" : "have"} no time yet: ${unplaced.slice(0, 3).map((t) => `"${safeText(t.title, 50)}"`).join(", ")}${unplaced.length > 3 ? "…" : ""}`, why: "Work without a time tends to lose to meetings.", cites: unplaced.slice(0, 3).map(taskCite), draft: null } });
@@ -230,7 +230,7 @@ export function buildBrief(input: BriefInput, sources: SourceReport[]): Brief {
       ? "Nothing needs your attention in the sources you switched on."
       : conflicts.length
         ? `${conflicts.length} clash${conflicts.length === 1 ? "" : "es"} to settle, ${commitments.length} commitment${commitments.length === 1 ? "" : "s"} ahead.`
-        : `${commitments.length} commitment${commitments.length === 1 ? "" : "s"} ahead, ${priorities.length} thing${priorities.length === 1 ? "" : "s"} worth your attention.`;
+        : [commitments.length ? `${commitments.length} commitment${commitments.length === 1 ? "" : "s"} ahead` : "", priorities.length ? `${priorities.length} thing${priorities.length === 1 ? "" : "s"} worth your attention` : ""].filter(Boolean).join(", ") + ".";
   return { checkedAt: new Date(now).toISOString(), tz, headline, priorities, conflicts: conflicts.slice(0, LIMITS.lines), commitments, nextSteps: nextSteps.slice(0, 5), sources, partial };
 }
 

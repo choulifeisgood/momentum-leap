@@ -96,11 +96,11 @@ export function ContextPanel() {
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
                   <label htmlFor={`src-${k}`} className="min-w-0">
                     <span className="block text-sm font-medium">{SOURCE_INFO[k].name}</span>
-                    <span className="block text-sm text-muted-foreground">{SOURCE_INFO[k].reads}</span>
+                    <span id={`src-${k}-about`} className="block text-sm text-muted-foreground">{SOURCE_INFO[k].reads}</span>
                     <span className="block text-xs text-muted-foreground">{KIND[SOURCE_INFO[k].kind]}</span>
                   </label>
                   <span className="grid min-h-11 place-items-center">
-                    <Switch id={`src-${k}`} checked={s.sources[k]} onCheckedChange={(v) => void save({ ...s, sources: { ...s.sources, [k]: v } })} />
+                    <Switch id={`src-${k}`} aria-label={SOURCE_INFO[k].name} aria-describedby={`src-${k}-about`} checked={s.sources[k]} onCheckedChange={(v) => void save({ ...s, sources: { ...s.sources, [k]: v } })} />
                   </span>
                 </div>
                 {k === "gmail" && s.sources.gmail ? (
@@ -198,7 +198,7 @@ export function ContextPanel() {
                 <span className="block text-sm text-muted-foreground">Builds the brief once each time you open chat, while the app is open. Off means it is built only when you press Brief me.</span>
               </label>
               <span className="grid min-h-11 place-items-center">
-                <Switch id="auto-refresh" checked={s.autoRefresh} onCheckedChange={(v) => void save({ ...s, autoRefresh: v })} />
+                <Switch id="auto-refresh" aria-label="Refresh when I open chat" checked={s.autoRefresh} onCheckedChange={(v) => void save({ ...s, autoRefresh: v })} />
               </span>
             </li>
           </ul>

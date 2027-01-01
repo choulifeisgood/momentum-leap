@@ -19,3 +19,6 @@
 - [ ] Owner: add the `gmail.compose` scope to the Google consent screen of the linked Gmail client, then try one real draft and one real event signed in
 - [ ] Signed-in click-through of the email and calendar confirmations (not run: no new sign-in allowed this pass)
 - [ ] Planning still reads busy time from the main calendar only, not every selected calendar; phone date and time are typed, no picker yet
+- [x] Personal context: per-source choices in Connections, "Brief me" in chat (web and phone), reviewed one-time imports of ChatGPT, Claude, WhatsApp and Messenger exports; fixture tests and a signed-in test-account run
+- [ ] Brief with real Google sources (Calendar, Gmail labels, chosen Docs) not exercised against a live account; phone brief screen not tried on a device
+- [ ] Not built yet: messaging-provider connections, the desktop browser extension and the phone share sheet for personal context
