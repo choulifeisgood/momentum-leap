@@ -132,7 +132,7 @@ function Landing() {
           <h2 id="live-now" className="text-2xl font-semibold tracking-tight">What works today</h2>
           <ul className="mt-4 grid gap-3 text-sm leading-relaxed text-muted-foreground md:grid-cols-2">
             <li><span className="font-medium text-foreground">Chat, planning and scheduling</span> work without connecting anything, on the website and in the phone app, with the same account.</li>
-            <li><span className="font-medium text-foreground">Google Calendar, Gmail and Google Docs</span> can each be connected with your own Google account. Gmail and Docs are read-only and are searched only when you search. The Connections page shows what is actually connected for you.</li>
+            <li><span className="font-medium text-foreground">Google Calendar, Gmail and Google Docs</span> can each be connected with your own Google account. Gmail search and Docs are read-only and run only when you search. Sending an email or changing a calendar event is a separate step that happens only after you review the exact change and confirm it. The Connections page shows what is actually connected for you.</li>
             <li><span className="font-medium text-foreground">The Gemini language model is optional.</span> It is off until you turn it on and may be unavailable. Without it, replies come from fixed rules and your own data, and say so.</li>
             <li><span className="font-medium text-foreground">Not switched on yet:</span> the read-only link for ChatGPT, Claude and Grok.</li>
           </ul>

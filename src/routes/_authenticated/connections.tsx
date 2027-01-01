@@ -59,13 +59,13 @@ function ConnectionsPage() {
       <PageHeader title="Connections" description="What Silicon AI can reach right now. Each status is checked live, not assumed." />
       <ul className="divide-y divide-border border-y border-border">
         <Item name="Google Calendar" on={cal.data?.connected === true} state={pending(cal) ?? (cal.data?.connected ? "Connected" : "Not connected")}>
-          <p>Your own account, used to plan around real busy time. Events are added to Google only when you press the button on a block.</p>
+          <p>Your own account. Silicon AI reads your calendars to plan around real busy time and to show your events. It adds, moves or cancels an event only when you review that exact change and confirm it, checks for clashes first, and emails guests only if you tick that.</p>
           <Link to="/calendar" className="mt-1 inline-flex min-h-11 items-center font-medium text-primary md:min-h-0">
-            {cal.data?.connected ? "Manage or disconnect" : "Connect in Calendar"}
+            {cal.data?.connected ? "View events, add, move or cancel" : "Connect in Calendar"}
           </Link>
         </Item>
         <Item name="Calendar file and mail draft" on state="Always available">
-          <p>Plan day can hand you a calendar file and an editable mail draft without connecting anything. You send or import them yourself.</p>
+          <p>Plan day can hand you a calendar file and an editable mail draft without connecting anything. You send or import them yourself. Tasks you keep only in Silicon AI stay private and are not put on Google unless you ask.</p>
         </Item>
         <Item name="Gmail" on={gmail.data?.connected === true} state={pending(gmail) ?? gmailStateLabel(gmail.data)}>
           <GmailPanel />

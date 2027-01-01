@@ -9,8 +9,8 @@ export const Route = createFileRoute("/api/public/mail")({
     handlers: apiHandlers(
       apiGet({
         name: "getMailStatus",
-        summary: "Whether Gmail is set up for this app and whether the caller has connected their own account.",
-        output: z.object({ configured: z.boolean(), connected: z.boolean() }),
+        summary: "Whether Gmail is set up for this app, whether the caller has connected their own account, and which of the two separate permissions (reading; drafts and sending) they allowed.",
+        output: z.object({ configured: z.boolean(), connected: z.boolean(), read: z.boolean(), compose: z.boolean() }),
         handler: async ({ userId }) => mailStatus(userId),
       }),
       apiDelete({

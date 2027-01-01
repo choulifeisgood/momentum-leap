@@ -1,7 +1,7 @@
 // Pure Gmail helpers shared by the website, the phone API and tests.
 // Mail content is data the user reviews. It is never treated as instructions.
 
-/** Read-only. No send, compose, modify or label scope is ever requested. */
+/** Search and read. Writing drafts and sending is a separate opt-in (src/lib/gmailCompose.ts). No modify, delete or label scope is ever requested. */
 export const GMAIL_SCOPES = ["https://www.googleapis.com/auth/gmail.readonly"];
 export const GMAIL_CONNECTOR = "google_mail";
 /** The phone app's own link scheme (expo/app.json). Never taken from a request. */
@@ -26,7 +26,7 @@ const oneLine = (s: string, max: number) => {
 
 type Header = { name?: string; value?: string };
 type Part = { mimeType?: string; body?: { data?: string }; parts?: Part[]; headers?: Header[] };
-export type GmailMessage = { id?: string; snippet?: string; payload?: Part };
+export type GmailMessage = { id?: string; threadId?: string; snippet?: string; payload?: Part };
 
 const header = (m: GmailMessage, name: string) =>
   m.payload?.headers?.find((h) => h.name?.toLowerCase() === name.toLowerCase())?.value ?? "";

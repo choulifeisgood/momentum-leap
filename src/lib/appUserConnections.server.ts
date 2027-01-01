@@ -5,6 +5,7 @@ export async function saveConnectionKeyForUser(
   userId: string,
   connectorId: string,
   connectionAPIKey: string,
+  scopes?: string[],
 ) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { error } = await (supabaseAdmin as any).from("app_user_connections").upsert(
@@ -13,6 +14,7 @@ export async function saveConnectionKeyForUser(
       connector_id: connectorId,
       connection_key_ciphertext: encryptConnectionKey(connectionAPIKey),
       updated_at: new Date().toISOString(),
+      ...(scopes ? { scopes } : {}),
     },
     { onConflict: "user_id,connector_id" },
   );
@@ -41,4 +43,12 @@ export async function deleteConnectionForUser(userId: string, connectorId: strin
     .delete()
     .eq("user_id", userId)
     .eq("connector_id", connectorId);
+}
+
+/** The permissions this person chose for a connection. Shown in the app; Google and the gateway enforce the real grant. */
+export async function getConnectionScopes(userId: string, connectorId: string): Promise<string[] | null> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await (supabaseAdmin as any).from("app_user_connections").select("scopes").eq("user_id", userId).eq("connector_id", connectorId).maybeSingle();
+  if (error) throw error;
+  return data ? ((data.scopes as string[] | null) ?? []) : null;
 }

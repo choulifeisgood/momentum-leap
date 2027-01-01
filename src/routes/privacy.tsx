@@ -94,10 +94,13 @@ function PrivacyPage() {
           <p>Each connection is optional, is made with your own Google account, and can be removed at any time on the Connections page. The Connections page shows whether each one is actually connected for you right now.</p>
           <ul>
             <li>
-              <strong>Google Calendar.</strong> Used to read when you are busy so plans avoid those times. An event is added to your calendar only when you press the button on a time block.
+              <strong>Google Calendar.</strong> Read to see when you are busy so plans avoid those times, and to show you the events in the calendars and dates you choose. Events are not stored by Silicon AI. An event is created, changed or cancelled only when you review that exact change and confirm it; a change is refused if the event was edited elsewhere in the meantime, and Google emails guests only if you tick that option. Adding a guest puts the event on that person&apos;s calendar even without an email.
             </li>
             <li>
-              <strong>Gmail (read-only).</strong> Searched only when you type a search. Up to five results are shown; the text of the message you pick is shown for you to review and is used only if you put it in a chat draft or a task. Silicon AI cannot send, delete or change mail.
+              <strong>Gmail, reading (optional).</strong> Searched only when you type a search. Up to five results are shown; the text of the message you pick is shown for you to review and is used only if you put it in a chat draft, a task or a reply you write.
+            </li>
+            <li>
+              <strong>Gmail, drafts and sending (optional, separate permission).</strong> If you allow it, Silicon AI can save an email you wrote to your own Gmail Drafts, update that draft, and send it. It sends only after you review the exact recipients, subject and text and press Send now, and never on its own. The text of a draft passes through to Gmail and is not stored by Silicon AI. It cannot delete or label mail. Nothing written in an email, a document or a chat reply can approve a send for you.
             </li>
             <li>
               <strong>Google Docs (read-only).</strong> File names and dates in your Drive are searched only when you type a document name; the one document you pick is opened for you to review. Silicon AI cannot edit, share or delete files.

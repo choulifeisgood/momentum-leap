@@ -71,6 +71,7 @@ const store = new Map<string, string>();
 const calls: Array<{ path: string; method: string; scopes: string | null }> = [];
 let reply: (path: string) => Response = () => new Response("{}", { status: 200 });
 vi.mock("@/lib/appUserConnections.server", () => ({
+  getConnectionScopes: async (u: string, c: string) => (store.has(`${u}:${c}`) ? ["https://www.googleapis.com/auth/gmail.readonly"] : null),
   getConnectionKeyForUser: async (u: string, c: string) => store.get(`${u}:${c}`) ?? null,
   saveConnectionKeyForUser: async (u: string, c: string, k: string) => void store.set(`${u}:${c}`, k),
   deleteConnectionForUser: async (u: string, c: string) => void store.delete(`${u}:${c}`),
@@ -99,7 +100,7 @@ describe("gmail server flow (fixture gateway)", () => {
   it("reports setup needed and reaches nothing when the Google client is not linked", async () => {
     delete process.env["GOOGLE_MAIL_APP_USER_CONNECTOR_CLIENT_API_KEY"];
     const m = await import("@/lib/gmail.server");
-    expect(await m.mailStatus("u1")).toEqual({ configured: false, connected: false });
+    expect(await m.mailStatus("u1")).toEqual({ configured: false, connected: false, read: false, compose: false });
     expect((await m.searchMail("u1", "term sheet")).state).toBe("setup");
     await expect(m.startMailConnect("u1", "https://x.invalid/r")).rejects.toThrow(/not set up/);
     expect(calls).toHaveLength(0);
@@ -108,7 +109,7 @@ describe("gmail server flow (fixture gateway)", () => {
     const m = await import("@/lib/gmail.server");
     expect((await m.startMailConnect("u1", "https://x.invalid/r")).authorizationUrl).toContain("gmail.readonly");
     await m.completeMailConnect("u1", "abc");
-    expect(await m.mailStatus("u1")).toEqual({ configured: true, connected: true });
+    expect(await m.mailStatus("u1")).toEqual({ configured: true, connected: true, read: true, compose: false });
     expect((await m.mailStatus("u2")).connected).toBe(false);
     expect((await m.searchMail("u2", "x")).state).toBe("none");
     await expect(m.completeMailConnect("u2", "wrong")).rejects.toThrow(/wrong connector/);

@@ -1,11 +1,11 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
-import { ArrowUp, CalendarClock, GitCompareArrows, GraduationCap, Plug, ListPlus, Loader2, Mic, Plus, RotateCcw, Square, Target, X } from "lucide-react";
+import { ArrowUp, CalendarClock, CalendarPlus, GitCompareArrows, GraduationCap, Mail, Plug, ListPlus, Loader2, Mic, Plus, RotateCcw, Square, Target, X } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useDictation } from "@/lib/useDictation";
 import { cn } from "@/lib/utils";
 
 export type ComposerHandle = { focus: () => void };
-export type ComposerAction = "plan" | "replan" | "capture" | "goal" | "decide" | "connect" | "teach";
+export type ComposerAction = "plan" | "replan" | "capture" | "goal" | "decide" | "connect" | "teach" | "email" | "event";
 
 const ACTIONS: Array<{ id: ComposerAction; label: string; icon: typeof Plus }> = [
   { id: "plan", label: "Plan day", icon: CalendarClock },
@@ -118,6 +118,12 @@ export const Composer = forwardRef<
                   </DropdownMenuItem>
                 ))}
                 <DropdownMenuSeparator />
+                <DropdownMenuItem className="min-h-11 md:min-h-9" onSelect={() => onAction("email")}>
+                  <Mail className="mr-2 h-4 w-4" /> Write an email
+                </DropdownMenuItem>
+                <DropdownMenuItem className="min-h-11 md:min-h-9" onSelect={() => onAction("event")}>
+                  <CalendarPlus className="mr-2 h-4 w-4" /> Add a calendar event
+                </DropdownMenuItem>
                 <DropdownMenuItem className="min-h-11 md:min-h-9" onSelect={() => onAction("connect")}>
                   <Plug className="mr-2 h-4 w-4" /> Connect accounts
                 </DropdownMenuItem>

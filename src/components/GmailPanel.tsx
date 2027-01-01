@@ -7,13 +7,14 @@ import { completeGmailConnect, disconnectGmail, getGmailStatus, readGmailMessage
 import { chatDraftFromMail, taskLineFromMail, type MailSummary } from "@/lib/gmail";
 import { stashCapture } from "@/lib/capture";
 import { PlanDayDialog } from "@/components/coach/PlanDayDialog";
+import { MailComposeDialog, type MailPrefill } from "@/components/google/MailComposeDialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
-type Review = { from: string; subject: string; date: string; text: string; truncated: boolean; source: "gmail" | "paste" };
+type Review = { from: string; subject: string; date: string; text: string; truncated: boolean; source: "gmail" | "paste"; reply: MailPrefill | null };
 
 function waitForPopup(popup: Window) {
   return new Promise<string | null>((resolve, reject) => {
@@ -40,9 +41,9 @@ function waitForPopup(popup: Window) {
   });
 }
 
-export function gmailStateLabel(s: { configured: boolean; connected: boolean } | undefined) {
+export function gmailStateLabel(s: { configured: boolean; connected: boolean; read?: boolean; compose?: boolean } | undefined) {
   if (!s) return "Not connected";
-  if (s.connected) return "Connected";
+  if (s.connected) return s.read && s.compose ? "Connected: read, drafts and sending" : s.compose ? "Connected: drafts and sending" : "Connected: read-only";
   return s.configured ? "Not connected" : "Setup needed";
 }
 
@@ -67,16 +68,19 @@ export function GmailPanel() {
   const [pasted, setPasted] = useState("");
   const [review, setReview] = useState<Review | null>(null);
   const [planText, setPlanText] = useState<string | null>(null);
+  const [compose, setCompose] = useState<MailPrefill | null>(null);
 
   const s = status.data;
   const refresh = () => qc.invalidateQueries({ queryKey: ["gmail-status"] });
 
-  const connect = async () => {
+  const connect = async (want?: { read: boolean; compose: boolean }) => {
+    // Reconnecting keeps what was already allowed; a first connection is read-only.
+    const access = want ?? (s?.connected ? { read: s.read, compose: s.compose } : { read: true, compose: false });
     const popup = window.open("", "silicon-gmail", "width=600,height=720");
     if (!popup) return toast.error("Your browser blocked the Google window. Allow pop-ups and try again.");
     setBusy(true);
     try {
-      const { authorizationUrl } = await startFn();
+      const { authorizationUrl } = await startFn({ data: { access } });
       const done = waitForPopup(popup);
       popup.location.href = authorizationUrl;
       const code = await done;
@@ -84,10 +88,10 @@ export function GmailPanel() {
         toast.error("Google finished, but this app is not allowed to keep a connection yet. Nothing was connected.");
         return;
       }
-      await completeFn({ data: { code } });
+      await completeFn({ data: { code, access } });
       setReconnect(false);
       await refresh();
-      toast.success("Gmail connected, read-only.");
+      toast.success(access.compose ? (access.read ? "Gmail connected: reading, drafts and sending." : "Gmail connected: drafts and sending.") : "Gmail connected, read-only.");
     } catch (e) {
       popup.close();
       toast.error(e instanceof Error && /closed|not connected/i.test(e.message) ? e.message : "Gmail could not be connected. Nothing changed.");
@@ -149,7 +153,7 @@ export function GmailPanel() {
     try {
       const r = await readFn({ data: { id: m.id } });
       if (r.state !== "ok" || !r.message) setNote(explain(r.state));
-      else setReview({ from: r.message.from, subject: r.message.subject, date: r.message.date, text: r.message.excerpt, truncated: r.message.truncated, source: "gmail" });
+      else setReview({ from: r.message.from, subject: r.message.subject, date: r.message.date, text: r.message.excerpt, truncated: r.message.truncated, source: "gmail", reply: r.reply ? { to: r.reply.to, subject: r.reply.subject, body: "", reply: { threadId: r.reply.threadId, messageId: r.reply.messageId, references: r.reply.references } } : null });
     } catch {
       setNote("That message could not be opened. Nothing was read.");
     } finally {
@@ -178,9 +182,19 @@ export function GmailPanel() {
   return (
     <div className="mt-1 space-y-2">
       {status.isPending ? null : s?.connected ? (
-        <p>Your own Gmail account, read-only. Silicon AI searches only when you type a search, shows up to five messages, and uses nothing until you review it. It cannot send, delete or change mail.</p>
+        <div className="space-y-1">
+          <p>Your own Gmail account. Each permission is separate and optional:</p>
+          <ul className="list-disc space-y-1 pl-5">
+            <li>
+              <span className="font-medium text-foreground">Search and read: {s.read ? "allowed" : "not allowed"}.</span> Searched only when you type a search, up to five results, and nothing is used until you review it.
+            </li>
+            <li>
+              <span className="font-medium text-foreground">Drafts and sending: {s.compose ? "allowed" : "not allowed"}.</span> Silicon AI can save a draft you wrote to your Gmail Drafts and send it only after you confirm the exact recipients and text. It never sends on its own, and it cannot delete or label mail.
+            </li>
+          </ul>
+        </div>
       ) : s?.configured ? (
-        <p>Connect your own Gmail account, read-only. Nothing is read until you search, and nothing is used until you review it.</p>
+        <p>Connect your own Gmail account. Reading is read-only and happens only when you search. Writing drafts and sending is a separate permission you can add later, and every send needs your confirmation.</p>
       ) : (
         <div className="space-y-1">
           <p>Gmail search is built but switched off: the app owner has not yet linked a Google sign-in client for it. No mailbox can be reached. You can still paste an email&apos;s text and review it.</p>
@@ -189,7 +203,7 @@ export function GmailPanel() {
             <ol className="list-decimal space-y-1 pl-5">
               <li>In Google Cloud Console, enable the Gmail API and create an OAuth client of type Web application.</li>
               <li>Add this authorised redirect address: <code className="break-all">https://connector-gateway.lovable.dev/api/v1/app-users/oauth2/callback</code></li>
-              <li>On the consent screen add only the scope <code className="break-all">gmail.readonly</code>, then publish the Google app (or set it to Internal) so connections do not expire after 7 days.</li>
+              <li>On the consent screen add the scopes <code className="break-all">gmail.readonly</code> and <code className="break-all">gmail.compose</code>, then publish the Google app (or set it to Internal) so connections do not expire after 7 days.</li>
               <li>In the Lovable editor chat for this project, ask to link a Gmail app-user client and enter the client ID and secret in the card that opens.</li>
             </ol>
           </details>
@@ -198,12 +212,25 @@ export function GmailPanel() {
       {reconnect && <p className="font-medium text-foreground">Your Gmail access needs to be renewed.</p>}
       <div className="flex flex-wrap gap-2 pt-1">
         {s?.configured && (!s.connected || reconnect) && (
-          <Button size="sm" onClick={connect} disabled={busy} className="min-h-11 md:min-h-9">
+          <Button size="sm" onClick={() => void connect()} disabled={busy} className="min-h-11 md:min-h-9">
             {reconnect ? "Reconnect Gmail" : "Connect Gmail"}
           </Button>
         )}
+        {s?.configured && s.connected && !s.read && (
+          <Button size="sm" variant="outline" onClick={() => void connect({ read: true, compose: s.compose })} disabled={busy} className="min-h-11 md:min-h-9">
+            Allow search and read
+          </Button>
+        )}
+        {s?.configured && !s.compose && (
+          <Button size="sm" variant="outline" onClick={() => void connect({ read: s.connected ? s.read : false, compose: true })} disabled={busy} className="min-h-11 md:min-h-9">
+            Allow drafts and sending
+          </Button>
+        )}
+        <Button size="sm" variant="outline" onClick={() => setCompose({})} className="min-h-11 md:min-h-9">
+          Write an email
+        </Button>
         <Button size="sm" variant="outline" onClick={() => setOpen(true)} className="min-h-11 md:min-h-9">
-          {s?.connected ? "Find an email" : "Paste an email"}
+          {s?.connected && s.read ? "Find an email" : "Paste an email"}
         </Button>
         {s?.connected && (
           <Button size="sm" variant="ghost" onClick={() => setConfirmOff(true)} disabled={busy} className="min-h-11 md:min-h-9">
@@ -215,7 +242,7 @@ export function GmailPanel() {
       <Dialog open={open} onOpenChange={close}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle>{review ? "Review before using" : s?.connected ? "Find an email" : "Paste an email"}</DialogTitle>
+            <DialogTitle>{review ? "Review before using" : s?.connected && s.read ? "Find an email" : "Paste an email"}</DialogTitle>
             <DialogDescription>
               {review
                 ? "Edit or cut this down. Only the text left in the box is used, and nothing is sent until you press send in chat or approve the plan."
@@ -225,7 +252,7 @@ export function GmailPanel() {
 
           {!review && (
             <div className="space-y-4">
-              {s?.connected && (
+              {s?.connected && s.read && (
                 <form
                   className="flex gap-2"
                   onSubmit={(e) => {
@@ -261,7 +288,7 @@ export function GmailPanel() {
                   {s?.connected ? "Or paste the email text" : "Paste the email text"}
                 </label>
                 <Textarea id="mail-paste" rows={4} value={pasted} onChange={(e) => setPasted(e.target.value)} maxLength={8000} placeholder="Paste the part of the email you want to work from" />
-                <Button variant="outline" disabled={!pasted.trim()} onClick={() => setReview({ from: "", subject: "", date: "", text: pasted.slice(0, 4000), truncated: pasted.length > 4000, source: "paste" })} className="min-h-11">
+                <Button variant="outline" disabled={!pasted.trim()} onClick={() => setReview({ from: "", subject: "", date: "", text: pasted.slice(0, 4000), truncated: pasted.length > 4000, source: "paste", reply: null })} className="min-h-11">
                   Review pasted text
                 </Button>
               </div>
@@ -287,6 +314,18 @@ export function GmailPanel() {
                 <Button variant="outline" onClick={() => setPlanText(taskLineFromMail(review))} className="min-h-11">
                   Preview as a task
                 </Button>
+                {review.reply && (
+                  <Button
+                    variant="outline"
+                    className="min-h-11"
+                    onClick={() => {
+                      setCompose(review.reply);
+                      setOpen(false);
+                    }}
+                  >
+                    Write a reply
+                  </Button>
+                )}
                 <Button variant="ghost" onClick={() => setReview(null)} className="min-h-11">
                   Back
                 </Button>
@@ -297,13 +336,14 @@ export function GmailPanel() {
         </DialogContent>
       </Dialog>
 
+      <MailComposeDialog open={compose != null} onOpenChange={(v) => !v && setCompose(null)} prefill={compose} />
       <PlanDayDialog open={planText != null} onOpenChange={(v) => !v && setPlanText(null)} initialText={planText ?? ""} />
 
       <AlertDialog open={confirmOff} onOpenChange={setConfirmOff}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Disconnect Gmail?</AlertDialogTitle>
-            <AlertDialogDescription>Silicon AI will no longer be able to search your mail. Text you already put into chat stays in your history.</AlertDialogDescription>
+            <AlertDialogDescription>Silicon AI will no longer be able to search your mail, save drafts or send. Drafts already in Gmail and text you already put into chat stay where they are.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep connected</AlertDialogCancel>

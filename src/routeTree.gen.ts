@@ -38,6 +38,7 @@ import { Route as AuthenticatedTasksRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedTrashRouteImport } from './routes/_authenticated/trash'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as ApiPublicAiAccessRouteImport } from './routes/api/public/ai-access'
+import { Route as ApiPublicCalendarRouteImport } from './routes/api/public/calendar'
 import { Route as ApiPublicChatMessagesRouteImport } from './routes/api/public/chat-messages'
 import { Route as ApiPublicChatVersionsRouteImport } from './routes/api/public/chat-versions'
 import { Route as ApiPublicChatsRouteImport } from './routes/api/public/chats'
@@ -51,9 +52,11 @@ import { Route as ApiPublicTasksRouteImport } from './routes/api/public/tasks'
 import { Route as ApiPublicTeachRouteImport } from './routes/api/public/teach'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as OauthGoogleCalendarReturnRouteImport } from './routes/oauth/google-calendar.return'
+import { Route as ApiPublicCalendarEventsRouteImport } from './routes/api/public/calendar.events'
 import { Route as ApiPublicChatsIdRouteImport } from './routes/api/public/chats.$id'
 import { Route as ApiPublicDocsSearchRouteImport } from './routes/api/public/docs.search'
 import { Route as ApiPublicMailConnectRouteImport } from './routes/api/public/mail.connect'
+import { Route as ApiPublicMailDraftRouteImport } from './routes/api/public/mail.draft'
 import { Route as ApiPublicMailSearchRouteImport } from './routes/api/public/mail.search'
 import { Route as ApiPublicPlanConfirmRouteImport } from './routes/api/public/plan.confirm'
 import { Route as ApiPublicPlanPreviewRouteImport } from './routes/api/public/plan.preview'
@@ -212,6 +215,11 @@ const ApiPublicAiAccessRoute = ApiPublicAiAccessRouteImport.update({
   path: '/api/public/ai-access',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCalendarRoute = ApiPublicCalendarRouteImport.update({
+  id: '/api/public/calendar',
+  path: '/api/public/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicChatMessagesRoute = ApiPublicChatMessagesRouteImport.update({
   id: '/api/public/chat-messages',
   path: '/api/public/chat-messages',
@@ -278,6 +286,11 @@ const OauthGoogleCalendarReturnRoute =
     path: '/oauth/google-calendar/return',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicCalendarEventsRoute = ApiPublicCalendarEventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => ApiPublicCalendarRoute,
+} as any)
 const ApiPublicChatsIdRoute = ApiPublicChatsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -291,6 +304,11 @@ const ApiPublicDocsSearchRoute = ApiPublicDocsSearchRouteImport.update({
 const ApiPublicMailConnectRoute = ApiPublicMailConnectRouteImport.update({
   id: '/connect',
   path: '/connect',
+  getParentRoute: () => ApiPublicMailRoute,
+} as any)
+const ApiPublicMailDraftRoute = ApiPublicMailDraftRouteImport.update({
+  id: '/draft',
+  path: '/draft',
   getParentRoute: () => ApiPublicMailRoute,
 } as any)
 const ApiPublicMailSearchRoute = ApiPublicMailSearchRouteImport.update({
@@ -379,6 +397,7 @@ export interface FileRoutesByFullPath {
   '/trash': typeof AuthenticatedTrashRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/ai-access': typeof ApiPublicAiAccessRoute
+  '/api/public/calendar': typeof ApiPublicCalendarRouteWithChildren
   '/api/public/chat-messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chat-versions': typeof ApiPublicChatVersionsRoute
   '/api/public/chats': typeof ApiPublicChatsRouteWithChildren
@@ -392,9 +411,11 @@ export interface FileRoutesByFullPath {
   '/api/public/teach': typeof ApiPublicTeachRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/oauth/google-calendar/return': typeof OauthGoogleCalendarReturnRoute
+  '/api/public/calendar/events': typeof ApiPublicCalendarEventsRoute
   '/api/public/chats/$id': typeof ApiPublicChatsIdRoute
   '/api/public/docs/search': typeof ApiPublicDocsSearchRoute
   '/api/public/mail/connect': typeof ApiPublicMailConnectRoute
+  '/api/public/mail/draft': typeof ApiPublicMailDraftRoute
   '/api/public/mail/search': typeof ApiPublicMailSearchRoute
   '/api/public/plan/confirm': typeof ApiPublicPlanConfirmRoute
   '/api/public/plan/preview': typeof ApiPublicPlanPreviewRoute
@@ -435,6 +456,7 @@ export interface FileRoutesByTo {
   '/trash': typeof AuthenticatedTrashRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/ai-access': typeof ApiPublicAiAccessRoute
+  '/api/public/calendar': typeof ApiPublicCalendarRouteWithChildren
   '/api/public/chat-messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chat-versions': typeof ApiPublicChatVersionsRoute
   '/api/public/chats': typeof ApiPublicChatsRouteWithChildren
@@ -448,9 +470,11 @@ export interface FileRoutesByTo {
   '/api/public/teach': typeof ApiPublicTeachRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/oauth/google-calendar/return': typeof OauthGoogleCalendarReturnRoute
+  '/api/public/calendar/events': typeof ApiPublicCalendarEventsRoute
   '/api/public/chats/$id': typeof ApiPublicChatsIdRoute
   '/api/public/docs/search': typeof ApiPublicDocsSearchRoute
   '/api/public/mail/connect': typeof ApiPublicMailConnectRoute
+  '/api/public/mail/draft': typeof ApiPublicMailDraftRoute
   '/api/public/mail/search': typeof ApiPublicMailSearchRoute
   '/api/public/plan/confirm': typeof ApiPublicPlanConfirmRoute
   '/api/public/plan/preview': typeof ApiPublicPlanPreviewRoute
@@ -493,6 +517,7 @@ export interface FileRoutesById {
   '/_authenticated/trash': typeof AuthenticatedTrashRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/ai-access': typeof ApiPublicAiAccessRoute
+  '/api/public/calendar': typeof ApiPublicCalendarRouteWithChildren
   '/api/public/chat-messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chat-versions': typeof ApiPublicChatVersionsRoute
   '/api/public/chats': typeof ApiPublicChatsRouteWithChildren
@@ -506,9 +531,11 @@ export interface FileRoutesById {
   '/api/public/teach': typeof ApiPublicTeachRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/oauth/google-calendar/return': typeof OauthGoogleCalendarReturnRoute
+  '/api/public/calendar/events': typeof ApiPublicCalendarEventsRoute
   '/api/public/chats/$id': typeof ApiPublicChatsIdRoute
   '/api/public/docs/search': typeof ApiPublicDocsSearchRoute
   '/api/public/mail/connect': typeof ApiPublicMailConnectRoute
+  '/api/public/mail/draft': typeof ApiPublicMailDraftRoute
   '/api/public/mail/search': typeof ApiPublicMailSearchRoute
   '/api/public/plan/confirm': typeof ApiPublicPlanConfirmRoute
   '/api/public/plan/preview': typeof ApiPublicPlanPreviewRoute
@@ -551,6 +578,7 @@ export interface FileRouteTypes {
     | '/trash'
     | '/.lovable/oauth/consent'
     | '/api/public/ai-access'
+    | '/api/public/calendar'
     | '/api/public/chat-messages'
     | '/api/public/chat-versions'
     | '/api/public/chats'
@@ -564,9 +592,11 @@ export interface FileRouteTypes {
     | '/api/public/teach'
     | '/api/public/version'
     | '/oauth/google-calendar/return'
+    | '/api/public/calendar/events'
     | '/api/public/chats/$id'
     | '/api/public/docs/search'
     | '/api/public/mail/connect'
+    | '/api/public/mail/draft'
     | '/api/public/mail/search'
     | '/api/public/plan/confirm'
     | '/api/public/plan/preview'
@@ -607,6 +637,7 @@ export interface FileRouteTypes {
     | '/trash'
     | '/.lovable/oauth/consent'
     | '/api/public/ai-access'
+    | '/api/public/calendar'
     | '/api/public/chat-messages'
     | '/api/public/chat-versions'
     | '/api/public/chats'
@@ -620,9 +651,11 @@ export interface FileRouteTypes {
     | '/api/public/teach'
     | '/api/public/version'
     | '/oauth/google-calendar/return'
+    | '/api/public/calendar/events'
     | '/api/public/chats/$id'
     | '/api/public/docs/search'
     | '/api/public/mail/connect'
+    | '/api/public/mail/draft'
     | '/api/public/mail/search'
     | '/api/public/plan/confirm'
     | '/api/public/plan/preview'
@@ -664,6 +697,7 @@ export interface FileRouteTypes {
     | '/_authenticated/trash'
     | '/.lovable/oauth/consent'
     | '/api/public/ai-access'
+    | '/api/public/calendar'
     | '/api/public/chat-messages'
     | '/api/public/chat-versions'
     | '/api/public/chats'
@@ -677,9 +711,11 @@ export interface FileRouteTypes {
     | '/api/public/teach'
     | '/api/public/version'
     | '/oauth/google-calendar/return'
+    | '/api/public/calendar/events'
     | '/api/public/chats/$id'
     | '/api/public/docs/search'
     | '/api/public/mail/connect'
+    | '/api/public/mail/draft'
     | '/api/public/mail/search'
     | '/api/public/plan/confirm'
     | '/api/public/plan/preview'
@@ -703,6 +739,7 @@ export interface RootRouteChildren {
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicAiAccessRoute: typeof ApiPublicAiAccessRoute
+  ApiPublicCalendarRoute: typeof ApiPublicCalendarRouteWithChildren
   ApiPublicChatMessagesRoute: typeof ApiPublicChatMessagesRoute
   ApiPublicChatVersionsRoute: typeof ApiPublicChatVersionsRoute
   ApiPublicChatsRoute: typeof ApiPublicChatsRouteWithChildren
@@ -931,6 +968,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAiAccessRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/calendar': {
+      id: '/api/public/calendar'
+      path: '/api/public/calendar'
+      fullPath: '/api/public/calendar'
+      preLoaderRoute: typeof ApiPublicCalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/chat-messages': {
       id: '/api/public/chat-messages'
       path: '/api/public/chat-messages'
@@ -1022,6 +1066,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OauthGoogleCalendarReturnRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/calendar/events': {
+      id: '/api/public/calendar/events'
+      path: '/events'
+      fullPath: '/api/public/calendar/events'
+      preLoaderRoute: typeof ApiPublicCalendarEventsRouteImport
+      parentRoute: typeof ApiPublicCalendarRoute
+    }
     '/api/public/chats/$id': {
       id: '/api/public/chats/$id'
       path: '/$id'
@@ -1041,6 +1092,13 @@ declare module '@tanstack/react-router' {
       path: '/connect'
       fullPath: '/api/public/mail/connect'
       preLoaderRoute: typeof ApiPublicMailConnectRouteImport
+      parentRoute: typeof ApiPublicMailRoute
+    }
+    '/api/public/mail/draft': {
+      id: '/api/public/mail/draft'
+      path: '/draft'
+      fullPath: '/api/public/mail/draft'
+      preLoaderRoute: typeof ApiPublicMailDraftRouteImport
       parentRoute: typeof ApiPublicMailRoute
     }
     '/api/public/mail/search': {
@@ -1163,6 +1221,17 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface ApiPublicCalendarRouteChildren {
+  ApiPublicCalendarEventsRoute: typeof ApiPublicCalendarEventsRoute
+}
+
+const ApiPublicCalendarRouteChildren: ApiPublicCalendarRouteChildren = {
+  ApiPublicCalendarEventsRoute: ApiPublicCalendarEventsRoute,
+}
+
+const ApiPublicCalendarRouteWithChildren =
+  ApiPublicCalendarRoute._addFileChildren(ApiPublicCalendarRouteChildren)
+
 interface ApiPublicChatsRouteChildren {
   ApiPublicChatsIdRoute: typeof ApiPublicChatsIdRoute
 }
@@ -1189,11 +1258,13 @@ const ApiPublicDocsRouteWithChildren = ApiPublicDocsRoute._addFileChildren(
 
 interface ApiPublicMailRouteChildren {
   ApiPublicMailConnectRoute: typeof ApiPublicMailConnectRoute
+  ApiPublicMailDraftRoute: typeof ApiPublicMailDraftRoute
   ApiPublicMailSearchRoute: typeof ApiPublicMailSearchRoute
 }
 
 const ApiPublicMailRouteChildren: ApiPublicMailRouteChildren = {
   ApiPublicMailConnectRoute: ApiPublicMailConnectRoute,
+  ApiPublicMailDraftRoute: ApiPublicMailDraftRoute,
   ApiPublicMailSearchRoute: ApiPublicMailSearchRoute,
 }
 
@@ -1225,6 +1296,7 @@ const rootRouteChildren: RootRouteChildren = {
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicAiAccessRoute: ApiPublicAiAccessRoute,
+  ApiPublicCalendarRoute: ApiPublicCalendarRouteWithChildren,
   ApiPublicChatMessagesRoute: ApiPublicChatMessagesRoute,
   ApiPublicChatVersionsRoute: ApiPublicChatVersionsRoute,
   ApiPublicChatsRoute: ApiPublicChatsRouteWithChildren,

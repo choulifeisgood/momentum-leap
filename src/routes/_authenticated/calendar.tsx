@@ -12,10 +12,10 @@ import {
   getCalendarStatus,
   startCalendarConnect,
   disconnectCalendar,
-  listTodayEvents,
-  type CalendarEvent,
 } from "@/lib/calendar.functions";
 import { PlannedBlocks } from "@/components/PlannedBlocks";
+
+import { GoogleCalendarPanel } from "@/components/google/GoogleCalendarPanel";
 
 export const Route = createFileRoute("/_authenticated/calendar")({
   head: () => ({
@@ -66,18 +66,11 @@ function CalendarPage() {
   const statusFn = useServerFn(getCalendarStatus);
   const startFn = useServerFn(startCalendarConnect);
   const disconnectFn = useServerFn(disconnectCalendar);
-  const eventsFn = useServerFn(listTodayEvents);
   const [connecting, setConnecting] = useState(false);
 
   const status = useQuery({
     queryKey: ["calendar-status"],
     queryFn: async () => (await statusFn()) as { connected: boolean },
-  });
-
-  const events = useQuery<CalendarEvent[]>({
-    queryKey: ["calendar-today"],
-    enabled: !!status.data?.connected,
-    queryFn: async () => (await eventsFn()) as CalendarEvent[],
   });
 
   async function connect() {
@@ -94,7 +87,8 @@ function CalendarPage() {
       await completion;
       toast.success("Google Calendar connected.");
       qc.invalidateQueries({ queryKey: ["calendar-status"] });
-      qc.invalidateQueries({ queryKey: ["calendar-today"] });
+      qc.invalidateQueries({ queryKey: ["gcal-events"] });
+      qc.invalidateQueries({ queryKey: ["gcal-calendars"] });
     } catch (e: any) {
       popup.close();
       toast.error(e?.message ?? "Could not connect.");
@@ -116,7 +110,7 @@ function CalendarPage() {
     <PageContainer>
       <PageHeader
         title="Calendar"
-        description="Connect your Google Calendar so the strategist plans around real commitments, not an empty day."
+        description="Your real Google Calendar. Plans avoid its events, and you can add, move or cancel events here. Each change is shown to you and needs your confirmation."
       />
 
       <Card>
@@ -144,32 +138,7 @@ function CalendarPage() {
 
       <PlannedBlocks connected={!!status.data?.connected} />
 
-      {status.data?.connected && (
-        <div className="mt-8">
-          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">Today</h3>
-          {events.isPending ? (
-            <Card><CardContent className="p-6 text-sm text-muted-foreground">Loading events…</CardContent></Card>
-          ) : events.isError ? (
-            <Card><CardContent className="p-6 text-sm">
-              <p className="text-destructive">{(events.error as any)?.message ?? "Could not load events."}</p>
-              <Button variant="outline" size="sm" className="mt-3" onClick={() => events.refetch()}>Retry</Button>
-            </CardContent></Card>
-          ) : events.data && events.data.length > 0 ? (
-            <div className="space-y-2">
-              {events.data.map((e) => (
-                <Card key={e.id}><CardContent className="flex items-baseline gap-4 p-4 text-sm">
-                  <span className="w-28 shrink-0 font-mono text-xs text-primary">
-                    {e.allDay ? "All day" : e.start ? format(new Date(e.start), "HH:mm") : "—"}
-                  </span>
-                  <span className="min-w-0 flex-1">{e.summary}</span>
-                </CardContent></Card>
-              ))}
-            </div>
-          ) : (
-            <Card><CardContent className="p-6 text-sm text-muted-foreground">No events today — the day is yours.</CardContent></Card>
-          )}
-        </div>
-      )}
+      {status.data?.connected && <GoogleCalendarPanel />}
     </PageContainer>
   );
 }

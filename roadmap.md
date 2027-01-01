@@ -15,3 +15,7 @@
 - [ ] Real-device check of the phone app (notifications, dictation, keyboard, Gmail sign-in sheet)
 - [x] Simplified navigation (Chat, Plan, Connections, Settings) on web and phone; Teach Silicon AI workspace with versioned founder guidance, preview, apply and rollback; existing Studio under Advanced
 - [ ] Founder-side Teach flow (save, apply, roll back) exercised signed in as the founder — needs the founder account; no test role was granted
+- [x] Gmail drafts and sending (separate permission, confirmed sends, reply threading) and Google Calendar view/add/edit/cancel on web and phone; mock-provider tests only
+- [ ] Owner: add the `gmail.compose` scope to the Google consent screen of the linked Gmail client, then try one real draft and one real event signed in
+- [ ] Signed-in click-through of the email and calendar confirmations (not run: no new sign-in allowed this pass)
+- [ ] Planning still reads busy time from the main calendar only, not every selected calendar; phone date and time are typed, no picker yet

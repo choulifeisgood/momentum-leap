@@ -15,6 +15,8 @@ import { useAuth } from "@/lib/auth";
 import { browserTz } from "@/lib/schedule";
 import { Composer, type ComposerAction, type ComposerHandle } from "@/components/coach/Composer";
 import { PlanDayDialog } from "@/components/coach/PlanDayDialog";
+import { MailComposeDialog } from "@/components/google/MailComposeDialog";
+import { CalendarEventDialog } from "@/components/google/CalendarEventDialog";
 import { dropOutbox, launch, popCapture, putOutbox, readOutbox, takeCaptureHash } from "@/lib/capture";
 import { ProposalCard } from "@/components/coach/ProposalCard";
 
@@ -62,6 +64,8 @@ function CoachPage() {
   const [loadError, setLoadError] = useState(false);
   const [atBottom, setAtBottom] = useState(true);
   const [planOpen, setPlanOpen] = useState(false);
+  const [mailOpen, setMailOpen] = useState(false);
+  const [eventOpen, setEventOpen] = useState(false);
   const [reopening, setReopening] = useState(() => launch.reopenLatest);
 
   const turnRef = useRef(0);
@@ -300,6 +304,8 @@ function CoachPage() {
 
   const onAction = (a: ComposerAction) => {
     if (a === "plan") setPlanOpen(true);
+    else if (a === "email") setMailOpen(true);
+    else if (a === "event") setEventOpen(true);
     else if (a === "connect") void navigate({ to: "/connections" });
     else if (a === "teach") void navigate({ to: "/studio" });
     else if (a === "replan") void send("Reschedule what I missed");
@@ -352,6 +358,8 @@ function CoachPage() {
         )}
       </div>
       <PlanDayDialog open={planOpen} onOpenChange={setPlanOpen} />
+      <MailComposeDialog open={mailOpen} onOpenChange={setMailOpen} />
+      <CalendarEventDialog open={eventOpen} onOpenChange={setEventOpen} />
       </>
     );
   }
@@ -424,6 +432,8 @@ function CoachPage() {
       </div>
     </div>
     <PlanDayDialog open={planOpen} onOpenChange={setPlanOpen} />
+      <MailComposeDialog open={mailOpen} onOpenChange={setMailOpen} />
+      <CalendarEventDialog open={eventOpen} onOpenChange={setEventOpen} />
     </>
   );
 }

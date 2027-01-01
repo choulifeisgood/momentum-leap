@@ -545,6 +545,22 @@ export default function Chat() {
           }}
         />
         <SheetRow
+          label="Write an email"
+          detail="Nothing is sent until you confirm the recipients and text"
+          onPress={() => {
+            setTools(false);
+            router.push("/compose");
+          }}
+        />
+        <SheetRow
+          label="Google Calendar"
+          detail="See events; add, move or cancel after you confirm"
+          onPress={() => {
+            setTools(false);
+            router.push("/calendar");
+          }}
+        />
+        <SheetRow
           label="Connect accounts"
           detail="Use an email or a Google Doc, after you review it"
           onPress={() => {

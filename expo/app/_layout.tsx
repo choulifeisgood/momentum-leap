@@ -120,6 +120,9 @@ export default function RootLayout() {
                         <Stack.Screen name="settings" options={{ headerShown: true, title: "Settings", headerBackTitle: "Chat" }} />
                         <Stack.Screen name="connections" options={{ headerShown: true, title: "Connections", headerBackTitle: "Chat" }} />
                         <Stack.Screen name="teach" options={{ headerShown: true, title: "Teach Silicon AI", headerBackTitle: "Chat" }} />
+                        <Stack.Screen name="calendar" options={{ headerShown: true, title: "Google Calendar", headerBackTitle: "Back" }} />
+                        <Stack.Screen name="event" options={{ headerShown: true, title: "Calendar event", headerBackTitle: "Back" }} />
+                        <Stack.Screen name="compose" options={{ headerShown: true, title: "Write an email", headerBackTitle: "Back" }} />
                         <Stack.Screen name="mail" options={{ headerShown: true, title: "Gmail", headerBackTitle: "Chat" }} />
                         <Stack.Screen name="mail-return" />
                         <Stack.Screen name="docs" options={{ headerShown: true, title: "Google Docs", headerBackTitle: "Chat" }} />

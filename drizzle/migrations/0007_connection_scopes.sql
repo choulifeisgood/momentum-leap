@@ -1,0 +1,2 @@
+alter table public.app_user_connections add column if not exists scopes text[] not null default '{}';
+update public.app_user_connections set scopes = array['https://www.googleapis.com/auth/gmail.readonly'] where connector_id = 'google_mail' and scopes = '{}';

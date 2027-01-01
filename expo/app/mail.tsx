@@ -10,7 +10,7 @@ import { chatDraftFromMail, codeFromReturn, taskLineFromMail } from "@/lib/mail"
 import { useThemeColors } from "@/lib/theme";
 
 type Summary = SearchMailOutput["results"][number];
-type Review = { from: string; subject: string; date: string; text: string; truncated: boolean; fromGmail: boolean };
+type Review = { from: string; subject: string; date: string; text: string; truncated: boolean; fromGmail: boolean; reply?: { to: string; subject: string; threadId: string; messageId: string; references: string } | null };
 const native = Platform.OS === "ios" || Platform.OS === "android";
 
 function Button({ label, onPress, kind = "secondary", disabled }: { label: string; onPress: () => void; kind?: "primary" | "secondary" | "plain"; disabled?: boolean }) {
@@ -54,7 +54,9 @@ export default function Mail() {
     setBusy(true);
     setNote(null);
     try {
-      const { authorizationUrl } = await startMailConnect();
+      // Renewing keeps what was already allowed; a first connection is read-only.
+      const access = status?.connected ? { read: status.read, compose: status.compose } : { read: true, compose: false };
+      const { authorizationUrl } = await startMailConnect(access);
       const scheme = Array.isArray(Constants.expoConfig?.scheme) ? Constants.expoConfig?.scheme[0] : Constants.expoConfig?.scheme;
       const res = await WebBrowser.openAuthSessionAsync(authorizationUrl, `${scheme ?? ""}://mail-return`);
       if (res.type !== "success") {
@@ -66,7 +68,7 @@ export default function Mail() {
         setNote(noKey ? "Google finished, but this app is not allowed to keep a connection yet. Nothing was connected." : "Gmail was not connected. Nothing changed.");
         return;
       }
-      await completeMailConnect({ code });
+      await completeMailConnect({ code, ...access });
       setRenew(false);
       await load();
       setNote("Gmail connected, read-only.");
@@ -78,7 +80,7 @@ export default function Mail() {
   };
 
   const disconnect = () =>
-    Alert.alert("Disconnect Gmail?", "Silicon AI will no longer be able to search your mail. Text you already put into chat stays in your history.", [
+    Alert.alert("Disconnect Gmail?", "Silicon AI will no longer be able to search your mail, save drafts or send. Drafts already in Gmail and text you already put into chat stay where they are.", [
       { text: "Keep connected", style: "cancel" },
       {
         text: "Disconnect",
@@ -133,7 +135,7 @@ export default function Mail() {
     setNote(null);
     try {
       const r = await readMailMessage({ id: m.id });
-      if (r.state === "ok" && r.message) setReview({ from: r.message.from, subject: r.message.subject, date: r.message.date, text: r.message.excerpt, truncated: r.message.truncated, fromGmail: true });
+      if (r.state === "ok" && r.message) setReview({ from: r.message.from, subject: r.message.subject, date: r.message.date, text: r.message.excerpt, truncated: r.message.truncated, fromGmail: true, reply: r.reply ?? null });
       else setNote(explain(r.state));
     } catch {
       setNote("That message could not be opened. Nothing was read.");
@@ -174,6 +176,7 @@ export default function Mail() {
             {review.truncated ? <Text className="text-[13px] leading-[18px] text-muted-foreground">Only the first 4,000 characters were loaded.</Text> : null}
             <Button kind="primary" label="Put in chat draft" disabled={!review.text.trim()} onPress={() => router.dismissTo({ pathname: "/", params: { draft: chatDraftFromMail(review, review.text) } })} />
             <Button label="Preview as a task" onPress={() => router.push({ pathname: "/plan", params: { text: taskLineFromMail(review) } })} />
+            {review.reply ? <Button label="Write a reply" onPress={() => router.push({ pathname: "/compose", params: { ...review.reply } })} /> : null}
             <Button kind="plain" label="Back" onPress={() => setReview(null)} />
           </>
         ) : (
@@ -197,7 +200,7 @@ export default function Mail() {
                 </Text>
                 <Text className="text-[15px] leading-[20px] text-muted-foreground">
                   {connected
-                    ? "Your own account, read-only. Silicon AI searches only when you search, shows up to five messages, and uses nothing until you review it. It cannot send or change mail."
+                    ? status?.read ? "Your own account. Silicon AI searches only when you search, shows up to five messages, and uses nothing until you review it. Writing drafts and sending is a separate permission, used only from Write an email after you confirm." : "Your Gmail is connected for drafts and sending only. Searching your mail is a separate permission; allow it on the website under Connections."
                     : configured
                       ? "Connect your own Gmail account, read-only. Nothing is read until you search."
                       : "Gmail search is built but switched off until the app owner links a Google sign-in client. No mailbox can be reached. You can still paste an email's text below."}
@@ -210,7 +213,7 @@ export default function Mail() {
                     <Text className="text-[15px] leading-[20px] text-foreground">Connecting opens Google on the phone itself. In this preview, connect on the Silicon AI website under Connections; it then works here too.</Text>
                   )
                 ) : null}
-                {connected ? (
+                {connected && status?.read ? (
                   <>
                     <TextInput
                       accessibilityLabel="Search your Gmail"

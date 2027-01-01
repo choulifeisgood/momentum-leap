@@ -35,6 +35,28 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface CancelCalendarEventInput {
+  calendarId: string;
+  eventId: string;
+  etag: string;
+  series: boolean;
+  notify: boolean;
+  confirmed: true;
+}
+export interface CancelCalendarEventOutput {
+  state: "ok" | "none" | "reconnect" | "denied" | "changed" | "gone" | "clash" | "invalid" | "error" | "__unknown__";
+  problems: string[];
+  clashes: {
+    title: string;
+    when: string;
+  }[];
+  existed: boolean;
+}
+/** Cancels the one occurrence the caller chose, or the whole series only when series is true. Refused when the event changed since it was loaded. */
+export function cancelCalendarEvent(input: CancelCalendarEventInput): Promise<CancelCalendarEventOutput> {
+  return api.delete<CancelCalendarEventOutput>(`/api/public/calendar/events` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"state":{"enum":["ok","none","reconnect","denied","changed","gone","clash","invalid","error"]}}}) as CancelCalendarEventOutput);
+}
+
 export interface CompleteDocsConnectInput {
   code: string;
 }
@@ -49,6 +71,8 @@ export function completeDocsConnect(input: CompleteDocsConnectInput): Promise<Co
 
 export interface CompleteMailConnectInput {
   code: string;
+  read?: boolean;
+  compose?: boolean;
 }
 export interface CompleteMailConnectOutput {
   ok: boolean;
@@ -128,6 +152,38 @@ export interface ConfirmPlanOutput {
 /** Saves a reviewed day plan in one batch after checking availability again. The batch id makes a retry safe. */
 export function confirmPlan(input: ConfirmPlanInput): Promise<ConfirmPlanOutput> {
   return api.post<ConfirmPlanOutput>(`/api/public/plan/confirm`, input);
+}
+
+export interface CreateCalendarEventInput {
+  calendarId: string;
+  input: {
+    title: string;
+    startLocal: string;
+    endLocal: string;
+    tz: string;
+    location: string;
+    notes: string;
+    guests: string;
+    repeat: "none" | "daily" | "weekly" | "monthly";
+    repeatCount: number;
+  };
+  requestId: string;
+  notify: boolean;
+  allowOverlap: boolean;
+  confirmed: true;
+}
+export interface CreateCalendarEventOutput {
+  state: "ok" | "none" | "reconnect" | "denied" | "changed" | "gone" | "clash" | "invalid" | "error" | "__unknown__";
+  problems: string[];
+  clashes: {
+    title: string;
+    when: string;
+  }[];
+  existed: boolean;
+}
+/** Creates one event the caller confirmed. Checked for clashes first; the same requestId never creates a second event; guests are emailed only when notify is true. */
+export function createCalendarEvent(input: CreateCalendarEventInput): Promise<CreateCalendarEventOutput> {
+  return api.post<CreateCalendarEventOutput>(`/api/public/calendar/events`, input).then((data) => _knownEnums(data, {"props":{"state":{"enum":["ok","none","reconnect","denied","changed","gone","clash","invalid","error"]}}}) as CreateCalendarEventOutput);
 }
 
 export interface DeleteChatInput {
@@ -277,8 +333,10 @@ export function getHome(input: GetHomeInput): Promise<GetHomeOutput> {
 export interface GetMailStatusOutput {
   configured: boolean;
   connected: boolean;
+  read: boolean;
+  compose: boolean;
 }
-/** Whether Gmail is set up for this app and whether the caller has connected their own account. */
+/** Whether Gmail is set up for this app, whether the caller has connected their own account, and which of the two separate permissions (reading; drafts and sending) they allowed. */
 export function getMailStatus(): Promise<GetMailStatusOutput> {
   return api.get<GetMailStatusOutput>(`/api/public/mail`);
 }
@@ -359,6 +417,50 @@ export function getTeachAccess(input: GetTeachAccessInput = {}): Promise<GetTeac
   return api.get<GetTeachAccessOutput>(`/api/public/teach` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ListCalendarEventsInput {
+  /**
+   * @maxItems 12
+   */
+  calendarIds: string[];
+  from: string;
+  days: number;
+  q: string;
+  tz: string;
+}
+export interface ListCalendarEventsOutput {
+  state: "ok" | "none" | "reconnect" | "denied" | "changed" | "gone" | "clash" | "invalid" | "error" | "__unknown__";
+  calendars: {
+    id: string;
+    name: string;
+    primary: boolean;
+    canWrite: boolean;
+  }[];
+  events: {
+    id: string;
+    calendarId: string;
+    calendarName: string;
+    title: string;
+    when: string;
+    start: number;
+    end: number;
+    startLocal: string;
+    endLocal: string;
+    allDay: boolean;
+    location: string;
+    notes: string;
+    guests: string[];
+    recurring: boolean;
+    inSeries: boolean;
+    etag: string;
+    canEdit: boolean;
+  }[];
+  unavailable: string[];
+}
+/** The caller's own Google calendars, and the events in the calendars and dates they chose (their main calendar when none is named). Read-only; nothing is stored. */
+export function listCalendarEvents(input: ListCalendarEventsInput): Promise<ListCalendarEventsOutput> {
+  return api.post<ListCalendarEventsOutput>(`/api/public/calendar`, input).then((data) => _knownEnums(data, {"props":{"state":{"enum":["ok","none","reconnect","denied","changed","gone","clash","invalid","error"]}}}) as ListCalendarEventsOutput);
+}
+
 export interface ListChatsInput {
   q?: string;
   offset?: string;
@@ -416,6 +518,43 @@ export interface ListTasksOutput {
 /** The caller's work for one local day, timed blocks first. */
 export function listTasks(input: ListTasksInput): Promise<ListTasksOutput> {
   return api.get<ListTasksOutput>(`/api/public/tasks` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface PreviewCalendarChangeInput {
+  input: {
+    title: string;
+    startLocal: string;
+    endLocal: string;
+    tz: string;
+    location: string;
+    notes: string;
+    guests: string;
+    repeat: "none" | "daily" | "weekly" | "monthly";
+    repeatCount: number;
+  };
+  notify: boolean;
+  before: {
+    title: string;
+    start: number;
+    end: number;
+    allDay: boolean;
+    location: string;
+    notes: string;
+    /**
+     * @maxItems 100
+     */
+    guests: string[];
+  } | null;
+}
+export interface PreviewCalendarChangeOutput {
+  ok: boolean;
+  problems: string[];
+  lines: string[];
+  changed: boolean;
+}
+/** Checks the details the caller typed and words the exact change for them to confirm. Writes nothing and reads nothing from Google. */
+export function previewCalendarChange(input: PreviewCalendarChangeInput): Promise<PreviewCalendarChangeOutput> {
+  return api.put<PreviewCalendarChangeOutput>(`/api/public/calendar`, input);
 }
 
 export interface PreviewMissedInput {
@@ -510,6 +649,13 @@ export interface ReadMailMessageOutput {
     excerpt: string;
     truncated: boolean;
   } | null;
+  reply?: {
+    threadId: string;
+    messageId: string;
+    references: string;
+    to: string;
+    subject: string;
+  } | null;
 }
 /** The text of one message the caller chose, bounded, for review before anything is used. */
 export function readMailMessage(input: ReadMailMessageInput): Promise<ReadMailMessageOutput> {
@@ -534,6 +680,35 @@ export interface RescheduleMissedOutput {
 /** Moves the missed tasks the person approved, checking each slot again. */
 export function rescheduleMissed(input: RescheduleMissedInput): Promise<RescheduleMissedOutput> {
   return api.post<RescheduleMissedOutput>(`/api/public/missed`, input);
+}
+
+export interface SaveMailDraftInput {
+  draft: {
+    to: string;
+    cc: string;
+    bcc: string;
+    subject: string;
+    body: string;
+    reply?: {
+      threadId: string;
+      messageId: string;
+      references: string;
+    } | null;
+  };
+  draftId: string | null;
+}
+export interface SaveMailDraftOutput {
+  state: "ok" | "setup" | "none" | "permission" | "denied" | "gone" | "invalid" | "error" | "__unknown__";
+  draftId: string | null;
+  problems: string[];
+  sent: {
+    label: string;
+    value: string;
+  }[];
+}
+/** Writes an email the caller typed to their own Gmail Drafts, or updates that draft. Sends nothing. Needs the separate drafts-and-sending permission. */
+export function saveMailDraft(input: SaveMailDraftInput): Promise<SaveMailDraftOutput> {
+  return api.post<SaveMailDraftOutput>(`/api/public/mail/draft`, input).then((data) => _knownEnums(data, {"props":{"state":{"enum":["ok","setup","none","permission","denied","gone","invalid","error"]}}}) as SaveMailDraftOutput);
 }
 
 export interface SaveTeachDraftInput {
@@ -632,6 +807,36 @@ export function sendChatMessage(input: SendChatMessageInput): Promise<SendChatMe
   return api.post<SendChatMessageOutput>(`/api/public/chat-messages`, input);
 }
 
+export interface SendMailDraftInput {
+  draft: {
+    to: string;
+    cc: string;
+    bcc: string;
+    subject: string;
+    body: string;
+    reply?: {
+      threadId: string;
+      messageId: string;
+      references: string;
+    } | null;
+  };
+  draftId: string;
+  confirmed: true;
+}
+export interface SendMailDraftOutput {
+  state: "ok" | "setup" | "none" | "permission" | "denied" | "gone" | "invalid" | "error" | "__unknown__";
+  draftId: string | null;
+  problems: string[];
+  sent: {
+    label: string;
+    value: string;
+  }[];
+}
+/** Sends one saved draft from the caller's own Gmail, rewritten first with exactly the recipients and text they confirmed. Refused without confirmed: true. */
+export function sendMailDraft(input: SendMailDraftInput): Promise<SendMailDraftOutput> {
+  return api.put<SendMailDraftOutput>(`/api/public/mail/draft`, input).then((data) => _knownEnums(data, {"props":{"state":{"enum":["ok","setup","none","permission","denied","gone","invalid","error"]}}}) as SendMailDraftOutput);
+}
+
 export interface SetAiOptInInput {
   optIn: boolean;
 }
@@ -657,12 +862,16 @@ export function startDocsConnect(input: StartDocsConnectInput): Promise<StartDoc
   return api.post<StartDocsConnectOutput>(`/api/public/docs`, input);
 }
 
+export interface StartMailConnectInput {
+  read?: boolean;
+  compose?: boolean;
+}
 export interface StartMailConnectOutput {
   authorizationUrl: string;
 }
-/** Starts read-only Gmail consent for the caller and returns the Google address to open. */
-export function startMailConnect(): Promise<StartMailConnectOutput> {
-  return api.post<StartMailConnectOutput>(`/api/public/mail/connect`);
+/** Starts Gmail consent for the caller with exactly the permissions named (read-only when none are named) and returns the Google address to open. */
+export function startMailConnect(input: StartMailConnectInput = {}): Promise<StartMailConnectOutput> {
+  return api.post<StartMailConnectOutput>(`/api/public/mail/connect`, input);
 }
 
 export interface TrackTaskInput {
@@ -688,6 +897,39 @@ export interface TrackTaskOutput {
 export function trackTask(input: TrackTaskInput): Promise<TrackTaskOutput> {
   const { id, ...rest } = input;
   return api.patch<TrackTaskOutput>(`/api/public/tasks/${encodeURIComponent(String(id))}`, rest);
+}
+
+export interface UpdateCalendarEventInput {
+  calendarId: string;
+  eventId: string;
+  etag: string;
+  input: {
+    title: string;
+    startLocal: string;
+    endLocal: string;
+    tz: string;
+    location: string;
+    notes: string;
+    guests: string;
+    repeat: "none" | "daily" | "weekly" | "monthly";
+    repeatCount: number;
+  };
+  notify: boolean;
+  allowOverlap: boolean;
+  confirmed: true;
+}
+export interface UpdateCalendarEventOutput {
+  state: "ok" | "none" | "reconnect" | "denied" | "changed" | "gone" | "clash" | "invalid" | "error" | "__unknown__";
+  problems: string[];
+  clashes: {
+    title: string;
+    when: string;
+  }[];
+  existed: boolean;
+}
+/** Changes only the fields the caller edited on one event they chose. Refused when the event changed since it was loaded. */
+export function updateCalendarEvent(input: UpdateCalendarEventInput): Promise<UpdateCalendarEventOutput> {
+  return api.patch<UpdateCalendarEventOutput>(`/api/public/calendar/events`, input).then((data) => _knownEnums(data, {"props":{"state":{"enum":["ok","none","reconnect","denied","changed","gone","clash","invalid","error"]}}}) as UpdateCalendarEventOutput);
 }
 
 export interface UpdateChatInput {

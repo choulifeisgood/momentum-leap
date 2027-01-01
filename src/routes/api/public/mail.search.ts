@@ -22,7 +22,11 @@ export const Route = createFileRoute("/api/public/mail/search")({
         name: "readMailMessage",
         summary: "The text of one message the caller chose, bounded, for review before anything is used.",
         input: z.object({ id: z.string().max(80) }),
-        output: z.object({ state: State, message: Summary.extend({ excerpt: z.string(), truncated: z.boolean() }).nullable() }),
+        output: z.object({
+          state: State,
+          message: Summary.extend({ excerpt: z.string(), truncated: z.boolean() }).nullable(),
+          reply: z.object({ threadId: z.string(), messageId: z.string(), references: z.string(), to: z.string(), subject: z.string() }).nullable().optional(),
+        }),
         handler: async ({ userId, input }) => readMail(userId, input.id),
       }),
     ),

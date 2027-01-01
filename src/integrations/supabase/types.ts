@@ -54,6 +54,7 @@ export type Database = {
           connector_id: string
           created_at: string
           id: string
+          scopes: string[]
           updated_at: string
           user_id: string
         }
@@ -63,6 +64,7 @@ export type Database = {
           connector_id: string
           created_at?: string
           id?: string
+          scopes?: string[]
           updated_at?: string
           user_id: string
         }
@@ -71,6 +73,7 @@ export type Database = {
           connector_id?: string
           created_at?: string
           id?: string
+          scopes?: string[]
           updated_at?: string
           user_id?: string
         }
