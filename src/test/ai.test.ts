@@ -3,8 +3,14 @@ import { decideAiState } from "@/lib/aiGate";
 import { AI_MODEL, aiAccess, aiJSONResult, aiStatus } from "@/lib/ai.server";
 
 const ready = { state: "ready" as const };
-const ok = (obj: unknown) => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(obj) }] } }] }), { status: 200 });
-const profile = (row: unknown, error: unknown = null) => ({ from: () => ({ select: () => ({ maybeSingle: async () => ({ data: row, error }) }) }) });
+const ok = (obj: unknown) =>
+  new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(obj) }] } }] }), {
+    status: 200,
+  });
+const profile = (row: unknown, error: unknown = null, adult = true) => ({
+  auth: { getUser: async () => ({ data: { user: { user_metadata: { silicon_adult_ai_v1: adult } } }, error: null }) },
+  from: () => ({ select: () => ({ maybeSingle: async () => ({ data: row, error }) }) }),
+});
 let logged: string;
 
 beforeEach(() => {
@@ -29,6 +35,7 @@ it("needs the key, the operator's confirmation and the person's opt-in, in that 
 
 it("reads the opt-in from the caller's own profile and fails closed", async () => {
   expect((await aiAccess(profile({ remote_ai_opt_in: true }))).state).toBe("ready");
+  expect((await aiAccess(profile({ remote_ai_opt_in: true }, null, false))).state).toBe("opt_in_needed");
   expect((await aiAccess(profile({ remote_ai_opt_in: false }))).state).toBe("opt_in_needed");
   expect((await aiAccess(profile(null))).state).toBe("opt_in_needed");
   expect((await aiAccess(profile({ remote_ai_opt_in: true }, { message: "x" }))).state).toBe("opt_in_needed");
@@ -43,7 +50,10 @@ it("sends nothing at all while the gate is closed", async () => {
   const f = vi.fn();
   vi.stubGlobal("fetch", f);
   for (const state of ["unconfigured", "operator_off", "opt_in_needed"] as const) {
-    expect(await aiJSONResult({ system: "s", user: "private text", access: { state } })).toEqual({ data: null, failure: "blocked" });
+    expect(await aiJSONResult({ system: "s", user: "private text", access: { state } })).toEqual({
+      data: null,
+      failure: "blocked",
+    });
   }
   expect(f).not.toHaveBeenCalled();
 });
@@ -51,7 +61,10 @@ it("sends nothing at all while the gate is closed", async () => {
 it("calls only the one fixed model and returns its parsed answer", async () => {
   const f = vi.fn(async () => ok({ reply: "hi" }));
   vi.stubGlobal("fetch", f);
-  expect(await aiJSONResult({ system: "s", user: "u", access: ready })).toEqual({ data: { reply: "hi" }, failure: null });
+  expect(await aiJSONResult({ system: "s", user: "u", access: ready })).toEqual({
+    data: { reply: "hi" },
+    failure: null,
+  });
   expect(f).toHaveBeenCalledTimes(1);
   expect(String((f.mock.calls[0] as unknown[])[0])).toContain(`/models/${AI_MODEL}:generateContent`);
   expect(AI_MODEL).toBe("gemini-3.5-flash-lite");
@@ -59,17 +72,28 @@ it("calls only the one fixed model and returns its parsed answer", async () => {
 
 it("a delayed provider is cut off at the time limit and reported as a timeout", async () => {
   let aborted = false;
-  vi.stubGlobal("fetch", (_u: string, init: RequestInit) =>
-    new Promise((_res, rej) => init.signal?.addEventListener("abort", () => ((aborted = true), rej(new Error("aborted"))))),
+  vi.stubGlobal(
+    "fetch",
+    (_u: string, init: RequestInit) =>
+      new Promise((_res, rej) =>
+        init.signal?.addEventListener("abort", () => ((aborted = true), rej(new Error("aborted")))),
+      ),
   );
   const t = Date.now();
-  expect(await aiJSONResult({ system: "s", user: "u", access: ready, timeoutMs: 30 })).toEqual({ data: null, failure: "timeout" });
+  expect(await aiJSONResult({ system: "s", user: "u", access: ready, timeoutMs: 30 })).toEqual({
+    data: null,
+    failure: "timeout",
+  });
   expect(aborted).toBe(true);
   expect(Date.now() - t).toBeLessThan(1000);
 });
 
 it("a caller's cancel stops the provider call and is not reported as a timeout", async () => {
-  vi.stubGlobal("fetch", (_u: string, init: RequestInit) => new Promise((_res, rej) => init.signal?.addEventListener("abort", () => rej(new Error("aborted")))));
+  vi.stubGlobal(
+    "fetch",
+    (_u: string, init: RequestInit) =>
+      new Promise((_res, rej) => init.signal?.addEventListener("abort", () => rej(new Error("aborted")))),
+  );
   const ctl = new AbortController();
   const p = aiJSONResult({ system: "s", user: "u", access: ready, signal: ctl.signal, timeoutMs: 5000 });
   ctl.abort();
@@ -78,9 +102,19 @@ it("a caller's cancel stops the provider call and is not reported as a timeout",
 
 it("a provider error is a failure, and logs carry no body, prompt or key", async () => {
   vi.stubGlobal("fetch", async () => new Response("PROVIDER-BODY echo of PRIVATE-PROMPT", { status: 500 }));
-  expect(await aiJSONResult({ system: "s", user: "PRIVATE-PROMPT", access: ready })).toEqual({ data: null, failure: "failed" });
-  vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "not json PRIVATE-REPLY" }] } }] }), { status: 200 }));
+  expect(await aiJSONResult({ system: "s", user: "PRIVATE-PROMPT", access: ready })).toEqual({
+    data: null,
+    failure: "failed",
+  });
+  vi.stubGlobal(
+    "fetch",
+    async () =>
+      new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "not json PRIVATE-REPLY" }] } }] }), {
+        status: 200,
+      }),
+  );
   expect((await aiJSONResult({ system: "s", user: "PRIVATE-PROMPT", access: ready })).failure).toBe("failed");
   expect(logged).toContain("status=500");
-  for (const secret of ["PROVIDER-BODY", "PRIVATE-PROMPT", "PRIVATE-REPLY", "test-key-not-real"]) expect(logged).not.toContain(secret);
+  for (const secret of ["PROVIDER-BODY", "PRIVATE-PROMPT", "PRIVATE-REPLY", "test-key-not-real"])
+    expect(logged).not.toContain(secret);
 });

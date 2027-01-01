@@ -96,9 +96,10 @@ function PrivacyPage() {
 
         <Section id="ai" title="The language model is optional">
           <p>
-            Replies can be written by Google&apos;s Gemini 3.5 Flash-Lite model. This is{" "}
-            <strong>off until you turn it on</strong> in Settings, and it also has to be enabled by the operator of
-            Silicon AI, so it may be unavailable even after you turn it on.
+            Gemini features are for adults aged 18 or older. When you enable them, the app stores your confirmation in
+            account metadata without asking for a birth date. Replies can be written by Google&apos;s Gemini 3.5
+            Flash-Lite model. This is <strong>off until you turn it on</strong> in Settings, and it also has to be
+            enabled by the operator of Silicon AI, so it may be unavailable even after you turn it on.
           </p>
           <ul>
             <li>
@@ -118,6 +119,23 @@ function PrivacyPage() {
           </ul>
         </Section>
 
+        <Section id="reference" title="Screen, selected text and research">
+          <p>
+            Screen capture uses the browser’s own chooser and stops after one frame. The preview stays in the tab until
+            you choose to send the frame to Gemini. Silicon AI does not save the image. Selected text and findings go
+            into a draft only when you add them. Sending that draft stores it in your chat.
+          </p>
+          <p>
+            Research sends a question you enter separately to Gemini with Google Search. The research request does not
+            include your conversation, inbox, screen or founder notes. Leave private information out of the public
+            query.
+          </p>
+          <p>
+            Approve all selects all brief sources. It cannot authorize a Google account, send email or grant screen
+            access. The option to include fresh summaries in a Gemini conversation is separate. Source changes do not
+            erase messages already saved or details already present in this thread.
+          </p>
+        </Section>
         <Section id="voice" title="Voice">
           <p>
             The microphone is used only while you are dictating, after you tap it, and is released when you stop or

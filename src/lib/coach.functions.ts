@@ -43,6 +43,10 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
         tz: Tz,
         replaceMessageId: Uuid.optional(),
         shareBrief: z.boolean().optional(),
+        sourceKeys: z
+          .array(z.enum(["gmail", "calendar", "chats", "docs", "tasks", "goals", "imports"]))
+          .max(7)
+          .optional(),
       })
       .parse(i),
   )
@@ -129,4 +133,27 @@ export const rehearseGuidance = createServerFn({ method: "POST" })
     if (typeof review !== "string" || !review.trim())
       throw new Error("Gemini did not complete the preview. Nothing was changed.");
     return review.trim().slice(0, 8000);
+  });
+
+export const inspectReference = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) =>
+    z
+      .discriminatedUnion("kind", [
+        z.object({ kind: z.literal("web"), query: z.string().trim().min(1).max(600) }),
+        z.object({
+          kind: z.literal("frame"),
+          image: z
+            .string()
+            .max(1800000)
+            .regex(/^\/9j\/[A-Za-z0-9+/]+=*$/),
+        }),
+      ])
+      .parse(i),
+  )
+  .handler(async ({ context, data }) => {
+    const access = await aiAccess(context.supabase);
+    if (access.state !== "ready") throw new Error("Gemini is unavailable.");
+    const { inspect } = await import("@/lib/ai.server");
+    return inspect(data, { access, signal: getRequest()?.signal });
   });

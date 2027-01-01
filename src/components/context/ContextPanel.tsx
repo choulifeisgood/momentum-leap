@@ -1,3 +1,4 @@
+import { useAuth } from "@/lib/auth";
 import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -50,16 +51,20 @@ type Doc = { id: string; title: string };
 
 /** Which of a person's own sources a brief may read, and the reviewed imports they chose to keep. */
 export function ContextPanel() {
+  const { user: viewer } = useAuth();
   const qc = useQueryClient();
   const getFn = useServerFn(getContextSettings);
   const saveFn = useServerFn(saveContextSettings);
   const labelsFn = useServerFn(listGmailLabels);
   const docsFn = useServerFn(searchGoogleDocs);
   const clearFn = useServerFn(clearPersonalContext);
-  const settings = useQuery({ queryKey: ["context-settings"], queryFn: () => getFn() as Promise<ContextSettings> });
+  const settings = useQuery({
+    queryKey: ["context-settings", viewer?.id],
+    queryFn: () => getFn() as Promise<ContextSettings>,
+  });
   const s = settings.data;
   const labels = useQuery({
-    queryKey: ["gmail-labels"],
+    queryKey: ["gmail-labels", viewer?.id],
     queryFn: () => labelsFn(),
     enabled: s?.sources.gmail === true,
     staleTime: 5 * 60_000,
@@ -72,7 +77,7 @@ export function ContextPanel() {
 
   const save = async (next: ContextSettings) => {
     const before = s;
-    qc.setQueryData(["context-settings"], next);
+    qc.setQueryData(["context-settings", viewer?.id], next);
     try {
       const saved = await saveFn({
         data: {
@@ -83,10 +88,10 @@ export function ContextPanel() {
           autoRefresh: next.autoRefresh,
         },
       });
-      qc.setQueryData(["context-settings"], saved);
+      qc.setQueryData(["context-settings", viewer?.id], saved);
       void qc.invalidateQueries({ queryKey: ["brief"] });
     } catch {
-      qc.setQueryData(["context-settings"], before);
+      qc.setQueryData(["context-settings", viewer?.id], before);
       toast.error("That choice wasn't saved. Try again.");
     }
   };
@@ -112,7 +117,7 @@ export function ContextPanel() {
     try {
       await clearFn({ data: { what: "all", confirmed: true } });
       await Promise.all([
-        qc.invalidateQueries({ queryKey: ["context-settings"] }),
+        qc.invalidateQueries({ queryKey: ["context-settings", viewer?.id] }),
         qc.invalidateQueries({ queryKey: ["context-imports"] }),
         qc.invalidateQueries({ queryKey: ["brief"] }),
       ]);
